@@ -16,13 +16,18 @@ migrations remain enabled. Existing PDFs
 were not converted. The HTTP health-check path is /health/ready/ and readiness reports
 operations_enabled=true on configuration deployment dep-dc5dsumi0phs73ddarfg.
 
-GitHub automation is enabled. R1–R17 passed in the
+GitHub automation is enabled. R1–R19 passed in the
 [manual operations walkthrough](automatic-operations-walkthrough.md), including
 restricted grants, runtime/manual acceptance and post-setup restoration. The first
 coordinated backup and retention passed in run 46157464795: 15 objects, writes
 blocked for 49.3 seconds, PDFs readable and editing automatically resumed. The
-Admin last-backup summary is populated. R18's first automatic newer release and
-R19's failure-email delivery remain unverified. The attended no-edit window ended.
+Admin last-backup summary is populated. R18's automatic release passed for
+`492f53d036c372610d4c49bc7bebe4106a16792a` in run 46162353319, deployment
+`dep-dc5fjg15efls73fbpcd0`, with predeployment snapshot
+`20261128T155542Z-af04e98292143602` and editing recovery after 154.8 seconds.
+R19 failure-email receipt was owner-confirmed November 29 at 09:40 Asia/Beirut
+for an already handled failure; no new failures reported. The attended no-edit
+window ended. This records manual confirmation, not a new hosted-status audit.
 
 Before another release or configuration deployment, coordinate a fresh protected
 database/PDF backup, require exact-commit CI, deploy and verify the resulting live

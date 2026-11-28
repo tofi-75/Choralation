@@ -1,6 +1,6 @@
 # Project handoff
 
-Updated November 28, 2026. **Automatic backups are enabled and their first coordinated run passed; automatic-release and failure-email acceptance remain.**
+Updated November 29, 2026. **Automatic backup, deployment and failure-email delivery acceptance passed; R1–R19 are complete.**
 The verified November 28 setup baseline at [Choralation](https://choralation.onrender.com) is
 commit `311b3af022c3252d2315fadbb9d3b725624e1b84`, Render deployment `dep-dc5dsumi0phs73ddarfg` (runtime configuration; initial safeguard release was dep-dc58n66c6qcc7385eaag). PR #3 and checker follow-up PR #4 are merged. All ten
 main CI jobs passed in [run 46123468400](https://github.com/tofi-75/Choralation/actions/runs/46123468400).
@@ -23,7 +23,7 @@ Choirmaster Planner-to-Leader membership upgrade. Existing PDF references are
 unchanged; the three required migrations are applied and PDF encoding remains
 identity. No existing PDF was converted. The operations singleton is idle.
 
-**R1–R17 are complete; R18 and R19 remain.** The owner applied the controller/gate
+**R1–R19 are complete.** The owner applied the controller/gate
 grants; all three restricted logins and exact operations-table permissions passed
 read-only checks, with no unintended business-table grants. Migrated snapshot
 **20261128T134500Z-1d858848b79751b9** succeeded in
@@ -52,6 +52,23 @@ and 15 objects in 48.7 seconds, with 8,685,004 retained storage bytes and no bud
 warning. Real maintenance was observed: writes were blocked for 49.3 seconds,
 existing PDFs remained readable, and editing resumed automatically.
 
+R18 passed on November 28: [PR #5](https://github.com/tofi-75/Choralation/pull/5)
+merged after all ten PR checks passed in run 46160641938. All ten main-push checks
+then passed in run 46161530908 for `492f53d036c372610d4c49bc7bebe4106a16792a`.
+The automatically triggered [release run 46162353319](https://github.com/tofi-75/Choralation/actions/runs/46162353319)
+created predeployment snapshot **20261128T155542Z-af04e98292143602** of the previous live
+`311b3af` database and all 15 objects in 58.8 seconds before requesting
+Render deployment `dep-dc5fjg15efls73fbpcd0` for that exact newer SHA. The deployment
+became live at 17:58 Asia/Beirut; readiness, protected runtime/schema/gate/PDF checks,
+frontend/assets, account configuration and anonymous protection passed. Retention
+passed. Writes were blocked for 154.8 seconds, PDFs remained readable and
+editing resumed automatically. GitHub automation remains enabled and native Render
+Auto-Deploy remains off. R19 completed on November 29: the owner confirmed a
+failure email received that morning at 09:40 Asia/Beirut, concerning a failure
+already handled, and reported no new failures. This is manual delivery confirmation;
+no mailbox access or deliberate failure test was used. This update records the
+owner's report, not a fresh November 29 runtime or workflow audit.
+
 The Admin panel's earlier `No verified backup recorded` message was caused by
 an empty `last_backup` summary. Setup snapshots made with `bootstrap-backup`
 are verified in Storage but do not populate that field; their successful restore
@@ -66,9 +83,9 @@ because they bypass the application write barrier.
 
 ## Continuation details
 
-- Gmail is not needed for operations. A November 28 connection check failed before any inbox search; no emails were read. Do not use Gmail for the remaining checks. Ask the owner to confirm GitHub failure-alert delivery manually at R19.
-- The owner subsequently reported no GitHub failure email in the inbox and will report arrival. R19 delivery remains unverified; do not infer delivery from saved notification settings or successful backup runs.
-- Local main matches origin/main at the live release above. Release records updated after deployment are local documentation edits; preserve them. Do not commit/push another batch without consent. The owner authorized the safeguard release, checker repair and automation activation. A new documentation commit/push/PR still requires consent before R18's first automatic newer release.
+- Gmail is not needed for operations. A November 28 connection check failed before any inbox search; no emails were read. Do not use Gmail for operations checks. The owner manually confirmed failure-alert delivery at R19 on November 29.
+- R19 is complete from the owner's November 29 confirmation of a failure email received at 09:40 Asia/Beirut concerning an already handled failure. No new failures were reported. No need to induce another failure or request mailbox access. This is not a fresh hosted-status audit.
+- Remote main and the last verified live release are 492f53d036c372610d4c49bc7bebe4106a16792a. The owner authorized documentation PR #5 and merge after green CI; its automatic release passed. On November 29 the owner authorized a local-only commit of the final R18/R19 verification notes, explicitly without pushing. Do not push that commit or deploy it without new consent.
 - Render: service srv-db78nlbbc2fs73e83qi0, owner-confirmed Toufic's workspace tea-cvbfi652ng1s73ed31g0, Frankfurt Free Docker. Reuse that explicit workspace ID. Use the Render MCP; do not blindly sync the Blueprint or enable native auto-deploy.
 - Supabase production lhwtctrekcllnpselhsb, private sheet-music bucket; backup rkusfrltpycgkeodtxca, private choralation-backups bucket, Frankfurt. Both Data APIs are owner-confirmed off. Restricted DB role logins were verified; the backup reader has current/future table and sequence SELECT grants.
 - Existing infrastructure Auth accounts, policies and all GitHub environment settings are complete. Credentials stay in production-operations, backup-restore and backup-retention. No Storage passwords/API keys or Render Actions key are available locally. Never request secrets in chat.
@@ -80,4 +97,4 @@ because they bypass the application write barrier.
 - Test-started local PostgreSQL was stopped. No local app services were launched for this release. Use dev.cmd for local services and the phone checklist for LAN testing. Preserve the owner's refusal of firewall changes and preference for manual browser instructions rather than opened tabs.
 - Physical iPhone/Android, coordinator and accessibility acceptance remain pending. Docker is unavailable locally; all required Linux/container and browser CI jobs passed on the release. Lossless conversion remains a separate opt-in operation.
 
-Use the [manual operations walkthrough](automatic-operations-walkthrough.md) for R18 onward and the [technical runbook](automatic-operations.md) for recovery. The original specification/imported chat and dated reports are historical records. Never expose credentials, private PDFs or plaintext backups in Git or responses.
+Use the [manual operations walkthrough](automatic-operations-walkthrough.md) for completed R1–R19 evidence and the [technical runbook](automatic-operations.md) for recovery. The original specification/imported chat and dated reports are historical records. Never expose credentials, private PDFs or plaintext backups in Git or responses.
