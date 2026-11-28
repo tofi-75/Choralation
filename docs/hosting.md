@@ -1,14 +1,33 @@
 # Deploy Choralation — Render and Supabase
 
-> **Local implementation, November 21:** [Choir roles, Mass reading and lossless PDFs](roles-reader-pdf-update.md) describes the current checkout and staged rollout. These changes are not part of the live `91a8c56` release.
+**Verified setup baseline, November 28, 2026.** [Choralation](https://choralation.onrender.com)
+passed acceptance on `311b3af022c3252d2315fadbb9d3b725624e1b84` (initial deployment
+`dep-dc58n66c6qcc7385eaag`; configuration deployment `dep-dc5dsumi0phs73ddarfg`).
+[Live readiness](https://choralation.onrender.com/health/ready/) reports the current revision. All ten main CI jobs passed in
+[run 46123468400](https://github.com/tofi-75/Choralation/actions/runs/46123468400).
+A fresh database/PDF backup, isolated restoration and hosted permission acceptance
+passed before deployment. Post-release readiness, assets, account configuration,
+anonymous protection and business-data preservation were verified.
 
-**Reviewed November 20, 2026.** [Choralation is live](https://choralation.onrender.com) on commit `91a8c56`. Both jobs in [the release CI run](https://github.com/tofi-75/Choralation/actions/runs/43712740786) passed. The current service uses manual deployment, Free runtime compute, private S3 storage, and Supabase PostgreSQL. See [current status](current-status.md) for evidence and outstanding acceptance.
+The existing Frankfurt Free Docker service is
+[Choralation on Render](https://dashboard.render.com/web/srv-db78nlbbc2fs73e83qi0)
+in the owner-confirmed Toufic's workspace. Native Auto-Deploy is off. Runtime operations are enabled; compressed writes remain disabled and startup
+migrations remain enabled. Existing PDFs
+were not converted. The HTTP health-check path is /health/ready/ and readiness reports
+operations_enabled=true on configuration deployment dep-dc5dsumi0phs73ddarfg.
 
-**Existing service, rechecked November 21.** Use [Choralation on Render](https://dashboard.render.com/web/srv-db78nlbbc2fs73e83qi0) in the owner-confirmed Toufic’s workspace. Native automatic deployment is off, and the live HTTP health-check path is empty. The Blueprint now keeps native auto-deploy off and declares `/health/ready/`; the live path still needs attended configuration. The new [backup-gated operations workflow](automatic-operations.md) is implemented locally but not activated.
+GitHub automation is enabled. R1–R17 passed in the
+[manual operations walkthrough](automatic-operations-walkthrough.md), including
+restricted grants, runtime/manual acceptance and post-setup restoration. The first
+coordinated backup and retention passed in run 46157464795: 15 objects, writes
+blocked for 49.3 seconds, PDFs readable and editing automatically resumed. The
+Admin last-backup summary is populated. R18's first automatic newer release and
+R19's failure-email delivery remain unverified. The attended no-edit window ended.
 
-**Before another release.** Confirm a fresh database backup and a separate PDF bucket backup. Review the commit, wait for the intended CI checks, manually deploy the reviewed revision, then verify its live status, public readiness, assets, and relevant authenticated workflows. Record any remaining acceptance. [Simple accounts](simple-accounts-release.md) documents the active registration mode and owner-assisted recovery. [Durable PDF storage](pdf-storage-setup.md) documents S3 safeguards and file recovery.
-
-The setup sections below support new installations and authorized configuration changes. Existing infrastructure is already provisioned.
+Before another release or configuration deployment, coordinate a fresh protected
+database/PDF backup, require exact-commit CI, deploy and verify the resulting live
+version and data. The setup sections below are for new installations and authorized
+configuration changes; the current infrastructure is already provisioned.
 
 ## 1. Prepare accounts and GitHub (manual owner steps)
 

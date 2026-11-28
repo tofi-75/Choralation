@@ -1,21 +1,19 @@
 # Choralation
 
-> **Local implementation, November 21:** [Choir roles, Mass reading and lossless PDFs](docs/roles-reader-pdf-update.md) describes the current checkout and staged rollout. These changes are not part of the live `91a8c56` release.
+> **Deployed November 28:** [Choir roles, Mass reading and lossless PDFs](docs/roles-reader-pdf-update.md) is live. Compressed writes remain off; existing PDFs were not converted.
 
 A shared application for church music teams to maintain hymns and prepare Mass programs.
 
-**Automatic operations, merged November 28:** [Backup and deployment runbook](docs/automatic-operations.md)
-describes encrypted database/PDF snapshots, daily schedules, weekly restore tests and
-backup-gated deployment. Setup R1–R9 is complete, main CI is green and the first
-hosted DB/PDF backup and isolated restoration succeeded. Hosted activation awaits
-R10's hosted permission checks and installation of the live safeguards. The R10
-checker is local pending publication; production remains unchanged.
-Render native auto-deploy stays off.
-
-Resume setup with the [manual backup and deployment walkthrough](docs/automatic-operations-walkthrough.md),
-which records completed steps, remaining secrets and the attended activation checks.
-
-**Current release, reviewed November 20, 2026.** Commit `91a8c56` is live at [Choralation](https://choralation.onrender.com). Draft planning, finalization/history, choir membership, Manager requests, Admin classifications, choir calendar settings, private hymn submissions, and Mass Focus are shipped. Physical-phone and coordinator acceptance remain pending. See [current status](docs/current-status.md) and the [compact handoff](docs/chat-handoff.md).
+**Verified setup baseline, November 28, 2026.** Commit `311b3af` passed main CI
+and is the verified application baseline at [Choralation](https://choralation.onrender.com).
+[Live readiness](https://choralation.onrender.com/health/ready/) reports the current
+revision. Paired database/PDF backups and isolated restores passed; business data
+and PDF references were verified after migration. Automatic backups are enabled;
+the first coordinated backup, retention and 49.3-second editing pause/resume passed.
+R1–R17 are complete in the [manual walkthrough](docs/automatic-operations-walkthrough.md).
+The first automatic release of a newer commit and failure-email delivery remain
+unverified. Native Render Auto-Deploy remains off. See [current status](docs/current-status.md)
+for evidence and pending physical-phone checks.
 
 New users can register and sign in with a password. Email verification and emailed recovery are disabled. Recovery is owner-assisted through tofi.lattouf@gmail.com. [Account setup and permissions](docs/accounts-and-choirs.md) describe Choirmaster access and choir membership.
 
@@ -163,7 +161,7 @@ docker compose up backend
 .\dev.cmd frontend
 ```
 
-The Compose database bind mount `.local/docker-postgres` is separate from the portable database. `docker compose down` stops containers. The backend image defaults to Linux Gunicorn; Compose overrides it for development. Django does not serve the frontend build in production. TLS, static serving, Linux verification, deployment, and recovery rehearsal belong to M7. No deployment occurred.
+The Compose database bind mount `.local/docker-postgres` is separate from the portable database. `docker compose down` stops containers. The backend image defaults to Linux Gunicorn; Compose overrides it for development. Production serves the built frontend and API from one HTTPS origin through Django/WhiteNoise. See the current release evidence and recovery runbooks below.
 
 Compose stores private PDFs in the `backend-media` named volume mounted at `/app/media`. The image creates that directory with ownership for `appuser`; a new named volume inherits its permissions. Uploads survive container recreation and `docker compose down`. Back up this volume alongside the database; `docker compose down -v` deletes it. When running the image outside Compose, mount persistent storage at `/app/media` and ensure it is writable by UID 10001. An existing mount must have suitable ownership; the image cannot change a mounted directory's permissions at runtime.
 
@@ -190,7 +188,7 @@ Compose stores private PDFs in the `backend-media` named volume mounted at `/app
 
 ## Save progress with Git
 
-The repository uses `main` with origin `https://github.com/tofi-75/Choralation.git`. The latest deployed application commit is `91a8c56`. Commit, push, and deployment require authorization for the next release. To change the author for future commits and save progress yourself, replace these examples:
+The repository uses `main` with origin `https://github.com/tofi-75/Choralation.git`. The verified November 28 setup baseline is `311b3af`; [live readiness](https://choralation.onrender.com/health/ready/) reports the current revision. Commit, push, and deployment require authorization for the next release. To change the author for future commits and save progress yourself, replace these examples:
 
 ```powershell
 git config --local user.name "Your Name"

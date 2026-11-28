@@ -1,70 +1,74 @@
 # Automatic backups and deployment
 
-<!-- attended-release-status -->
-**Attended release, November 28:** The owner authorized merging PR #3 after
-checks and proceeding with deployment. All ten PR checks passed in run
-46120412467; PR #3 is merged as 9f6e848ee7f2fd6b4a7674f84f86600aeb7ae860.
-All ten main-push CI jobs passed in run 46121279640. Hosted permission acceptance
-run 46122087347 passed writer, reader, pruner and cleanup, but its final table API
-probe failed after successful source Auth/Storage/catalog checks. A follow-up
-checker correction handles Supabase's documented disabled-schema response with
-explicit owner confirmation; 99 focused regressions pass. A complete hosted rerun
-is required before deployment. The owner confirmed a new no-edit/upload/direct
-DB-change window until backup and release finish. Local main matches the merge.
-Next: complete hosted R10 permission checks, a fresh paired database/PDF backup
-and its isolated restore check, then the initial safeguard deployment with
-operations and compressed writes disabled. GitHub automation remains false.
-This status supersedes earlier local-only/publication-consent notes below.
-<!-- /attended-release-status -->
+Updated November 28, 2026. **Automatic backups are enabled and their first coordinated run passed; automatic-release and failure-email acceptance remain.**
+The verified November 28 setup baseline at [Choralation](https://choralation.onrender.com) is
+commit `311b3af022c3252d2315fadbb9d3b725624e1b84`, Render deployment `dep-dc5dsumi0phs73ddarfg` (runtime configuration; initial safeguard release was dep-dc58n66c6qcc7385eaag). PR #3 and checker follow-up PR #4 are merged. All ten
+main CI jobs passed in [run 46123468400](https://github.com/tofi-75/Choralation/actions/runs/46123468400).
+Hosted [permission acceptance 46123493041](https://github.com/tofi-75/Choralation/actions/runs/46123493041)
+passed every phase and cleanup. Source access was verified with exact RLS scope;
+the Data API-off setting is owner-confirmed and its known schema-cache response
+is reported as unavailable, not an HTTP denial proof.
 
-Updated November 28, 2026. **Hosted automation is not active.** The implementation
-is merged to main as 2d996e6 (PR #2), with every main CI job green in run
-46075337655. GitHub automation remains false and Render native Auto-Deploy is off.
-The live app remains 91a8c56; live safeguard installation requires a separate release.
+Fresh predeployment snapshot **20261128T074822Z-d45b325a79cd4c1e** succeeded in
+[backup 46122772359](https://github.com/tofi-75/Choralation/actions/runs/46122772359),
+covering the database and 14 objects. Its isolated
+[restore 46123026184](https://github.com/tofi-75/Choralation/actions/runs/46123026184)
+passed database integrity, all object hashes and archived application's PDF
+access checks in 32.6 seconds. Production was not a restoration target.
 
-R1–R9 are complete: restricted accounts, recovery copies and GitHub configuration
-are recorded in the [manual setup walkthrough](automatic-operations-walkthrough.md).
-The first hosted paired snapshot 20261127T232809Z-50d013eec02fbc31 succeeded in
-run 46082543392 (database plus 14 objects, 8,023,649 stored bytes). Its isolated
-restore passed in run 46082960563, including database integrity, all object hashes
-and matching archived application's authenticated/anonymous PDF checks. The initial
-sequence SELECT failure was corrected by owner-applied current/future sequence
-grants and a successful read-only export. Provisioning/preflight and updated
-restricted-role Linux regression changes are local pending publication.
+Post-release checks passed readiness/version, frontend/assets, simple-account
+configuration and anonymous API protection. Read-only hashes verified all 280
+pre-existing business records across 22 tables, allowing only the planned
+Choirmaster Planner-to-Leader membership upgrade. Existing PDF references are
+unchanged; the three required migrations are applied and PDF encoding remains
+identity. No existing PDF was converted. The operations singleton is idle.
 
-**Current step is R10.** Source catalog evidence confirms the exact two private
-bucket SELECT policies with RLS and no authenticated-role ownership/bypass. The
-local manual [Storage permission workflow](../.github/workflows/storage-access-check.yml)
-adds fresh source reads and disposable backup-marker permission checks, using
-separate writer/reader/pruner environments and mandatory cleanup. It never writes
-to production PDFs or real backup objects. The owner confirmed corrected backup
-`scope_ok=true` on November 28, completing policy scope review alongside the
-RLS/role screenshots. Production Data API-off was subsequently owner-confirmed
-on November 28. A successful hosted permission workflow is still required;
-see the [R10 acceptance procedure](automatic-operations-walkthrough.md#r10-attended-storage-permission-acceptance).
-The read-only audit found broad anon/authenticated write grants on 32 public
-tables without RLS; production Data API is now owner-confirmed off. The audit
-alone was not proof that those tables were publicly reachable. The hosted checker
-will verify a zero-row API denial as well. Do not tick R10 yet.
+**R1–R17 are complete; R18 and R19 remain.** The owner applied the controller/gate
+grants; all three restricted logins and exact operations-table permissions passed
+read-only checks, with no unintended business-table grants. Migrated snapshot
+**20261128T134500Z-1d858848b79751b9** succeeded in
+[backup 46151034260](https://github.com/tofi-75/Choralation/actions/runs/46151034260).
+Its [restore 46151343476](https://github.com/tofi-75/Choralation/actions/runs/46151343476)
+passed for all 14 objects in 38.3 seconds, and the successful result was verified
+in the live operations table. State is idle with read_only=false.
 
-The owner confirmed edits/uploads/direct DB changes paused until morning on
-November 28; do not ask again during that window. No deployment or automation
-activation occurred. The owner authorized the R10 checker and sequence fixes to
-be committed locally on codex/r10-storage-permission-checks on November 28.
-Push and deployment remain separately authorized steps.
+R13 is complete: the owner saved the private gate URL and existing deployment
+token directly in Render, enabled runtime operations and set /health/ready/ as
+the HTTP health-check path. Configuration deployment dep-dc5dsumi0phs73ddarfg is
+verified on 311b3af; readiness reported operations_enabled=true.
+Use [live readiness](https://choralation.onrender.com/health/ready/) for the current revision. Frontend/assets,
+simple-account flags and anonymous API protection passed. Startup migrations
+remain enabled and compressed writes remain disabled. GitHub automation is
+enabled and native Render Auto-Deploy remains off. R14 passed: protected run
+46152701089 and owner manual sign-in/Mass/PDF/Admin/editing acceptance succeeded.
+R15 completed snapshot 20261128T144918Z-bafef9c196721ad9 in backup 46156488373;
+restore 46156872499 passed for all 15 objects in 40.7 seconds, and its successful
+result was verified in the live operations table. R16 enabled GitHub automation
+on November 28 after these gates. Its first dispatch timed out without creating
+a workflow run; reconciliation found no matching run before one retry. The first
+coordinated [backup and retention run 46157464795](https://github.com/tofi-75/Choralation/actions/runs/46157464795)
+passed for snapshot **20261128T150021Z-8b309beb4e491fb7**, covering the database
+and 15 objects in 48.7 seconds, with 8,685,004 retained storage bytes and no budget
+warning. Real maintenance was observed: writes were blocked for 49.3 seconds,
+existing PDFs remained readable, and editing resumed automatically.
 
-Backup transport uses Storage REST, publishable keys and short-lived automation-user
-JWTs. The client rejects legacy JWT API keys and elevated secret keys. Existing
-Auth accounts, RLS policies and encrypted snapshot format remain applicable. The
-running app's separate S3 configuration is unchanged. See
-[Supabase key migration](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys).
+The Admin panel's earlier `No verified backup recorded` message was caused by
+an empty `last_backup` summary. Setup snapshots made with `bootstrap-backup`
+are verified in Storage but do not populate that field; their successful restore
+is recorded separately in `last_restore`. R17's normal coordinated backup now
+populates `last_backup` with the actual snapshot metadata. Refresh the panel to
+see it; no synthetic summary or manual database change was used.
 
-For the SQL Editor's purpose, equivalent Storage policy interface and source SQL,
-see [source access explained](automatic-operations-walkthrough.md#why-use-the-sql-editor-for-file-permissions).
+The attended no-edit window ended after R17 passed; editing can resume. Future
+coordinated operations pause application writes automatically. Do not repeat the
+completed grants. Direct database or Storage changes still require coordination
+because they bypass the application write barrier.
+
+For browser instructions and the full tracker, use the [manual walkthrough](automatic-operations-walkthrough.md).
 
 ## Daily behavior
 
-The `Production operations` workflow runs daily at **03:17 Asia/Beirut**, checks
+Once enabled, the `Production operations` workflow runs daily at **03:17 Asia/Beirut**, checks
 freshness hourly at minute 43, and restores a backup into disposable infrastructure
 on Sundays at **04:47 Asia/Beirut**. Schedules use the IANA timezone, including DST.
 An overdue hourly check attempts a catch-up backup. A current-backup check reports
@@ -390,67 +394,34 @@ into a disposable local database; the additive migration preserved all pre-exist
 application rows checked, including account hashes, memberships, Masses and PDF
 references. Only expected Django migration/content-type/permission metadata was
 excluded from the unchanged-row comparison. The source database was not modified.
-November 22 provider progress: the owner replaced the initial Singapore backup
-project with `Choralation Backup`, reference `rkusfrltpycgkeodtxca`, in Frankfurt
-(`eu-central-1`) on Nano compute. Frankfurt was verified in the dashboard while
-the project was provisioning. Use GitHub `BACKUP_PROJECT_REF=rkusfrltpycgkeodtxca`;
-the earlier Singapore reference is superseded. The already-entered region variable
-is no longer consumed by the REST client.
-Data API was disabled on the earlier project; verify it is also off on this replacement.
-The owner created `choralation-backups`; the agent verified Public bucket off,
-the effective 50 MB file limit and unrestricted MIME types. The bucket is empty
-and has no backup files yet. The three writer/reader/pruner Auth users were
-created and their IDs verified. The owner ran the project-specific policy query;
-all four bucket/object policies were verified in the SQL results. It passed a disposable local PostgreSQL test
-of per-user read/upload/delete rights and denial of access to another bucket.
-The generated query is kept in ignored `.local/operations/backup-bucket-permissions.sql`.
-The owner created GitHub environments `production-operations`, `backup-restore`
-and `backup-retention`, and reports a Branch `main` restriction on all three.
-Repository variables for the backup reference, region and disabled automation
-switch were entered. All six writer/reader/pruner email/password secrets were
-reported saved in their corresponding environments; provider authentication has
-not been tested. On November 27 the owner reported `BACKUP_PUBLISHABLE_KEY` saved
-in all three environments. Source credentials and the backup Data API verification
-remain outstanding.
-November 27 source screenshots confirmed Auth user
-`bd179bb0-6208-4907-addb-dfd0b4eefb95` is the confirmed
-`tofi.lattouf+source-backup-reader@gmail.com` account, `sheet-music` is private,
-and no existing policies were returned for Storage objects/buckets. The two
-source SELECT policies were applied by the owner; their screenshot verified
-`choralation_backup_source_objects_read` on objects and
-`choralation_backup_source_bucket_read` on buckets, both SELECT. API login/access
-tests remain pending. The owner subsequently confirmed `SOURCE_PROJECT_REF` and
-all three source secrets saved in GitHub. The agent generated the backup age
-identity once in ignored `.local/operations/backup-age-identity.txt` and verified
-encryption/decryption locally. The owner subsequently confirmed both private
-recovery copies and the GitHub encryption entries (R2/R3 complete).
-The public recipient is recorded in the walkthrough.
-The restricted database roles and all four GitHub database URL entries were
-subsequently verified/saved, as recorded in the walkthrough. Source API access,
-GitHub protection/notification checks, later Render deployment-check token installation and
-attended activation remain pending. Follow the
-[manual walkthrough](automatic-operations-walkthrough.md) in order.
+### Provider setup and verification history
 
-November 22 publishable-key verification: 511 backend tests passed, with one
-intentional Linux/container-only skip. The 24 Storage REST contract cases include
-real localhost HTTP transfers and redirect rejection. A real local PostgreSQL
-export was age-encrypted, transferred through that client, decrypted and restored
-into a disposable database with matching table counts; raw/gzip fixture PDFs and
-metadata also matched, and deduplication/retained-snapshot checks passed. Lint,
-formatting and walkthrough secret/variable/link checks passed. The HTTP fixture
-is not a hosted Supabase server: real project key acceptance and effective RLS,
-plus the updated Linux full rehearsal, remain release gates. No hosted data,
-provider settings, commits, pushes or deployments were changed by this migration.
-Docker is not installed locally; the dedicated Linux acceptance job remains a release gate.
+The owner replaced the initial Singapore backup project with Frankfurt project
+`rkusfrltpycgkeodtxca` on November 22. Its private `choralation-backups` bucket,
+three restricted Auth accounts and four scoped Storage policies are provisioned.
+Both projects' Data APIs are owner-confirmed off. Source Auth account
+`bd179bb0-6208-4907-addb-dfd0b4eefb95` has only the two reviewed SELECT policies
+for the private `sheet-music` bucket. Do not recreate these accounts or policies.
+The November 28 hosted R10 run 46123493041 verified actual positive and negative
+Storage access, including pruner deletion and cleanup. Its source Data API probe
+reports owner-confirmed disabled-schema unavailability, not an HTTP denial proof.
 
-November 27 operational-check verification: 548 backend tests passed, with one
-intentional Linux/container-only skip. The focused operational/release/PDF/hosting
-run passed 107 tests. Coverage includes token rejection before dependency access,
-schema and database/gate identity checks, maintenance state, existing raw/gzip PDF
-reads, safe error responses and deployment failures before/after a request. An
-isolated member test exercises CSRF login, Mass/PDF reads and denied deletion.
-Repository-configured Ruff lint and formatting checks passed for all 170 Python
-files; walkthrough configuration/link checks also passed. The machine token was
-generated once in ignored `.local/operations/deployment-check/DEPLOY_CHECK_TOKEN.txt`;
-its contents were not printed. GitHub entry, later Render installation and hosted
-verification are pending. Nothing was committed, pushed, deployed or enabled.
+The three GitHub environments, main-only restrictions, required secrets/variables,
+active branch protection and recovery copies are complete. The owner saved the
+existing private deployment token directly in GitHub and Render; R14 protected
+verification passed. Runtime safeguards and GitHub automation are enabled; native
+Render Auto-Deploy stays off. R17's first coordinated backup/retention and real
+write blocking/PDF reads/editing recovery passed. Follow the
+[manual walkthrough](automatic-operations-walkthrough.md) for R18's first automatic
+newer release and R19's manually confirmed failure-email delivery.
+
+Historical local verification: November 22 passed 511 backend tests with one
+intentional Linux/container skip, including 24 Storage REST contract cases. A real
+local encrypted database/PDF export, transfer and isolated restore passed; those
+HTTP fixtures did not establish hosted provider access. November 27 passed 548
+backend tests with one intentional skip and 107 focused operational/release/PDF/
+hosting tests, plus lint/format checks. November 28's final main CI 46123468400
+passed all ten jobs, including the dedicated Linux/container rehearsal, full
+backend/frontend checks and browser profiles. Hosted verification evidence above
+supersedes earlier local-only and pending-provider statements. Physical-device
+acceptance and failure-email delivery still need separate confirmation.

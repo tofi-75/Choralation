@@ -1,18 +1,24 @@
-
-
-> **Local implementation, November 21:** [Choir roles, Mass reading and lossless PDFs](roles-reader-pdf-update.md) describes the current checkout and staged rollout. These changes are not part of the live `91a8c56` release.
 # Delivery backlog and accountability
 
-## Automatic operations — implemented locally, activation pending
+> **Deployed November 28:** [Choir roles, Mass reading and lossless PDFs](roles-reader-pdf-update.md) is live in `311b3af`. Compressed writes and existing-file conversion remain disabled.
 
-The [backup/deployment runbook](automatic-operations.md) covers daily encrypted
-DB/PDF snapshots at 03:17 Asia/Beirut, predeployment verification, 7-daily/5-release
-retention, weekly restore rehearsals, an Admin status panel and automatic exact-SHA
-deployment after successful CI. Remaining work is provider credentials/policies,
-the attended bootstrap, Linux CI and hosted failure/recovery acceptance. Native
-Render auto-deploy must remain off. No hosted backup or deployment is claimed.
+## Automatic operations — backups active, release acceptance pending
 
-**Current status, November 20, 2026.** M0–M4 engineering, M6 settings/calendar, accounts/choirs, Manager requests, hymn submissions, and Mass Focus are shipped. [Current project status](current-status.md) records the deployed commit and CI. Physical-phone/coordinator acceptance remains pending.
+The [backup/deployment runbook](automatic-operations.md) covers paired encrypted
+snapshots, predeployment verification, retention, restore rehearsals and exact-SHA
+releases. R1–R17 are complete: hosted database/PDF backups, isolated restoration,
+permission acceptance, full CI, safeguard deployment, runtime/manual acceptance
+and activation passed. The first coordinated backup and retention passed with
+15 objects and a verified 49.3-second editing pause; PDFs remained readable and
+editing resumed. R18's first automatic newer release and R19's failure-email
+delivery remain. GitHub automation is enabled; native Render Auto-Deploy stays off.
+
+**Current status, November 28, 2026.** Roles, Mass reading, placement prefill and
+lossless PDF support are deployed alongside the earlier planning, membership,
+requests, submissions, settings/calendar and Focus features. [Current project
+status](current-status.md) records release evidence. Physical-phone/coordinator
+acceptance remains pending.
+
 **Accountable implementation owner for every milestone:** Codex, working in this project/chat. Backend, frontend, and quality roles below are responsibility areas for that owner, not invented staffing assignments. Implementation was not delegated; the owner requested one read-only subagent review of M2 changes.
 **Product reviewer:** Church music coordinator, not yet assigned; human acceptance remains pending.
 
