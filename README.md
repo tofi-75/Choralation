@@ -10,9 +10,11 @@ and is the verified application baseline at [Choralation](https://choralation.on
 revision. Paired database/PDF backups and isolated restores passed; business data
 and PDF references were verified after migration. Automatic backups are enabled;
 the first coordinated backup, retention and 49.3-second editing pause/resume passed.
-R1–R17 are complete in the [manual walkthrough](docs/automatic-operations-walkthrough.md).
-The first automatic release of a newer commit and failure-email delivery remain
-unverified. Native Render Auto-Deploy remains off. See [current status](docs/current-status.md)
+R1–R19 are complete in the [manual walkthrough](docs/automatic-operations-walkthrough.md).
+The first automatic newer release passed for `492f53d` in run 46162353319,
+including backup before deployment and automatic editing recovery after
+154.8 seconds. Failure-email delivery was owner-confirmed November 29 for an
+already handled failure; no new failures reported. Native Render Auto-Deploy remains off. See [current status](docs/current-status.md)
 for evidence and pending physical-phone checks.
 
 New users can register and sign in with a password. Email verification and emailed recovery are disabled. Recovery is owner-assisted through tofi.lattouf@gmail.com. [Account setup and permissions](docs/accounts-and-choirs.md) describe Choirmaster access and choir membership.

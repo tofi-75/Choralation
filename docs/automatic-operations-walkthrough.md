@@ -1,8 +1,8 @@
 # Manual setup: automatic backups and deployment
 
-**Current stage: R18, first automatic newer release; R19 failure-email delivery also remains (Step 10).**
+**Setup complete: R1–R19 passed. Continue routine operation and failure monitoring.**
 
-Updated November 28, 2026. **Automatic backups are enabled and their first coordinated run passed; automatic-release and failure-email acceptance remain.**
+Updated November 29, 2026. **Automatic backup, deployment and failure-email delivery acceptance passed; R1–R19 are complete.**
 The verified November 28 setup baseline at [Choralation](https://choralation.onrender.com) is
 commit `311b3af022c3252d2315fadbb9d3b725624e1b84`, Render deployment `dep-dc5dsumi0phs73ddarfg` (runtime configuration; initial safeguard release was dep-dc58n66c6qcc7385eaag). PR #3 and checker follow-up PR #4 are merged. All ten
 main CI jobs passed in [run 46123468400](https://github.com/tofi-75/Choralation/actions/runs/46123468400).
@@ -25,7 +25,7 @@ Choirmaster Planner-to-Leader membership upgrade. Existing PDF references are
 unchanged; the three required migrations are applied and PDF encoding remains
 identity. No existing PDF was converted. The operations singleton is idle.
 
-**R1–R17 are complete; R18 and R19 remain.** The owner applied the controller/gate
+**R1–R19 are complete.** The owner applied the controller/gate
 grants; all three restricted logins and exact operations-table permissions passed
 read-only checks, with no unintended business-table grants. Migrated snapshot
 **20261128T134500Z-1d858848b79751b9** succeeded in
@@ -54,6 +54,23 @@ and 15 objects in 48.7 seconds, with 8,685,004 retained storage bytes and no bud
 warning. Real maintenance was observed: writes were blocked for 49.3 seconds,
 existing PDFs remained readable, and editing resumed automatically.
 
+R18 passed on November 28: [PR #5](https://github.com/tofi-75/Choralation/pull/5)
+merged after all ten PR checks passed in run 46160641938. All ten main-push checks
+then passed in run 46161530908 for `492f53d036c372610d4c49bc7bebe4106a16792a`.
+The automatically triggered [release run 46162353319](https://github.com/tofi-75/Choralation/actions/runs/46162353319)
+created predeployment snapshot **20261128T155542Z-af04e98292143602** of the previous live
+`311b3af` database and all 15 objects in 58.8 seconds before requesting
+Render deployment `dep-dc5fjg15efls73fbpcd0` for that exact newer SHA. The deployment
+became live at 17:58 Asia/Beirut; readiness, protected runtime/schema/gate/PDF checks,
+frontend/assets, account configuration and anonymous protection passed. Retention
+passed. Writes were blocked for 154.8 seconds, PDFs remained readable and
+editing resumed automatically. GitHub automation remains enabled and native Render
+Auto-Deploy remains off. R19 completed on November 29: the owner confirmed a
+failure email received that morning at 09:40 Asia/Beirut, concerning a failure
+already handled, and reported no new failures. This is manual delivery confirmation;
+no mailbox access or deliberate failure test was used. This update records the
+owner's report, not a fresh November 29 runtime or workflow audit.
+
 The Admin panel's earlier `No verified backup recorded` message was caused by
 an empty `last_backup` summary. Setup snapshots made with `bootstrap-backup`
 are verified in Storage but do not populate that field; their successful restore
@@ -72,9 +89,10 @@ Update this tracker and the detailed checkbox below after each completed step.
 Mark completion only from a successful check or explicit owner confirmation;
 saved credentials alone do not prove working provider access. Keep run URLs,
 snapshot IDs and deployment SHAs in the non-secret setup record at the end.
-Unchecked items below remain outstanding as of November 28. R17 passed its
-backup, retention and real pause/resume checks. R18 needs a separately reviewed,
-authorized newer commit; R19 needs the owner's failure-email delivery confirmation.
+All rollout items below are complete as of November 29. R17 passed backup,
+retention and real pause/resume checks; R18 passed the first automatic newer
+release. The owner manually confirmed failure-email receipt at R19. This closes
+automatic-operations setup; physical-device/product acceptance is tracked separately.
 
 - [x] **R1 — Deployment-check token:** save the existing local token in the
   password manager and GitHub production-operations secret DEPLOY_CHECK_TOKEN
@@ -96,7 +114,8 @@ authorized newer commit; R19 needs the owner's failure-email delivery confirmati
   settings; keep PRODUCTION_AUTOMATION_ENABLED=false (Step 6; owner confirmations,
   November 27–28). Corrected secret entries, variables and main-only restrictions
   were independently verified by API on November 28. Active branch protection
-  is verified. Actual provider access and failure-email delivery remain rollout checks.
+  is verified. Actual provider access passed in R10; failure-email delivery was
+  manually confirmed in R19 on November 29.
 - [x] **R7 — Publish and validate:** obtain commit/push authorization, review
   and publish the implementation, then require all CI jobs green for the exact
   SHA, including Linux/container operations acceptance (Step 7).
@@ -142,12 +161,14 @@ authorized newer commit; R19 needs the owner's failure-email delivery confirmati
   snapshot, retention and recovery of editing passed (Step 10; run 46157464795,
   snapshot 20261128T150021Z-8b309beb4e491fb7, 15 objects, November 28).
   Writes were blocked for 49.3 seconds, PDFs remained readable and editing resumed.
-- [ ] **R18 — First automatic release:** release a separately reviewed newer
-  CI-green commit; verify backup before deployment, exact live SHA, operational
-  checks and recovery of editing (Step 10).
-- [ ] **R19 — Close out activation:** confirm failure-email delivery and record
-  the activation date, run/deployment/snapshot IDs and measured editing pause
-  (Step 10).
+- [x] **R18 — First automatic release:** reviewed PR #5 merged; all ten main CI
+  jobs passed for 492f53d. Automatic run 46162353319 backed up first, deployed
+  exact SHA 492f53d036c372610d4c49bc7bebe4106a16792a as dep-dc5fjg15efls73fbpcd0, passed
+  operational checks/retention and reopened editing after 154.8 seconds (Step 10).
+- [x] **R19 — Close out activation:** owner confirmed receipt of a failure
+  email at 09:40 Asia/Beirut on November 29 for an already handled failure; no
+  new failures reported. Activation date, run/deployment/snapshot IDs and measured
+  editing pauses are recorded below (Step 10). No mailbox access or new failure test.
 
 ## Understand the setup before continuing
 
@@ -687,10 +708,9 @@ See [GitHub ruleset setup](https://docs.github.com/en/repositories/configuring-b
   and check the destination email address. Open **Settings → Notifications → System
   → Actions**, select **Email** and **Only notify for failed workflows**, then save.
   See [GitHub Actions notifications](https://docs.github.com/en/subscriptions-and-notifications/how-tos/managing-github-actions-notifications).
-  Owner confirmed saved, November 27. Verify delivery during attended setup (R19).
-  On November 28 the owner reported no failure email in the inbox and said they
-  will confirm if it arrives. Delivery remains unchecked; mailbox access is not
-  required and will not be used.
+  Owner confirmed saved, November 27. On November 29 the owner manually
+  confirmed a failure email received at 09:40 Asia/Beirut for an already handled
+  failure, completing R19. No new failures reported; no mailbox access used.
 - [x] Private buckets and effective RLS rights verified in R10 run 46123493041:
   source read-only;
   writer read/insert with no overwrite/delete; reader read-only; pruner read/delete;
@@ -802,7 +822,7 @@ diagnostics. The complete rerun 46123493041 subsequently passed, completing R10.
 
 The checker and sequence fixes are merged in PR #3/#4. Hosted run 46123493041
 passed all phases and cleanup. The owner separately authorized the November 28
-R11 release, now verified live. Activation acceptance continues at R18–R19; R16–R17 passed.
+R11 release, now verified live. Activation acceptance is complete through R19; email receipt was owner-confirmed November 29.
 Local verification on November 28: 596 backend tests passed with one intentional
 Linux/container skip; lint and formatting passed. The compact SQL was tested on
 real local PostgreSQL: the exact policy template passed, while an extra policy
@@ -1015,8 +1035,10 @@ scheduled jobs and future successful main-push CI runs to operate production.
 - [x] First coordinated backup and retention passed (run 46157464795, November 28).
 - [x] Actual write blocking, PDF reads during maintenance and automatic editing
   recovery verified; measured pause 49.3 seconds. Admin last-backup summary recorded.
-- [ ] First automatic release passed for the intended newer SHA.
-- [ ] Notifications and editing recovery checked; activation recorded.
+- [x] First automatic release passed for 492f53d (run 46162353319, deployment
+  dep-dc5fjg15efls73fbpcd0, November 28).
+- [x] Notifications and editing recovery checked; activation recorded. R19
+  email receipt was owner-confirmed November 29; R17/R18 recorded editing recovery.
 
 After acceptance, daily backups run at **03:17 Asia/Beirut**, freshness checks
 hourly at minute **43**, and isolated restore rehearsals Sundays at **04:47**.
@@ -1066,9 +1088,10 @@ passwords, private keys, full database URLs and private backup contents elsewher
 | R14 protected verification | 46152701089 passed for 311b3af; existing PDF read and database/gate verified; owner manual acceptance passed, test edits stopped |
 | R15 post-setup backup / restore runs | 46156488373 / 46156872499; snapshot 20261128T144918Z-bafef9c196721ad9; 15 objects, 40.7 seconds; November 28 |
 | R16 activation / R17 coordinated run | GitHub switch enabled November 28; run 46157464795 and retention passed; snapshot 20261128T150021Z-8b309beb4e491fb7, 15 objects, 48.7 seconds, 8,685,004 storage bytes, no budget warning |
-| First automatic release SHA / run / deploy ID | Pending |
-| Activation date / measured pause | November 28, 2026; R17 write barrier 49.3 seconds, PDF reads and editing recovery passed; R18/R19 acceptance remains |
-| Failure-email delivery | Owner reports nothing received and will confirm arrival; no mailbox access needed; unverified |
+| First automatic release SHA / run / deploy ID | 492f53d036c372610d4c49bc7bebe4106a16792a / 46162353319 / dep-dc5fjg15efls73fbpcd0; all checks and retention passed, November 28 |
+| First automatic predeployment snapshot | 20261128T155542Z-af04e98292143602; previous live 311b3af, 15 objects, 58.8 seconds, 8,828,268 stored bytes, no budget warning |
+| Activation date / measured pause | November 28, 2026; R17 write barrier 49.3 seconds, PDF reads and editing recovery passed; R18 release pause 154.8 seconds with PDF reads and editing recovery verified; R19 email receipt owner-confirmed November 29, completing acceptance |
+| Failure-email delivery | Owner-confirmed November 29: email received at 09:40 Asia/Beirut for an already handled failure; no new failures reported; no mailbox access or deliberate failure test |
 
 The [technical runbook](automatic-operations.md) describes implementation,
 retention, recovery and local verification. This checklist is the manual setup

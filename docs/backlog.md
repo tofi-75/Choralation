@@ -2,16 +2,18 @@
 
 > **Deployed November 28:** [Choir roles, Mass reading and lossless PDFs](roles-reader-pdf-update.md) is live in `311b3af`. Compressed writes and existing-file conversion remain disabled.
 
-## Automatic operations — backups active, release acceptance pending
+## Automatic operations — setup and activation acceptance complete
 
 The [backup/deployment runbook](automatic-operations.md) covers paired encrypted
 snapshots, predeployment verification, retention, restore rehearsals and exact-SHA
-releases. R1–R17 are complete: hosted database/PDF backups, isolated restoration,
+releases. R1–R19 are complete: hosted database/PDF backups, isolated restoration,
 permission acceptance, full CI, safeguard deployment, runtime/manual acceptance
 and activation passed. The first coordinated backup and retention passed with
 15 objects and a verified 49.3-second editing pause; PDFs remained readable and
-editing resumed. R18's first automatic newer release and R19's failure-email
-delivery remain. GitHub automation is enabled; native Render Auto-Deploy stays off.
+editing resumed. R18's first automatic newer release passed for 492f53d in
+run 46162353319, including backup before deployment and recovery after
+154.8 seconds. R19 failure-email delivery was owner-confirmed November 29
+for an already handled failure; no new failures reported. GitHub automation is enabled; native Render Auto-Deploy stays off.
 
 **Current status, November 28, 2026.** Roles, Mass reading, placement prefill and
 lossless PDF support are deployed alongside the earlier planning, membership,
@@ -68,7 +70,7 @@ The deployed implementation requests native fullscreen for PDF reading and phone
 
 **Sign in** and **Create account** share equal-size buttons. Switching forms puts the current action in the first, filled position and moves focus to the new form heading.
 
-Mass Focus has compact lyric zoom buttons on the side set by the text direction. The title opens the hymn picker, and the close icon shares the title and metadata header. Saved Mass hymn rows open hymn details from their full width. Within a session, each program selection retains its PDF page or lyric text position. Physical-device and screen-reader checks are listed in [Phone testing](phone-testing.md#current-phone-acceptance-checklist).
+Mass Focus has compact lyric zoom buttons on the side set by the text direction. The title opens the hymn picker, and the close icon shares the title and metadata header. Saved Mass hymn rows open Focus from their full width; holding a row offers Go to hymn. Within a session, each program selection retains its PDF page or lyric text position. Physical-device and screen-reader checks are listed in [Phone testing](phone-testing.md#current-phone-acceptance-checklist).
 
 ### Features for later
 
@@ -169,7 +171,7 @@ New selection identity uses a browser-session counter rather than the secure-con
 
 ## Hosting and M5 acceptance — current priority
 
-Choralation is live with manual deployment and durable PDF storage. Automatic-deployment acceptance and physical-phone/coordinator rehearsal remain pending. See [current status](current-status.md) and [hosting guide](hosting.md).
+Choralation is live with verified automatic backups, backup-gated deployment and durable PDF storage. Automatic-operations acceptance R1–R19 is complete. Physical-phone/coordinator rehearsal remains pending. See [current status](current-status.md) and [hosting guide](hosting.md).
 
 ## Deferred recommendations — formerly M5 assisted planning beta
 
@@ -242,16 +244,16 @@ The saved-program reading surface has now been brought forward by the owner: foc
 
 **F2 — Language settings and full Arabic translation (deferred).** Add an English/Arabic preference, persist the signed-in user's choice with a pre-login fallback, translate all UI and validation/accessibility strings, localize date/count formatting, and support RTL throughout. Preserve hymn text as authored and native/Latin-title search. Complete only after mixed-script, keyboard, screen-reader, PDF and real-phone coverage in both languages. No account/settings migration is introduced until this feature is scheduled.
 
-## Implemented locally November 21, awaiting release
+## November 21 implementation — deployed November 28
 
 - Independent global Choirmaster approval and per-choir Leader/Planner/Member assignments with preserved existing access.
 - Phone width fit in both orientations, saved-row Focus/hold navigation, and Mass-placement prefill in new hymn forms.
-- Lossless gzip PDF storage with negotiated downloads, dual readers, bounded integrity checks and resumable conversion. Hosted rollout, backups and conversion remain separately authorized work.
+- Lossless gzip PDF storage support with negotiated downloads, dual readers, bounded integrity checks and resumable conversion is deployed. Compressed writes remain disabled and existing hosted PDFs have not been converted. Enabling writes and conversion require separate authorization.
 
 [Detailed behavior and rollout](roles-reader-pdf-update.md). Storage/load-time measurement remains pending.
 
 ## Review repair and system test performance
 
-The three November 21 regressions are fixed locally: hosted provisioning forwards the new global roles; pending hymn holds cancel on outside pointer release/movement; and a second touch cannot clear click suppression. Regression cases cover these paths and subsequent deliberate activation.
+The three November 21 regression repairs are deployed: hosted provisioning forwards the new global roles; pending hymn holds cancel on outside pointer release/movement; and a second touch cannot clear click suppression. Regression cases cover these paths and subsequent deliberate activation.
 
-The [system test optimization](system-test-optimization-plan.md) is implemented in 2f8c410 and CI-green: two VM workers, four isolated browser-profile jobs, both account modes, one checked frontend build and merged report/coverage gates. All prior cases and reader assertions are preserved. Hosted deployment remains gated by current DB/PDF backup acceptance.
+The [system test optimization](system-test-optimization-plan.md) is implemented in 2f8c410 and deployed: two VM workers, four isolated browser-profile jobs, both account modes, one checked frontend build and merged report/coverage gates. All prior cases and reader assertions are preserved. All ten main CI jobs passed for release 492f53d; future deployments remain gated by exact-commit CI and a verified paired database/PDF backup.

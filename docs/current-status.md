@@ -1,6 +1,6 @@
 # Current project status
 
-Updated November 28, 2026. **Automatic backups are enabled and their first coordinated run passed; automatic-release and failure-email acceptance remain.**
+Updated November 29, 2026. **Automatic backup, deployment and failure-email delivery acceptance passed; R1–R19 are complete.**
 The verified November 28 setup baseline at [Choralation](https://choralation.onrender.com) is
 commit `311b3af022c3252d2315fadbb9d3b725624e1b84`, Render deployment `dep-dc5dsumi0phs73ddarfg` (runtime configuration; initial safeguard release was dep-dc58n66c6qcc7385eaag). PR #3 and checker follow-up PR #4 are merged. All ten
 main CI jobs passed in [run 46123468400](https://github.com/tofi-75/Choralation/actions/runs/46123468400).
@@ -23,7 +23,7 @@ Choirmaster Planner-to-Leader membership upgrade. Existing PDF references are
 unchanged; the three required migrations are applied and PDF encoding remains
 identity. No existing PDF was converted. The operations singleton is idle.
 
-**R1–R17 are complete; R18 and R19 remain.** The owner applied the controller/gate
+**R1–R19 are complete.** The owner applied the controller/gate
 grants; all three restricted logins and exact operations-table permissions passed
 read-only checks, with no unintended business-table grants. Migrated snapshot
 **20261128T134500Z-1d858848b79751b9** succeeded in
@@ -51,6 +51,23 @@ passed for snapshot **20261128T150021Z-8b309beb4e491fb7**, covering the database
 and 15 objects in 48.7 seconds, with 8,685,004 retained storage bytes and no budget
 warning. Real maintenance was observed: writes were blocked for 49.3 seconds,
 existing PDFs remained readable, and editing resumed automatically.
+
+R18 passed on November 28: [PR #5](https://github.com/tofi-75/Choralation/pull/5)
+merged after all ten PR checks passed in run 46160641938. All ten main-push checks
+then passed in run 46161530908 for `492f53d036c372610d4c49bc7bebe4106a16792a`.
+The automatically triggered [release run 46162353319](https://github.com/tofi-75/Choralation/actions/runs/46162353319)
+created predeployment snapshot **20261128T155542Z-af04e98292143602** of the previous live
+`311b3af` database and all 15 objects in 58.8 seconds before requesting
+Render deployment `dep-dc5fjg15efls73fbpcd0` for that exact newer SHA. The deployment
+became live at 17:58 Asia/Beirut; readiness, protected runtime/schema/gate/PDF checks,
+frontend/assets, account configuration and anonymous protection passed. Retention
+passed. Writes were blocked for 154.8 seconds, PDFs remained readable and
+editing resumed automatically. GitHub automation remains enabled and native Render
+Auto-Deploy remains off. R19 completed on November 29: the owner confirmed a
+failure email received that morning at 09:40 Asia/Beirut, concerning a failure
+already handled, and reported no new failures. This is manual delivery confirmation;
+no mailbox access or deliberate failure test was used. This update records the
+owner's report, not a fresh November 29 runtime or workflow audit.
 
 The Admin panel's earlier `No verified backup recorded` message was caused by
 an empty `last_backup` summary. Setup snapshots made with `bootstrap-backup`
