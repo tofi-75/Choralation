@@ -1,6 +1,6 @@
 # Choir roles, Mass reading and lossless PDFs
 
-Implemented locally November 21, 2026. This batch is separate from the live `91a8c56` release. Commit, push, deployment and hosted conversion require separate authorization.
+Implemented November 21 and deployed November 28, 2026 in `311b3af`. Migrations and preservation checks passed against hosted data after a verified database/PDF backup. Compressed writes remain disabled and existing PDFs were not converted. Hosted conversion requires separate authorization.
 
 ## Global accounts and choir assignments
 

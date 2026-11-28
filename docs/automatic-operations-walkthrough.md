@@ -1,69 +1,70 @@
 # Manual setup: automatic backups and deployment
 
-<!-- attended-release-status -->
-**Attended release, November 28:** The owner authorized merging PR #3 after
-checks and proceeding with deployment. All ten PR checks passed in run
-46120412467; PR #3 is merged as 9f6e848ee7f2fd6b4a7674f84f86600aeb7ae860.
-All ten main-push CI jobs passed in run 46121279640. Hosted permission acceptance
-run 46122087347 passed writer, reader, pruner and cleanup, but its final table API
-probe failed after successful source Auth/Storage/catalog checks. A follow-up
-checker correction handles Supabase's documented disabled-schema response with
-explicit owner confirmation; 99 focused regressions pass. A complete hosted rerun
-is required before deployment. The owner confirmed a new no-edit/upload/direct
-DB-change window until backup and release finish. Local main matches the merge.
-Next: complete hosted R10 permission checks, a fresh paired database/PDF backup
-and its isolated restore check, then the initial safeguard deployment with
-operations and compressed writes disabled. GitHub automation remains false.
-This status supersedes earlier local-only/publication-consent notes below.
-<!-- /attended-release-status -->
+**Current stage: R18, first automatic newer release; R19 failure-email delivery also remains (Step 10).**
 
-Updated November 28, 2026. Follow these steps in order. Check a box only after
-the step succeeds. You can stop after any setup step and resume later.
+Updated November 28, 2026. **Automatic backups are enabled and their first coordinated run passed; automatic-release and failure-email acceptance remain.**
+The verified November 28 setup baseline at [Choralation](https://choralation.onrender.com) is
+commit `311b3af022c3252d2315fadbb9d3b725624e1b84`, Render deployment `dep-dc5dsumi0phs73ddarfg` (runtime configuration; initial safeguard release was dep-dc58n66c6qcc7385eaag). PR #3 and checker follow-up PR #4 are merged. All ten
+main CI jobs passed in [run 46123468400](https://github.com/tofi-75/Choralation/actions/runs/46123468400).
+Hosted [permission acceptance 46123493041](https://github.com/tofi-75/Choralation/actions/runs/46123493041)
+passed every phase and cleanup. Source access was verified with exact RLS scope;
+the Data API-off setting is owner-confirmed and its known schema-cache response
+is reported as unavailable, not an HTTP denial proof.
 
-**Current stage: R10, finish hosted permission acceptance (Steps 2/6).**
-R1–R9 are complete. Do not repeat completed setup. The first paired hosted
-database/PDF backup and its isolated restoration passed. No application deployment
-or automation activation occurred; both GitHub automation and Render native
-Auto-Deploy remain off. Commit, push and deployment require the owner's consent.
+Fresh predeployment snapshot **20261128T074822Z-d45b325a79cd4c1e** succeeded in
+[backup 46122772359](https://github.com/tofi-75/Choralation/actions/runs/46122772359),
+covering the database and 14 objects. Its isolated
+[restore 46123026184](https://github.com/tofi-75/Choralation/actions/runs/46123026184)
+passed database integrity, all object hashes and archived application's PDF
+access checks in 32.6 seconds. Production was not a restoration target.
 
-| Completed milestone | Evidence |
-| --- | --- |
-| R1–R6: recovery copies, restricted accounts, GitHub settings | Owner confirmations and read-only API audits, November 27–28; all expected secret names present, main-only environments, active Protect main ruleset 28264223 with no bypass, budget 858993459, automation false. Failure-email delivery still waits for R19. |
-| R7: reviewed implementation merged and CI green | PR #2, main 2d996e63711463bfdeb9b6750951b7b9fb73ad94; [main CI 46075337655](https://github.com/tofi-75/Choralation/actions/runs/46075337655), every job passed. Production workflow 46076366213 safely skipped operations. |
-| R8: first paired backup | [Run 46082543392](https://github.com/tofi-75/Choralation/actions/runs/46082543392), snapshot 20261127T232809Z-50d013eec02fbc31; database and 14 objects, 8,023,649 stored bytes, no warning. |
-| R9: isolated hosted-data restoration | [Run 46082960563](https://github.com/tofi-75/Choralation/actions/runs/46082960563), same snapshot; decryption, row counts/foreign keys, all 14 object hashes and matching archived application's authenticated/anonymous PDF checks passed in 57.9 seconds. Production was not a restore target. |
+Post-release checks passed readiness/version, frontend/assets, simple-account
+configuration and anonymous API protection. Read-only hashes verified all 280
+pre-existing business records across 22 tables, allowing only the planned
+Choirmaster Planner-to-Leader membership upgrade. Existing PDF references are
+unchanged; the three required migrations are applied and PDF encoding remains
+identity. No existing PDF was converted. The operations singleton is idle.
 
-The first backup attempt 46081557423 failed on sequence SELECT permissions. The
-owner applied current/future sequence read grants; a full read-only export then
-verified the correction with all dump bytes discarded. Provisioning, preflight and
-restricted-role regression fixes are local pending publication, alongside R10's
-manual acceptance workflow. See Step 8 for the exact grants.
+**R1–R17 are complete; R18 and R19 remain.** The owner applied the controller/gate
+grants; all three restricted logins and exact operations-table permissions passed
+read-only checks, with no unintended business-table grants. Migrated snapshot
+**20261128T134500Z-1d858848b79751b9** succeeded in
+[backup 46151034260](https://github.com/tofi-75/Choralation/actions/runs/46151034260).
+Its [restore 46151343476](https://github.com/tofi-75/Choralation/actions/runs/46151343476)
+passed for all 14 objects in 38.3 seconds, and the successful result was verified
+in the live operations table. State is idle with read_only=false.
 
-R10's read-only catalog audit verified the production reader's two exact SELECT
-policies, enabled Storage RLS and no authenticated-role ownership/bypass. It also
-found write grants for anon/authenticated on 32 public tables without RLS. This
-does not prove exposure: production Data API availability must be checked. The
-owner confirmed the corrected backup `scope_ok=true` result on November 28,
-verifying its exact policy scope alongside the screenshot-confirmed RLS/role flags.
-The owner also confirmed production Data API is off on November 28. Hosted
-permission probes remain pending. See the
-[R10 procedure](#r10-attended-storage-permission-acceptance).
+R13 is complete: the owner saved the private gate URL and existing deployment
+token directly in Render, enabled runtime operations and set /health/ready/ as
+the HTTP health-check path. Configuration deployment dep-dc5dsumi0phs73ddarfg is
+verified on 311b3af; readiness reported operations_enabled=true.
+Use [live readiness](https://choralation.onrender.com/health/ready/) for the current revision. Frontend/assets,
+simple-account flags and anonymous API protection passed. Startup migrations
+remain enabled and compressed writes remain disabled. GitHub automation is
+enabled and native Render Auto-Deploy remains off. R14 passed: protected run
+46152701089 and owner manual sign-in/Mass/PDF/Admin/editing acceptance succeeded.
+R15 completed snapshot 20261128T144918Z-bafef9c196721ad9 in backup 46156488373;
+restore 46156872499 passed for all 15 objects in 40.7 seconds, and its successful
+result was verified in the live operations table. R16 enabled GitHub automation
+on November 28 after these gates. Its first dispatch timed out without creating
+a workflow run; reconciliation found no matching run before one retry. The first
+coordinated [backup and retention run 46157464795](https://github.com/tofi-75/Choralation/actions/runs/46157464795)
+passed for snapshot **20261128T150021Z-8b309beb4e491fb7**, covering the database
+and 15 objects in 48.7 seconds, with 8,685,004 retained storage bytes and no budget
+warning. Real maintenance was observed: writes were blocked for 49.3 seconds,
+existing PDFs remained readable, and editing resumed automatically.
 
-Live Render SHA remains 91a8c566094383eb21a2e69ad2878dcf75601c54, reconfirmed
-November 28; the health-check path is empty. Installation of safeguards starts at
-R11 and requires separate deployment consent. The owner confirmed production edits,
-uploads and direct database changes paused until morning on November 28 and said
-not to ask again during that window. Reconfirm only after that window expires.
+The Admin panel's earlier `No verified backup recorded` message was caused by
+an empty `last_backup` summary. Setup snapshots made with `bootstrap-backup`
+are verified in Storage but do not populate that field; their successful restore
+is recorded separately in `last_restore`. R17's normal coordinated backup now
+populates `last_backup` with the actual snapshot metadata. Refresh the panel to
+see it; no synthetic summary or manual database change was used.
 
-Backup jobs use Storage REST, publishable keys and short-lived automation-user
-JWTs. Legacy JWT API keys and elevated secret keys are rejected. Existing Auth
-users, Storage policies and encrypted snapshots remain applicable. The running
-application's separate S3 configuration is unchanged. See
-[Supabase's key migration guidance](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys).
-
-Keep `PRODUCTION_AUTOMATION_ENABLED=false` until Step 10. Keep Render native
-Auto-Deploy off permanently; GitHub will coordinate deployments after backup.
-This document records instructions, not authorization to commit, push or deploy.
+The attended no-edit window ended after R17 passed; editing can resume. Future
+coordinated operations pause application writes automatically. Do not repeat the
+completed grants. Direct database or Storage changes still require coordination
+because they bypass the application write barrier.
 
 ## Remaining work tracker
 
@@ -71,8 +72,9 @@ Update this tracker and the detailed checkbox below after each completed step.
 Mark completion only from a successful check or explicit owner confirmation;
 saved credentials alone do not prove working provider access. Keep run URLs,
 snapshot IDs and deployment SHAs in the non-secret setup record at the end.
-Unchecked items below remain outstanding as of November 28. Keep R10 open until
-its hosted checks, policy review and Data API confirmation are complete.
+Unchecked items below remain outstanding as of November 28. R17 passed its
+backup, retention and real pause/resume checks. R18 needs a separately reviewed,
+authorized newer commit; R19 needs the owner's failure-email delivery confirmation.
 
 - [x] **R1 — Deployment-check token:** save the existing local token in the
   password manager and GitHub production-operations secret DEPLOY_CHECK_TOKEN
@@ -107,34 +109,39 @@ its hosted checks, policy review and Data API confirmation are complete.
 - [x] **R9 — First restore rehearsal:** run restore-check for that snapshot;
   require successful decryption and disposable database/PDF restoration (Step 8;
   run 46082960563 passed for 20261127T232809Z-50d013eec02fbc31, 14 objects, November 28).
-- [ ] **R10 — Hosted access acceptance:** verify actual source read-only,
+- [x] **R10 — Hosted access acceptance:** verify actual source read-only,
   writer read/insert, reader read-only and pruner read/delete rights, without
   overwrite/delete/cross-bucket access beyond each account's scope (Steps 2/6).
   Positive source/writer/restore-reader operations passed in R8/R9; the live source
   RLS scope and backup policy scope/role flags are verified. Production Data API
-  is owner-confirmed off. Actual pruner/negative probes remain pending. The checker is
-  committed locally on codex/r10-storage-permission-checks; push consent is pending.
-- [ ] **R11 — Initial safeguard release:** obtain separate deployment consent,
+  is owner-confirmed off. All six phases and cleanup passed in hosted run
+  46123493041 for 311b3af (November 28), including actual pruner deletion and
+  negative permission probes. PR #3 and its checker correction PR #4 are merged.
+- [x] **R11 — Initial safeguard release:** obtain separate deployment consent,
   ensure the verified backup is fresh, deploy the exact CI-green SHA with
   operations disabled and compressed PDF writes off, and verify migration/data
-  preservation and readiness (Step 9).
-- [ ] **R12 — Restricted grants and migrated backup:** apply and verify the
+  preservation and readiness (Step 9; 311b3af, deployment dep-dc58n66c6qcc7385eaag, November 28).
+- [x] **R12 — Restricted grants and migrated backup:** apply and verify the
   new operations-table grants, then take and restore-check a new paired backup
   of the migrated live SHA before the next Render configuration deployment
-  (Step 9).
-- [ ] **R13 — Runtime configuration:** install the read-only gate URL, matching
+  (Step 9; backup 46151034260 / restore 46151343476, snapshot
+  20261128T134500Z-1d858848b79751b9, November 28).
+- [x] **R13 — Runtime configuration:** install the read-only gate URL, matching
   DEPLOY_CHECK_TOKEN and operations enable setting in Render during the protected
-  window; configure /health/ready/ and keep native Auto-Deploy off (Step 9).
-- [ ] **R14 — Live verification:** pass workflow mode verify for the exact
+  window; configure /health/ready/ and keep native Auto-Deploy off (Step 9;
+  dep-dc5dsumi0phs73ddarfg live, operations_enabled=true, November 28).
+- [x] **R14 — Live verification:** pass workflow mode verify for the exact
   live SHA, then check existing-account sign-in, Mass/PDF reads, editing and
   Admin Backups & deployments manually (Step 9).
-- [ ] **R15 — Post-setup recovery proof:** after test edits, take another fresh
+- [x] **R15 — Post-setup recovery proof:** after test edits, take another fresh
   paired backup and pass its restore-check; record successful Admin restore status
   and run/snapshot identifiers (Step 9).
-- [ ] **R16 — Enable automation:** only after the preceding acceptance steps,
+- [x] **R16 — Enable automation:** only after the preceding acceptance steps,
   set PRODUCTION_AUTOMATION_ENABLED=true while available to monitor (Step 10).
-- [ ] **R17 — First coordinated backup:** verify automated maintenance,
-  database/PDF snapshot, retention and recovery of editing (Step 10).
+- [x] **R17 — First coordinated backup:** automated maintenance, database/PDF
+  snapshot, retention and recovery of editing passed (Step 10; run 46157464795,
+  snapshot 20261128T150021Z-8b309beb4e491fb7, 15 objects, November 28).
+  Writes were blocked for 49.3 seconds, PDFs remained readable and editing resumed.
 - [ ] **R18 — First automatic release:** release a separately reviewed newer
   CI-green commit; verify backup before deployment, exact live SHA, operational
   checks and recovery of editing (Step 10).
@@ -175,8 +182,8 @@ requires updating the relevant GitHub secret, not recreating the policy.
 ## Already completed
 
 These settings were verified in the dashboard or reported complete by the owner.
-Source, writer and restore-reader credentials worked in R8/R9; the remaining
-permission acceptance is R10.
+Source, writer and restore-reader credentials worked in R8/R9; R10 subsequently
+passed all hosted phases, including pruner and negative permission checks.
 
 - [x] Separate Supabase project **Choralation Backup**, reference
   `rkusfrltpycgkeodtxca`, Frankfurt region `eu-central-1`.
@@ -189,7 +196,8 @@ permission acceptance is R10.
 - [x] GitHub environments created: **production-operations**, **backup-restore**,
   **backup-retention**. Owner reports a Branch `main` restriction on each.
 - [x] Repository variables entered: `BACKUP_PROJECT_REF=rkusfrltpycgkeodtxca`,
-  `BACKUP_REGION=eu-central-1`, `PRODUCTION_AUTOMATION_ENABLED=false`.
+  `BACKUP_REGION=eu-central-1`; `PRODUCTION_AUTOMATION_ENABLED` was initially false
+  and enabled at R16 on November 28.
 - [x] Corresponding email/password secrets entered in each environment:
 
 | Environment | Email secret | Password secret | Supabase Auth email |
@@ -229,7 +237,7 @@ Browser only; approximately 5 minutes.
 - [x] `BACKUP_PUBLISHABLE_KEY` saved in all three environments. After an initial
   API audit found it absent, the owner added all three entries and November 28
   secret-name verification confirmed them present. Writer and reader authentication
-  passed in R8/R9; pruner acceptance remains R10.
+  passed in R8/R9; pruner acceptance passed in R10 run 46123493041.
 - [x] Verify the replacement backup project's **Data API** is off in project
   API settings. Disabling Data API concerns database REST access; keep Auth and
   Storage available (owner confirmed replacement project, November 27).
@@ -397,8 +405,9 @@ permission check during attended acceptance; it does not prove a backup has run.
 - [x] Two source SELECT policies applied and the two result rows verified (owner screenshot, November 27).
 - [x] Live source catalog reviewed: exactly two scoped SELECT policies, RLS on,
   authenticated role has no ownership/bypass (read-only audit, November 28).
-- [ ] Fresh source API identity/read/private-bucket check and zero-row table API
-  denial passed in the R10 workflow; production Data API-off setting confirmed.
+- [x] Fresh source Auth/Storage/catalog/private-bucket checks passed in R10 run
+  46123493041. Data API-off is owner-confirmed; its documented schema-cache
+  unavailability is reported explicitly, not counted as an HTTP denial proof.
 - [x] Three source secrets saved in production-operations. The owner corrected
   SOURCE_BACKUP_MAIL to SOURCE_BACKUP_EMAIL; November 28 API verification confirmed
   all required names present. Source authentication and real file reads passed in R8.
@@ -618,10 +627,11 @@ Mass/PDF check during initial rollout. Production configuration bugs specific to
 real user authentication can escape the automatic operational check.
 
 - [x] Scoped Render key saved in production-operations as RENDER_API_KEY (owner report, November 27; API access untested).
-- [ ] Reconfirm native Render Auto-Deploy remains off before the attended rollout.
+- [x] Native Render Auto-Deploy verified off during the November 28 attended rollout;
+  reconfirm before future releases.
 - [x] DEPLOY_CHECK_TOKEN generated once in the owner-restricted, Git-ignored local file (November 27).
-- [x] DEPLOY_CHECK_TOKEN retained in the password manager and saved in GitHub production-operations (owner confirmation, November 27; hosted verification pending).
-- [ ] Same token installed in Render during Step 9; protected operational verification passed.
+- [x] DEPLOY_CHECK_TOKEN retained in the password manager and saved in GitHub production-operations (owner confirmation, November 27; protected hosted verification passed in R14).
+- [x] Owner confirmed the existing token installed in Render during Step 9; protected verification is R14.
 
 ## 6. Check the complete GitHub configuration
 
@@ -678,7 +688,11 @@ See [GitHub ruleset setup](https://docs.github.com/en/repositories/configuring-b
   → Actions**, select **Email** and **Only notify for failed workflows**, then save.
   See [GitHub Actions notifications](https://docs.github.com/en/subscriptions-and-notifications/how-tos/managing-github-actions-notifications).
   Owner confirmed saved, November 27. Verify delivery during attended setup (R19).
-- [ ] Confirm the private bucket and effective RLS rights: source read-only;
+  On November 28 the owner reported no failure email in the inbox and said they
+  will confirm if it arrives. Delivery remains unchecked; mailbox access is not
+  required and will not be used.
+- [x] Private buckets and effective RLS rights verified in R10 run 46123493041:
+  source read-only;
   writer read/insert with no overwrite/delete; reader read-only; pruner read/delete;
   no unintended cross-bucket access. The first backup tests real reads/uploads and
   the restore tests real reader access; local policy tests alone are insufficient.
@@ -773,7 +787,7 @@ The first hosted acceptance run 46122087347 passed writer, reader, pruner and
 cleanup. Source Auth/Storage/catalog checks completed, then its table API check
 failed on an unrecognized response. No deployment followed. The checker correction
 adds the documented disabled-schema handling and safe HTTP/provider-code
-diagnostics; a complete hosted rerun is required before R10 is checked.
+diagnostics. The complete rerun 46123493041 subsequently passed, completing R10.
 
 - [x] Production policy metadata reviewed with read-only queries (November 28).
 - [x] Backup screenshots confirm four expected operations, RLS on and no role
@@ -783,16 +797,17 @@ diagnostics; a complete hosted rerun is required before R10 is checked.
 - [x] Production Data API-off setting confirmed by owner (November 28).
 - [x] Checker and sequence fixes published in PR #3 and merged as 9f6e848;
   all PR/main CI jobs green (runs 46120412467 / 46121279640, November 28).
-- [ ] Hosted permission workflow passed every phase and cleanup; run/probe recorded.
+- [x] Hosted permission workflow passed every phase and cleanup: run 46123493041,
+  probe 46123493041-1, commit 311b3af (November 28).
 
-The checker and regression coverage are local pending publication. No hosted
-negative probe has run yet. Completing R10 does not authorize deployment or
-activation; continue to R11 only with separate release consent.
+The checker and sequence fixes are merged in PR #3/#4. Hosted run 46123493041
+passed all phases and cleanup. The owner separately authorized the November 28
+R11 release, now verified live. Activation acceptance continues at R18–R19; R16–R17 passed.
 Local verification on November 28: 596 backend tests passed with one intentional
 Linux/container skip; lint and formatting passed. The compact SQL was tested on
 real local PostgreSQL: the exact policy template passed, while an extra policy
 and disabled RLS failed. Disposable test resources were removed and PostgreSQL
-stopped. The updated restricted-role container rehearsal still needs CI.
+stopped. The updated restricted-role container rehearsal passed in main CI 46123468400.
 
 The owner's first phone `scope_ok` result was false. Local reproduction against
 the exact browser provisioning SQL identified a checker mismatch: the browser
@@ -801,14 +816,17 @@ direct call. The SQL and Python checkers now accept precisely those two reviewed
 forms; the installed template passes locally and a broader predicate fails.
 All 93 focused regressions pass after this correction. No hosted policies were
 changed. The owner subsequently reported the corrected `scope_ok=true` result,
-completing backup policy scope review on November 28. Hosted probes remain pending.
+completing backup policy scope review on November 28. Hosted probes subsequently
+passed in run 46123493041.
 
 ## 7. Publish the implementation and pass CI
 
 R7's original operations batch was authorized on November 27 and is now merged
 with all main CI checks green. The R10 checker and sequence fixes are committed
 locally on codex/r10-storage-permission-checks with owner consent on November 28.
-Push and application deployment still require consent.
+PR #3/#4 were subsequently pushed and merged with consent; the November 28
+application release was separately authorized and verified. Future releases still
+require consent.
 
 1. With consent, publish the reviewed implementation through a codex branch/PR
    and merge to `main` only after required checks pass.
@@ -824,7 +842,9 @@ Push and application deployment still require consent.
 - [x] All PR CI jobs green for 2761b441a431e2dcd2d4d9df2145414a85d74d5e (run 46073741651, November 28).
 - [x] Owner merged PR #2 to main as 2d996e63711463bfdeb9b6750951b7b9fb73ad94 (November 28).
 - [x] Reviewed PR merged to main; all required main-push CI jobs green for 2d996e63711463bfdeb9b6750951b7b9fb73ad94 (run 46075337655, November 28).
-- [x] No live application deployment yet; automation remains false. Production operations run 46076366213 skipped operate/restore/retention; Render native Auto-Deploy independently verified off.
+- [x] At R7, before the safeguard deployment, automation was false and production
+  operations run 46076366213 safely skipped operate/restore/retention. R11–R17
+  subsequently deployed and activated the safeguards; native Render Auto-Deploy stays off.
 
 ## 8. Take the first paired backup and rehearse restoration
 
@@ -847,21 +867,24 @@ For this project postgres is the verified migration/table owner. Other projects
 must use their own verified migration owner. Login checks now reject missing
 sequence reads; the isolated Linux rehearsal has been changed to provision and use
 the real restricted backup role rather than exporting as a superuser. Those code
-and regression-test corrections are local pending publication; no app deployment
-is needed for the production privilege correction. The retry and restore passed
+and regression-test corrections were merged in PR #3 and passed Linux CI. No
+app deployment was needed for the production privilege correction. The retry and restore passed
 in the already-confirmed quiet window. Do not count the initial failed run as a
 verified backup.
 
 ### Backup and rehearsal procedure
 
-Allow a coordinated quiet window. The current live code has no automatic write
-barrier: ask everyone to stop edits/uploads and avoid dashboard/SQL content
-changes throughout the backup. Reads can continue.
+This bootstrap procedure describes the first backup before safeguards were installed.
+For a new installation without an automatic write barrier, coordinate a quiet
+window: stop edits/uploads and dashboard/SQL content changes; reads can continue.
+The current installation has passed R17: use normal coordinated backup for routine
+operation rather than repeating bootstrap setup.
 
 1. In Render open Choralation's **Events** and record the **currently live full
-   40-character commit SHA**. The last observed live commit was
+   40-character commit SHA**. The R8 pre-safeguard live commit was
    `91a8c566094383eb21a2e69ad2878dcf75601c54`, reconfirmed from Render's live
-   deployment on November 28. Recheck if the service changes before the backup.
+   deployment before R11 on November 28. Use the currently live revision for any
+   new backup, not this historical SHA.
    The backup describes the live schema/code, not the new
    implementation waiting on main.
 2. In GitHub **Actions → Production operations → Run workflow**, choose branch
@@ -933,6 +956,15 @@ GRANT SELECT ON public.common_operationsstate TO choralation_gate;
 | DEPLOY_CHECK_TOKEN | Same private token as the production-operations GitHub secret |
 | PDF_COMPRESSED_WRITES | false |
 
+The private gate URL is already saved in ignored
+`.local/operations/database-urls/RENDER_OPERATIONS_DATABASE_URL.txt`; its database
+user must be `choralation_gate.lhwtctrekcllnpselhsb`. The existing token is in
+`.local/operations/deployment-check/DEPLOY_CHECK_TOKEN.txt` and the password
+manager; use that same value already saved in GitHub. Do not generate replacements.
+In Render Environment use **Save only** after setting the values, then set the
+health-check path in Settings and save. Report completion so the specific resulting
+deployment can be inspected; start a deployment only if one did not begin already.
+
 8. In Render **Settings → Health Check Path**, set `/health/ready/`. Native
    **Auto-Deploy remains off**. Do not blindly sync the entire Blueprint.
 9. Verify readiness returns the expected full `commit`, `status: ok` and
@@ -943,11 +975,17 @@ GRANT SELECT ON public.common_operationsstate TO choralation_gate;
     **bootstrap-backup** of this live SHA and run its **restore-check**. Confirm
     the Admin restore summary succeeds. Record the run URLs and pause timing.
 
-- [ ] Safeguard release live; operations table/grants preserved existing data.
-- [ ] Gate URL uses the read-only role; both URLs address the production database.
-- [ ] Live readiness protection and health-check path verified.
-- [ ] Fresh post-setup backup and recorded restore rehearsal succeeded.
-- [ ] Member reads/PDFs, Admin status and normal editing verified.
+- [x] Safeguard release live; migrations and business-data/PDF reference preservation verified.
+- [x] Controller/gate grants on the new operations table applied and verified
+  (November 28); migrated backup 46151034260 and restore 46151343476 passed.
+- [x] Owner entered the verified read-only gate URL; protected verification passed
+  matching application/controller/gate database identity (run 46152701089).
+- [x] Live readiness, protected runtime checks and /health/ready/ health-check
+  path verified (311b3af, dep-dc5dsumi0phs73ddarfg, run 46152701089).
+- [x] Fresh post-setup backup 46156488373 and restore 46156872499 succeeded;
+  snapshot 20261128T144918Z-bafef9c196721ad9, 15 objects, 40.7 seconds.
+- [x] Owner confirmed existing-account Mass/PDF reads, Admin status and a reversible
+  edit; test edits stopped (November 28).
 
 Do not run normal `backup` while GitHub automation is false; use
 `bootstrap-backup`. Do not infer activation from the new Admin tab alone.
@@ -972,8 +1010,11 @@ scheduled jobs and future successful main-push CI runs to operate production.
    Re-running an already-live commit does not demonstrate a successful release.
 5. Record the snapshot ID, CI/deploy run URLs, Render deployment ID, exact live
    SHA, read-only duration and editing recovery. Confirm failure emails reach you.
+   This confirmation is manual; no Gmail or other mailbox integration is needed.
 
-- [ ] First coordinated automatic backup and retention passed.
+- [x] First coordinated backup and retention passed (run 46157464795, November 28).
+- [x] Actual write blocking, PDF reads during maintenance and automatic editing
+  recovery verified; measured pause 49.3 seconds. Admin last-backup summary recorded.
 - [ ] First automatic release passed for the intended newer SHA.
 - [ ] Notifications and editing recovery checked; activation recorded.
 
@@ -1016,12 +1057,18 @@ passwords, private keys, full database URLs and private backup contents elsewher
 | First restore run | 46082960563 (passed for that exact snapshot; 14 objects; 57.9 seconds; November 28) |
 | Safeguard implementation SHA / CI run | 2d996e63711463bfdeb9b6750951b7b9fb73ad94 / 46075337655 (all jobs green, November 28) |
 | PR implementation head / passing CI | 2761b441a431e2dcd2d4d9df2145414a85d74d5e / 46073741651 (PR #2 merged) |
-| Main implementation / CI | 2d996e63711463bfdeb9b6750951b7b9fb73ad94 / 46075337655 (all jobs green) |
-| R10 policy / Data API / workflow evidence | Source policy metadata verified; backup scope_ok=true owner-confirmed with RLS/role screenshots; production Data API off owner-confirmed, November 28; checker local, hosted run pending |
-| Safeguard Render deployment ID | Pending |
-| Post-setup backup / restore runs | Pending |
+| Verified setup baseline / CI | 311b3af022c3252d2315fadbb9d3b725624e1b84 / 46123468400 (all ten jobs green) |
+| R10 policy / Data API / workflow evidence | Source policy metadata verified; backup scope_ok=true and Data API off owner-confirmed; run 46123493041 passed all six phases and cleanup for 311b3af, probe 46123493041-1, November 28 |
+| Fresh predeployment backup / restore | Snapshot 20261128T074822Z-d45b325a79cd4c1e; backup 46122772359; restore 46123026184 passed, 14 objects, 32.6 seconds, November 28 |
+| Safeguard Render deployment ID | dep-dc58n66c6qcc7385eaag; live 311b3af022c3252d2315fadbb9d3b725624e1b84; November 28 |
+| R12 migrated backup / restore | 46151034260 / 46151343476; snapshot 20261128T134500Z-1d858848b79751b9; 14 objects, 38.3 seconds; November 28 |
+| R13 runtime configuration deployment | dep-dc5dsumi0phs73ddarfg; live 311b3af, operations_enabled=true, health path /health/ready/, November 28 |
+| R14 protected verification | 46152701089 passed for 311b3af; existing PDF read and database/gate verified; owner manual acceptance passed, test edits stopped |
+| R15 post-setup backup / restore runs | 46156488373 / 46156872499; snapshot 20261128T144918Z-bafef9c196721ad9; 15 objects, 40.7 seconds; November 28 |
+| R16 activation / R17 coordinated run | GitHub switch enabled November 28; run 46157464795 and retention passed; snapshot 20261128T150021Z-8b309beb4e491fb7, 15 objects, 48.7 seconds, 8,685,004 storage bytes, no budget warning |
 | First automatic release SHA / run / deploy ID | Pending |
-| Activation date / measured pause | Pending |
+| Activation date / measured pause | November 28, 2026; R17 write barrier 49.3 seconds, PDF reads and editing recovery passed; R18/R19 acceptance remains |
+| Failure-email delivery | Owner reports nothing received and will confirm arrival; no mailbox access needed; unverified |
 
 The [technical runbook](automatic-operations.md) describes implementation,
 retention, recovery and local verification. This checklist is the manual setup
