@@ -17,7 +17,7 @@ Implemented on `codex/small-ui-improvements`, December 9, 2026. Translation impl
 - Frontend suite: 140 tests passing, including PDF/lyrics switching and long content swipes remaining in Focus.
 - Production TypeScript build and ESLint pass. Prettier passes with Windows line endings accounted for.
 - All 203 original reader acceptance assertions are preserved; new browser coverage includes hymn edit/save/notice dismissal/reload/cancel with Back to Mass and the explicit Library sort default.
-- Full browser profiles and exact-commit CI are in progress. Do not treat these entries as a completed release record until the actual results are recorded below.
+- The final local 360 px phone suite passed all 36 email-mode browser cases plus all four simple-account cases, including private hymn feedback and publication. CI also passed backend, frontend, operations and production-container checks; its simple-account hymn-review journey needed the new Requests navigation step. Full exact-commit CI is being rerun after that test correction.
 - Physical iPhone Safari / Android Chrome, VoiceOver rehearsal, and confirmation of the reported iPhone fade remain manual acceptance items. No new backend migration or hosted data conversion is needed.
 
 ## Release
