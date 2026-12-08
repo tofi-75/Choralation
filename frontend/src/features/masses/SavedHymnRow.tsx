@@ -150,7 +150,14 @@ export function SavedHymnRow({
             aria-label="Hymn actions"
             style={{ left: menu.x, top: menu.y }}
           >
-            <Link to={`/hymns/${row.hymn.id}`} state={{ returnToMassId: massId }}>
+            <Link
+              to={`/hymns/${row.hymn.id}`}
+              state={{
+                returnToMassId: massId,
+                returnToSelectionId: row.id,
+                returnScrollY: window.scrollY,
+              }}
+            >
               Go to hymn
             </Link>
           </div>,

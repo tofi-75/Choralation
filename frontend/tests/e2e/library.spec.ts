@@ -159,6 +159,12 @@ test('Planner: create Unicode hymn, save recovery, URL filters, refresh, and edi
       fullPage: true,
     });
   await page.goto('/hymns');
+  await expect(page.getByRole('combobox', { name: 'Sort by', exact: true })).toHaveValue(
+    'newest_added',
+  );
+  await page.getByRole('combobox', { name: 'Sort by', exact: true }).selectOption('title');
+  await expect(page).toHaveURL(/ordering=title/);
+  await page.getByRole('combobox', { name: 'Sort by', exact: true }).selectOption('newest_added');
   await page.getByRole('searchbox', { name: 'Search hymns' }).fill(title);
   await expect(page).toHaveURL(/q=/);
   if (testInfo.project.name.startsWith('mobile'))

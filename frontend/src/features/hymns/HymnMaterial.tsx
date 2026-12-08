@@ -20,7 +20,7 @@ export function HymnMaterial({
   lyricPosition,
   onLyricPositionChange,
   lyricNavigationRef,
-  onExitFocus,
+
   onHymnSwipe,
 }: {
   hymn: Hymn;
@@ -34,17 +34,39 @@ export function HymnMaterial({
   lyricPosition?: number;
   onLyricPositionChange?: (position: number) => void;
   lyricNavigationRef?: Ref<LyricPageNavigation>;
-  onExitFocus?: () => void;
+
   onHymnSwipe?: LyricPageNavigation;
 }) {
   const [failed, setFailed] = useState(false);
+  const [material, setMaterial] = useState<'pdf' | 'lyrics'>('pdf');
   const onFailure = useCallback(() => setFailed(true), []);
   return (
     <section
       className={`hymn-material ${focus ? 'focus-material' : ''}`}
       aria-label="Performance material"
     >
-      {hymn.sheet_music_pdf && !failed ? (
+      {focus && hymn.sheet_music_pdf && hymn.lyrics && (
+        <div className="material-switch" role="group" aria-label="Reading material">
+          <button
+            className="button secondary"
+            aria-pressed={material === 'pdf' && !failed}
+            onClick={() => {
+              setMaterial('pdf');
+              setFailed(false);
+            }}
+          >
+            Sheet music
+          </button>
+          <button
+            className="button secondary"
+            aria-pressed={material === 'lyrics' || failed}
+            onClick={() => setMaterial('lyrics')}
+          >
+            Lyrics
+          </button>
+        </div>
+      )}
+      {hymn.sheet_music_pdf && !failed && (!focus || material === 'pdf') ? (
         <Suspense fallback={<p role="status">Loading sheet music…</p>}>
           <PdfSheet
             key={hymn.sheet_music_pdf.url}
@@ -56,7 +78,7 @@ export function HymnMaterial({
             onFitChange={onFitChange}
             page={page}
             onPageChange={onPageChange}
-            onExitFocus={onExitFocus}
+
             onHymnSwipe={onHymnSwipe}
           />
         </Suspense>
@@ -84,7 +106,7 @@ export function HymnMaterial({
                 position={lyricPosition}
                 onPositionChange={onLyricPositionChange}
                 navigationRef={lyricNavigationRef}
-                onExit={onExitFocus}
+
                 onHymnSwipe={onHymnSwipe}
               />
             ) : (

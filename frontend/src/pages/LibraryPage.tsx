@@ -27,7 +27,11 @@ export function LibraryPage() {
   const query = params.toString();
   const rows = useChoirQuery({
     queryKey: ['hymns', query],
-    queryFn: (choirId) => fetchHymns(query, choirId),
+    queryFn: (choirId) => {
+      const effective = new URLSearchParams(query);
+      if (!effective.has('ordering')) effective.set('ordering', 'newest_added');
+      return fetchHymns(effective.toString(), choirId);
+    },
   });
   const [draftSearch, setDraftSearch] = useState<{ text: string; origin: string } | null>(null);
   const appliedSearch = params.get('q') ?? '';
@@ -140,15 +144,15 @@ export function LibraryPage() {
             />
           </label>
           <label className="field sort-field">
-            <span className="sr-only">Sort by</span>
+            <span>Sort by</span>
             <select
-              value={params.get('ordering') ?? 'title'}
+              value={params.get('ordering') ?? 'newest_added'}
               onChange={(event) =>
-                change('ordering', event.target.value === 'title' ? '' : event.target.value)
+                change('ordering', event.target.value === 'newest_added' ? '' : event.target.value)
               }
             >
-              <option value="title">Title</option>
-              <option value="newest_added">Newest added</option>
+              <option value="title">Title A–Z</option>
+              <option value="newest_added">Recently added</option>
               <option value="recently_used" disabled={!active}>
                 Recently used
               </option>
@@ -320,24 +324,41 @@ export function LibraryPage() {
               <div className="library-cards">
                 {rows.data.results.map((hymn) => (
                   <article key={hymn.id} className="hymn-card">
-                    <h2>
-                      <Link className="hymn-link" to={`/hymns/${hymn.id}`} dir="auto">
+                    <Link
+                      className="hymn-card-link"
+                      to={`/hymns/${hymn.id}`}
+                      aria-labelledby={`library-hymn-${hymn.id}`}
+                    >
+                      <h2 id={`library-hymn-${hymn.id}`} dir="auto">
                         {hymn.title}
-                      </Link>
-                    </h2>
-                    <p dir="auto">
-                      {hymn.language.name}
-                      {!hymn.is_active && ' · Inactive'}
-                    </p>
-                    <CategoryChips categories={hymn.genres} />
-                    <p className="tiny">
-                      <UsageSummary hymn={hymn} />
-                    </p>
-                    <p className="tiny">Placements</p>
-                    <CategoryChips categories={hymn.placements} />
-                    <p className="tiny">Seasons</p>
-                    {hymn.is_season_neutral && <span className="chip">Season-neutral</span>}
-                    <CategoryChips categories={hymn.seasons} />
+                      </h2>
+                      <div className="hymn-card-meta">
+                        <span>
+                          <bdi>{hymn.language.name}</bdi>
+                          {hymn.sheet_music_pdf ? ' · PDF' : hymn.lyrics ? ' · Lyrics' : ''}
+                        </span>
+                        {!hymn.is_active && <span className="inactive-label">Inactive</span>}
+                        <UsageSummary hymn={hymn} compact />
+                      </div>
+                      <div className="hymn-card-classification">
+                        {[...hymn.placements, ...hymn.seasons, ...hymn.genres]
+                          .slice(0, 2)
+                          .map((c, i) => (
+                            <span className="chip" key={i} dir="auto">
+                              {c.name}
+                            </span>
+                          ))}
+                        {hymn.is_season_neutral && <span className="chip">Any season</span>}
+                        {hymn.placements.length + hymn.seasons.length + hymn.genres.length > 2 && (
+                          <span className="chip">
+                            +{hymn.placements.length + hymn.seasons.length + hymn.genres.length - 2}
+                          </span>
+                        )}
+                      </div>
+                      <span className="hymn-card-chevron" aria-hidden="true">
+                        ›
+                      </span>
+                    </Link>
                   </article>
                 ))}
               </div>

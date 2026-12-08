@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState } 
 import type { Ref, RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import type { Mass } from '../../api/masses';
+import { ReaderDismissHandle } from '../hymns/ReaderDismissHandle';
 import { HymnMaterial } from '../hymns/HymnMaterial';
 import { HymnMusicalSummary } from '../hymns/HymnMusicalSummary';
 import type { LyricPageNavigation, LyricSize } from '../hymns/FocusLyrics';
@@ -91,7 +92,6 @@ function FocusSession({
   }
   const move = (delta: number) => jump(Math.max(0, Math.min(selections.length - 1, index + delta)));
   useReaderSwipe(rootRef, {
-    dismiss: closeFocus,
     turnHorizontal: (direction, target) => {
       if (target.closest('.focus-reading')) move(direction);
     },
@@ -183,6 +183,7 @@ function FocusSession({
             <path d="m6 6 12 12M18 6 6 18" />
           </svg>
         </Dialog.Close>
+        <ReaderDismissHandle onClose={closeFocus} />
         <HymnMusicalSummary hymn={selected.hymn} />
       </header>
       <div
@@ -211,7 +212,7 @@ function FocusSession({
             setLyricPositions((previous) => ({ ...previous, [selected.id]: position }))
           }
           lyricNavigationRef={turnLyricPage}
-          onExitFocus={closeFocus}
+
           onHymnSwipe={move}
         />
       </div>
@@ -223,7 +224,8 @@ function FocusSession({
             disabled={index === 0}
             aria-label="Previous hymn"
           >
-            <span aria-hidden="true">&lt;</span>
+            <span aria-hidden="true">‹</span>
+            <span className="reader-nav-label">Previous hymn</span>
           </button>
           <span className="focus-count" role="status">
             Hymn {index + 1} of {selections.length}
@@ -234,8 +236,10 @@ function FocusSession({
             disabled={index === selections.length - 1}
             aria-label="Next hymn"
           >
-            <span aria-hidden="true">&gt;</span>
+            <span className="reader-nav-label">Next hymn</span>
+            <span aria-hidden="true">›</span>
           </button>
+          <Dialog.Close className="button secondary focus-bottom-close">Close</Dialog.Close>
         </nav>
       </footer>
     </Dialog.Content>

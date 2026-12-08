@@ -30,7 +30,7 @@ The [requested UI refinements](ui-performance-review.md#december-8-2026-requeste
 record the reader exit/page distinction and lyric improvements, Serto font,
 Mass-to-hymn edit return repair, iPhone top-fade diagnosis, visible Recently added
 sorting and compact hymn cards, and a major Choirs layout proposal. Status:
-**planned, not implemented**. Layouts and gesture distances are recommendations;
+**implemented locally, release verification in progress**; see the [implementation record](small-ui-improvements.md). The layouts and gesture distance follow the recorded recommendations;
 the plan includes source findings, delivery order and acceptance checks. This
 expands the compact-card follow-up below and retains the separate deferred search
 and polyphony scope.

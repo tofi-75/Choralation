@@ -25,12 +25,28 @@ export function usageDateLabel(day: string, today?: string) {
 export function UsageSummary({
   hymn,
   dateFirst = false,
+  compact = false,
 }: {
   hymn: Pick<Hymn, 'usage_count' | 'last_used_date'>;
   dateFirst?: boolean;
+  compact?: boolean;
 }) {
   const { active } = useChoir();
   if (!active) return null;
+  if (compact)
+    return (
+      <small
+        className="usage-summary"
+        title={`Usage in ${active.name}`}
+        aria-label={`${hymn.usage_count} finalized selections. ${hymn.last_used_date ? usageDateLabel(hymn.last_used_date, active.today) : 'Never used'}`}
+      >
+        {hymn.last_used_date
+          ? usageDateLabel(hymn.last_used_date, active.today)
+          : hymn.usage_count === 0
+            ? 'Never used'
+            : `${hymn.usage_count} selections`}
+      </small>
+    );
   const count = (
     <span>
       {hymn.usage_count === 0

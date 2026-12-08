@@ -408,7 +408,7 @@ textarea {
 }
 
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Choralation Serto', Inter, ui-sans-serif, system-ui, sans-serif;
   color: #262626;
   background: #faf7f2;
   font-synthesis: none;
@@ -3330,4 +3330,350 @@ input[aria-invalid='true'] {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-block-end: 1rem;
+}
+
+/* Serto applies only to Syriac glyphs; mixed-script content keeps its native face. */
+@font-face {
+  font-family: 'Choralation Serto';
+  src: url('/assets/fonts/NotoSansSyriacWestern.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0700-074F, U+0860-086F;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body,
+#root {
+  background-color: #faf7f2;
+}
+.topbar {
+  background: #fffdf9;
+  box-shadow: none;
+}
+.reader-dismiss-handle {
+  border: 0;
+  background: transparent;
+  color: #6b2334;
+  touch-action: none;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-content: center;
+  cursor: grab;
+  padding: 0;
+  flex: none;
+}
+.reader-dismiss-handle > span:first-child {
+  width: 32px;
+  height: 5px;
+  border-radius: 8px;
+  background: #b1a49b;
+}
+.reader-dismiss-handle[data-ready='true'] > span:first-child {
+  background: #6b2334;
+  height: 7px;
+}
+.focus-header .reader-dismiss-handle {
+  grid-column: 1;
+  grid-row: 1;
+}
+.pdf-fullscreen > .reader-dismiss-handle {
+  position: absolute;
+  z-index: 4;
+  top: env(safe-area-inset-top);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fffdf9;
+  border-radius: 0 0 16px 16px;
+}
+.focus-bottom-close {
+  margin-inline-start: auto;
+}
+.reader-nav-label {
+  font-size: 0.8rem;
+  margin-inline: 0.3rem;
+}
+.material-switch {
+  display: flex;
+  justify-content: center;
+  gap: 0.3rem;
+  padding-bottom: 0.35rem;
+  flex: none;
+}
+.material-switch .button,
+.choir-tabs .button {
+  min-height: 44px;
+}
+.material-switch [aria-pressed='true'],
+.choir-tabs [aria-pressed='true'] {
+  color: white;
+  background: #6b2334;
+  border-color: #6b2334;
+}
+.lyric-toolbar {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+  align-items: end;
+  margin-bottom: 0.35rem;
+}
+.lyric-toolbar .field {
+  font-size: 0.7rem;
+  gap: 0.15rem;
+  flex: 1;
+}
+.lyric-toolbar .lyric-jump {
+  flex: 2;
+}
+.lyric-toolbar select {
+  min-height: 44px;
+  font-size: 0.8rem;
+  padding: 0.4rem;
+}
+.lyric-toolbar .lyric-zoom {
+  margin: 0;
+  align-items: center;
+}
+.lyric-toolbar .reader-icon-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.lyric-line {
+  display: block;
+  white-space: pre-wrap;
+  min-height: 1.55em;
+}
+.lyric-pages[data-mode='scroll'] .hymn-lyrics {
+  min-height: 100%;
+}
+.lyric-page-count select {
+  width: auto;
+  min-height: 44px;
+  font-size: 0.8rem;
+}
+.lyric-pagination .button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.sort-field {
+  width: 190px;
+}
+.hymn-card .hymn-card-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) 12px;
+  column-gap: 0.6rem;
+  row-gap: 0.4rem;
+  color: inherit;
+}
+.hymn-card h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  align-self: center;
+  color: #6b2334;
+}
+.hymn-card-meta {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+  align-self: center;
+}
+.hymn-card-meta .usage-summary {
+  font-size: 0.72rem;
+  color: #66594f;
+}
+.hymn-card-classification {
+  grid-column: 1 / 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.hymn-card-chevron {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  align-self: center;
+  color: #6b2334;
+  font-size: 1.3rem;
+}
+.choir-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid #e3d9cb;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.choir-tabs .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.choir-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 650;
+  padding: 0.2rem 0.55rem;
+  border-radius: 20px;
+  background: #f1e5e5;
+  color: #6b2334;
+}
+.choir-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+.choir-grid .choir-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 1.25rem;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px #28232108;
+}
+.choir-card-active {
+  border: 2px solid #6b2334;
+  background: #fffdf9;
+}
+.choir-card .form-actions {
+  margin-top: 0.75rem;
+}
+.choir-overview {
+  background: #fffdf9;
+  border: 1px solid #e3d9cb;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 14px;
+}
+.choir-overview-heading,
+.choir-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.choir-overview-heading {
+  justify-content: space-between;
+}
+.choir-settings {
+  max-width: 48rem;
+}
+.choir-request-workspace {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.5rem;
+}
+.member-actions {
+  position: relative;
+  flex-shrink: 0;
+}
+.member-actions summary {
+  cursor: pointer;
+  list-style: none;
+}
+.member-action-menu {
+  position: absolute;
+  z-index: 5;
+  inset-inline-end: 0;
+  min-width: 11rem;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.75rem;
+  background: #fffdf9;
+  border: 1px solid #d9d1c6;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px #0002;
+}
+.member-action-menu button {
+  min-height: 44px;
+  text-align: start;
+}
+@media (max-width: 600px) {
+  .hymn-card {
+    padding: 0.65rem 0.75rem;
+  }
+  .library-cards {
+    gap: 0.45rem;
+  }
+  .choir-tabs .button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .choir-grid .choir-card {
+    padding: 1rem;
+  }
+  .focus-footer .button {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+  }
+  .reader-nav-label {
+    display: none;
+  }
+}
+@media (max-width: 340px) {
+  .hymn-card .hymn-card-link {
+    grid-template-columns: minmax(0, 1fr) 12px;
+  }
+  .hymn-card-meta {
+    grid-column: 1;
+  }
+  .hymn-card-chevron {
+    grid-column: 2;
+  }
+  .hymn-card-classification {
+    grid-column: 1;
+  }
+  .lyric-toolbar {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-dismiss-handle * {
+    transition: none;
+  }
+}
+
+.lyric-page-jump {
+  position: relative;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding-inline: 0.6rem;
+  border: 1px solid #d9d1c6;
+  border-radius: 6px;
+  background: #fffdf9;
+}
+.lyric-page-jump select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.lyric-page-jump:focus-within {
+  outline: 2px solid #6b2334;
+}
+
+.hymn-card-link h2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.earlier-applications summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding-block: 0.65rem;
+}
+#private-code,
+#public-directory {
+  scroll-margin-top: 6rem;
 }

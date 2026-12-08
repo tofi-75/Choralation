@@ -1,4 +1,4 @@
-import { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { useEffectEvent, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import type { Ref } from 'react';
 import { useReaderSwipe } from './useReaderSwipe';
 
@@ -57,6 +57,17 @@ function measurePages(text: string, probe: HTMLElement, availableHeight: number)
           }
         }
       }
+      // Prefer a complete stanza, then a complete line, near the page's end.
+      if (end < last) {
+        const chunk = text.slice(breaks[start], breaks[end]);
+        const stanza = [...chunk.matchAll(/\n[ \t]*\n/gu)].at(-1);
+        const line = chunk.lastIndexOf('\n');
+        const boundary = stanza ? stanza.index + stanza[0].length : line + 1;
+        if (boundary > chunk.length * 0.45) {
+          const candidate = breaks.indexOf(breaks[start] + boundary);
+          if (candidate > start) end = candidate;
+        }
+      }
       if (end < last) starts.push(breaks[end]);
       start = end;
     }
@@ -73,7 +84,6 @@ export function FocusLyrics({
   position,
   onPositionChange,
   navigationRef,
-  onExit,
   onHymnSwipe,
 }: {
   lyrics: string;
@@ -82,13 +92,14 @@ export function FocusLyrics({
   position?: number;
   onPositionChange?: (position: number) => void;
   navigationRef?: Ref<LyricPageNavigation>;
-  onExit?: () => void;
+
   onHymnSwipe?: LyricPageNavigation;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLDivElement>(null);
   const [localPosition, setLocalPosition] = useState(0);
+  const [mode, setMode] = useState<'pages' | 'scroll'>('pages');
   const [layout, setLayout] = useState<{ starts: number[]; direction: 'rtl' | 'ltr' }>({
     starts: [0],
     direction: 'ltr',
@@ -100,6 +111,13 @@ export function FocusLyrics({
   );
   const sizeIndex = sizes.indexOf(size);
   const turn: LyricPageNavigation = (direction) => {
+    if (mode === 'scroll') {
+      viewport.current?.scrollBy({
+        top: direction * viewport.current.clientHeight * 0.85,
+        behavior: 'instant',
+      });
+      return;
+    }
     const start = layout.starts[pageIndex + direction];
     if (start === undefined) return;
     setLocalPosition(start);
@@ -107,7 +125,10 @@ export function FocusLyrics({
   };
 
   useImperativeHandle(navigationRef, () => turn);
-  useReaderSwipe(panel, { dismiss: onExit, turnPage: turn, turnHorizontal: onHymnSwipe });
+  useReaderSwipe(panel, {
+    turnPage: mode === 'pages' ? turn : undefined,
+    turnHorizontal: onHymnSwipe,
+  });
 
   useLayoutEffect(() => {
     const element = viewport.current;
@@ -122,39 +143,122 @@ export function FocusLyrics({
       observer.disconnect();
       document.fonts?.removeEventListener('loadingdone', update);
     };
-  }, [lyrics, size]);
+  }, [lyrics, size, mode]);
 
+  const restoreScroll = useEffectEvent(() => {
+    const element = viewport.current;
+    if (!element) return;
+    if (mode === 'pages') {
+      element.scrollTop = 0;
+      return;
+    }
+    const lines = Array.from(element.querySelectorAll<HTMLElement>('[data-lyric-offset]'));
+    const passage = lines.findLast((line) => Number(line.dataset.lyricOffset) <= offset);
+    if (passage) element.scrollTop = passage.offsetTop;
+  });
   useLayoutEffect(() => {
-    if (viewport.current) viewport.current.scrollTop = 0;
-  }, [pageIndex]);
+    if (mode === 'pages' && viewport.current) viewport.current.scrollTop = 0;
+  }, [pageIndex, mode]);
+  useLayoutEffect(() => {
+    restoreScroll();
+  }, [mode, size]);
+  const stanzas = Array.from(lyrics.matchAll(/(?:^|\n[ \t]*\n)([^\n]+)/gu), (match) => ({
+    offset: match.index + match[0].length - match[1].length,
+    preview: match[1].trim(),
+  }));
+  let lineOffset = 0;
+  const scrollLines = lyrics.split(/(?<=\n)/u).map((text) => {
+    const start = lineOffset;
+    lineOffset += text.length;
+    return { text, start };
+  });
+  function jumpTo(start: number) {
+    setLocalPosition(start);
+    onPositionChange?.(start);
+    if (mode === 'scroll' && viewport.current) {
+      const line = Array.from(
+        viewport.current.querySelectorAll<HTMLElement>('[data-lyric-offset]'),
+      ).findLast((row) => Number(row.dataset.lyricOffset) <= start);
+      if (line) viewport.current.scrollTop = line.offsetTop;
+    }
+  }
 
   return (
     <div className="lyric-panel focus-lyrics" dir={layout.direction} ref={panel} data-reader-swipe>
-      {onSizeChange && (
-        <div className="lyric-zoom" role="group" aria-label="Lyric zoom">
-          <button
-            className="button secondary reader-icon-button"
-            type="button"
-            aria-label="Zoom out lyrics"
-            disabled={sizeIndex === 0}
-            onClick={() => onSizeChange(sizes[sizeIndex - 1])}
+      <div className="lyric-toolbar" dir="ltr">
+        <label className="field">
+          Reading mode
+          <select
+            aria-label="Lyric reading mode"
+            value={mode}
+            onChange={(event) => setMode(event.target.value as typeof mode)}
           >
-            −
-          </button>
-          <button
-            className="button secondary reader-icon-button"
-            type="button"
-            aria-label="Zoom in lyrics"
-            disabled={sizeIndex === sizes.length - 1}
-            onClick={() => onSizeChange(sizes[sizeIndex + 1])}
+            <option value="pages">Pages</option>
+            <option value="scroll">Scroll</option>
+          </select>
+        </label>
+        {onSizeChange && (
+          <div className="lyric-zoom" role="group" aria-label="Lyric zoom">
+            <button
+              className="button secondary reader-icon-button"
+              type="button"
+              aria-label="Zoom out lyrics"
+              disabled={sizeIndex === 0}
+              onClick={() => onSizeChange(sizes[sizeIndex - 1])}
+            >
+              −
+            </button>
+            <button
+              className="button secondary reader-icon-button"
+              type="button"
+              aria-label="Zoom in lyrics"
+              disabled={sizeIndex === sizes.length - 1}
+              onClick={() => onSizeChange(sizes[sizeIndex + 1])}
+            >
+              +
+            </button>
+          </div>
+        )}
+        <label className="field lyric-jump">
+          Jump to stanza
+          <select
+            aria-label="Jump to stanza"
+            value={stanzas.findLast((stanza) => stanza.offset <= offset)?.offset ?? 0}
+            onChange={(event) => jumpTo(Number(event.target.value))}
           >
-            +
-          </button>
-        </div>
-      )}
-      <div ref={viewport} className="lyric-pages">
+            {stanzas.map((stanza, i) => (
+              <option key={stanza.offset} value={stanza.offset}>
+                {i + 1}. {stanza.preview.slice(0, 45)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div
+        ref={viewport}
+        className="lyric-pages"
+        data-mode={mode}
+        onScroll={(event) => {
+          if (mode !== 'scroll') return;
+          const top = event.currentTarget.scrollTop;
+          const line = Array.from(
+            event.currentTarget.querySelectorAll<HTMLElement>('[data-lyric-offset]'),
+          ).find((row) => row.offsetTop + row.offsetHeight > top);
+          if (line) {
+            const start = Number(line.dataset.lyricOffset);
+            setLocalPosition(start);
+            onPositionChange?.(start);
+          }
+        }}
+      >
         <div className="hymn-lyrics preserve-lines" data-text-size={size}>
-          {lyrics.slice(layout.starts[pageIndex], layout.starts[pageIndex + 1])}
+          {mode === 'pages'
+            ? lyrics.slice(layout.starts[pageIndex], layout.starts[pageIndex + 1])
+            : scrollLines.map((line) => (
+                <span className="lyric-line" data-lyric-offset={line.start} key={line.start}>
+                  {line.text}
+                </span>
+              ))}
         </div>
         <div
           ref={probe}
@@ -163,29 +267,49 @@ export function FocusLyrics({
           data-text-size={size}
         />
       </div>
-      <nav className="lyric-pagination" aria-label="Lyric pages" dir="ltr">
-        <button
-          className="button secondary"
-          type="button"
-          aria-label="Previous lyrics page"
-          aria-disabled={pageIndex === 0}
-          onClick={() => turn(-1)}
-        >
-          ‹
-        </button>
-        <span className="lyric-page-count" aria-live="polite" aria-atomic="true">
-          Page {pageIndex + 1} / {layout.starts.length}
-        </span>
-        <button
-          className="button secondary"
-          type="button"
-          aria-label="Next lyrics page"
-          aria-disabled={pageIndex === layout.starts.length - 1}
-          onClick={() => turn(1)}
-        >
-          ›
-        </button>
-      </nav>
+      {mode === 'pages' && (
+        <nav className="lyric-pagination" aria-label="Lyric pages" dir="ltr">
+          {layout.starts.length > 1 && (
+            <button
+              className="button secondary"
+              type="button"
+              aria-label="Previous lyrics page"
+              aria-disabled={pageIndex === 0}
+              onClick={() => turn(-1)}
+            >
+              ‹
+            </button>
+          )}
+          <label className="lyric-page-jump">
+            <span className="sr-only">Jump to lyric page</span>
+            <select
+              aria-label="Jump to lyric page"
+              value={pageIndex}
+              onChange={(event) => jumpTo(layout.starts[Number(event.target.value)])}
+            >
+              {layout.starts.map((start, i) => (
+                <option key={start} value={i}>
+                  Page {i + 1} / {layout.starts.length}
+                </option>
+              ))}
+            </select>
+            <span className="lyric-page-count" aria-live="polite" aria-atomic="true">
+              Page {pageIndex + 1} / {layout.starts.length}
+            </span>
+          </label>
+          {layout.starts.length > 1 && (
+            <button
+              className="button secondary"
+              type="button"
+              aria-label="Next lyrics page"
+              aria-disabled={pageIndex === layout.starts.length - 1}
+              onClick={() => turn(1)}
+            >
+              ›
+            </button>
+          )}
+        </nav>
+      )}
     </div>
   );
 }

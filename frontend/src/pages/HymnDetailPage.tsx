@@ -13,6 +13,7 @@ import { PlannerIcon } from '../features/masses/PlannerIcon';
 import { CategoryChips } from '../features/hymns/HymnSummary';
 import { useHymn, useRefreshLibrary } from '../features/hymns/queries';
 import { UsageSummary } from '../features/hymns/UsageSummary';
+import { hymnReturnContext } from '../features/masses/hymnReturnRoute';
 import { HymnUsage } from '../features/hymns/HymnUsage';
 
 const compactDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
@@ -24,7 +25,8 @@ export function HymnDetailPage() {
   const refresh = useRefreshLibrary();
   const navigate = useNavigate();
   const location = useLocation();
-  const massId = location.state?.returnToMassId;
+  const returnContext = hymnReturnContext(location.state);
+  const massId = returnContext.returnToMassId;
   const massPath =
     typeof massId === 'number' && Number.isSafeInteger(massId) && massId > 0
       ? `/masses/${massId}`
@@ -85,6 +87,7 @@ export function HymnDetailPage() {
     <>
       <Link
         className="text-button"
+        state={returnContext}
         to={
           massPath ??
           (published ? '/hymns' : saved.created_by === user?.id ? '/hymns/mine' : '/choirs')
@@ -114,6 +117,7 @@ export function HymnDetailPage() {
           <Link
             className="button primary icon-button"
             to={`/hymns/${saved.id}/edit`}
+            state={returnContext}
             aria-label="Edit hymn"
             title="Edit hymn"
           >
@@ -122,7 +126,9 @@ export function HymnDetailPage() {
         )}
       </div>
       {savedJustNow && (
-        <FloatingNotice dismiss={() => navigate(location.pathname, { replace: true, state: null })}>
+        <FloatingNotice
+          dismiss={() => navigate(location.pathname, { replace: true, state: returnContext })}
+        >
           Hymn saved.
         </FloatingNotice>
       )}

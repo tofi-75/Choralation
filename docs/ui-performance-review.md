@@ -23,9 +23,9 @@ Screen awake uses the browser's [Screen Wake Lock API](https://developer.mozilla
 
 ## December 8, 2026 requested UI refinements — planned
 
-Status: planning only, based on the owner's phone feedback and a review of the
+Status: implemented locally December 9; see the [implementation record](small-ui-improvements.md) for verification and release status. This specification records the owner's phone feedback and a review of the
 current reader, hymn detail/editor, library, choir routes and styles. These changes
-have not been implemented or visually verified on a physical phone. The requests
+have been implemented; physical-phone verification remains pending. The requests
 below supplement the wider UI work and device acceptance gates later in this file.
 Specific layouts and interaction distances are recommendations for the next UI pass.
 

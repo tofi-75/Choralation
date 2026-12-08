@@ -1,6 +1,6 @@
 # Mass Hymn Picker — Development and Delivery Plan
 
-> **December 8, 2026 — UI planning:** [Reader, lyrics, Serto, Mass return, iPhone fade, Library and Choirs refinements](docs/ui-performance-review.md#december-8-2026-requested-ui-refinements--planned) records the latest requested fixes and proposed layouts. These are planned changes, not implemented behavior.
+> **December 8, 2026 — UI planning:** [Reader, lyrics, Serto, Mass return, iPhone fade, Library and Choirs refinements](docs/ui-performance-review.md#december-8-2026-requested-ui-refinements--planned) records the latest requested fixes and proposed layouts. The changes are implemented locally; see the [implementation and verification record](docs/small-ui-improvements.md) for release status and remaining physical-device checks.
 
 > **Local implementation, November 21:** [Choir roles, Mass reading and lossless PDFs](docs/roles-reader-pdf-update.md) describes the current checkout and staged rollout. These changes are not part of the live `91a8c56` release.
 
@@ -104,7 +104,7 @@ Published hymns are shared. Members can create private hymns and request planner
 
 - Multi-value filters use documented comma-separated IDs. Use AND between dimensions and OR within a dimension. Search is combined with filters using AND.
 - Library season filtering is literal: `seasons=Easter` includes explicitly Easter-classified hymns. Season-neutral records are not automatically included. Recommendation eligibility includes season-neutral hymns.
-- Default library results to active hymns, alphabetical title, and a stable ID tie-breaker. Page sizes are 25, 50, or 100; filter changes reset the page.
+- Default the Library UI to active hymns, most recently added first with a stable creation-time/ID tie-breaker. Respect an explicit URL sort. The shared API retains alphabetical title ordering when no ordering is requested. Page sizes are 25, 50, or 100; filter changes reset the page.
 - `usage_count` counts selection occurrences in finalized Masses, as suggested by the source's `Count(selections)` rule. A hymn selected twice in one finalized Mass has a count of two. History displays both occurrences with their placements.
 - Selected-choir `last_used_date` is the maximum Mass date across finalized selections. Reopening removes that Mass from these derived statistics immediately; re-finalizing restores its contribution once.
 - **Future finalized plans:** The source counts all finalized Masses, including future dates. Preserve that rule for selected-choir statistics and label future entries as scheduled in the UI. Do not claim a future selection has already been performed. Introducing a separate performed status would require a later product change.
