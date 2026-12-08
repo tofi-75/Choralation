@@ -1,5 +1,7 @@
 # Mass Hymn Picker — Development and Delivery Plan
 
+> **December 8, 2026 — UI planning:** [Reader, lyrics, Serto, Mass return, iPhone fade, Library and Choirs refinements](docs/ui-performance-review.md#december-8-2026-requested-ui-refinements--planned) records the latest requested fixes and proposed layouts. These are planned changes, not implemented behavior.
+
 > **Local implementation, November 21:** [Choir roles, Mass reading and lossless PDFs](docs/roles-reader-pdf-update.md) describes the current checkout and staged rollout. These changes are not part of the live `91a8c56` release.
 
 > **November 8, 2026:** See the [current backlog follow-ups](docs/backlog.md#november-8-2026-follow-ups) for requested fixes, the draft Mass hymn creation and phone fullscreen features, and later storage and search work.

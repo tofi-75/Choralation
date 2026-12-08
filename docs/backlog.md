@@ -24,6 +24,17 @@ acceptance remains pending.
 
 Follow the [development plan](../DEVELOPMENT_PLAN.md) for complete milestone gates and estimates, [architecture](architecture.md) for resolved choices, and [API contract](api.md) for payload/error details. A work package is split into smaller tickets when it exceeds one or two working days.
 
+## December 8, 2026 UI planning follow-ups
+
+The [requested UI refinements](ui-performance-review.md#december-8-2026-requested-ui-refinements--planned)
+record the reader exit/page distinction and lyric improvements, Serto font,
+Mass-to-hymn edit return repair, iPhone top-fade diagnosis, visible Recently added
+sorting and compact hymn cards, and a major Choirs layout proposal. Status:
+**planned, not implemented**. Layouts and gesture distances are recommendations;
+the plan includes source findings, delivery order and acceptance checks. This
+expands the compact-card follow-up below and retains the separate deferred search
+and polyphony scope.
+
 ## November 8, 2026 follow-ups
 
 ### Shipped bug fixes

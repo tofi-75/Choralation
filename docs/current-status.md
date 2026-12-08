@@ -84,6 +84,8 @@ Phone PDFs fit to width in both orientations while preserving explicit zoom. Hym
 
 ## Pending work
 
+- [December 8 UI refinements](ui-performance-review.md#december-8-2026-requested-ui-refinements--planned) are planned: separate reader exit/page gestures, practical lyric controls, Serto typography, Back to Mass after hymn editing, iPhone top fade, visible Recently added sorting/compact Library cards, and a Choirs overview/detail/request redesign. Source review and acceptance criteria are recorded; implementation and physical-device verification remain pending.
+
 - Fix the desktop sidebar and compact hymn-library cards on phones.
 - Show the missing-hymn creation action immediately alongside Search all placements.
 - Improve same-language and cross-language search.
