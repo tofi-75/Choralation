@@ -114,7 +114,17 @@ export default function PdfSheet({
     expanded,
     closeFullscreen,
   );
-  useReaderSwipe(fullscreenRoot, { enabled: expanded, dismiss: closeFullscreen });
+  // Radix may mount the portal after the open effect. Attach to the actual node,
+  // rather than reading a still-empty ref once when expanded changes.
+  const [fullscreenElement, setFullscreenElement] = useState<HTMLDivElement | null>(null);
+  const attachFullscreenRoot = useCallback(
+    (element: HTMLDivElement | null) => {
+      fullscreenRoot.current = element;
+      setFullscreenElement(element);
+    },
+    [fullscreenRoot],
+  );
+  useReaderSwipe(fullscreenElement, { enabled: expanded, dismiss: closeFullscreen });
   const previewButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const ignoreClickUntil = useRef(0);
@@ -477,7 +487,7 @@ export default function PdfSheet({
             <Dialog.Overlay className="dialog-overlay" />
             <Dialog.Content
               className="pdf-fullscreen"
-              ref={fullscreenRoot}
+              ref={attachFullscreenRoot}
               aria-describedby={undefined}
               data-controls-visible={controlsVisible}
               data-reader-swipe
