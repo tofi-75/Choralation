@@ -55,6 +55,7 @@ test('Admins approve and decline private choir requests directly on Choirs witho
     if (!(await page.getByRole('link', { name: 'Choirs', exact: true }).isVisible()))
       await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await page.getByRole('link', { name: 'Choirs', exact: true }).click();
+    await page.getByRole('button', { name: /^Requests/ }).click();
     const inbox = page.getByRole('region', { name: 'Join requests (2)', exact: true });
     await expect(inbox).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -82,11 +83,13 @@ test('Admins approve and decline private choir requests directly on Choirs witho
     const memberChoirs = await (await applicant.request.get('/api/v1/choirs/')).json();
     expect(memberChoirs.some((choir: { id: number }) => choir.id === choirs[0].id)).toBe(true);
     expect(memberChoirs.some((choir: { id: number }) => choir.id === choirs[1].id)).toBe(false);
+    await page.getByRole('button', { name: 'My choirs', exact: true }).click();
     const card = page
       .locator('.choir-card')
       .filter({ has: page.getByRole('heading', { name: choirs[0].name, exact: true }) });
-    await card.getByRole('link', { name: 'Manage choir', exact: true }).click();
+    await card.getByRole('link', { name: 'Open choir', exact: true }).click();
     await expect(page.getByRole('heading', { name: choirs[0].name, exact: true })).toBeVisible();
+    await page.getByRole('button', { name: /^Requests/ }).click();
     await expect(page.getByRole('heading', { name: 'Join requests', exact: true })).toBeVisible();
   } finally {
     await ownerContext.close();

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { Link, useBeforeUnload, useLocation, useNavigate, useParams } from 'react-router';
 import { useChoir } from '../features/choirs/ChoirProvider';
+import { hymnReturnContext } from '../features/masses/hymnReturnRoute';
 import { massHymnContext } from '../features/masses/hymnCreationRoute';
 import type { MassHymnContext } from '../features/masses/hymnCreationRoute';
 import { HymnPageActions } from '../features/hymns/HymnPageActions';
@@ -121,6 +122,11 @@ function HymnForm({
   fromMass?: MassHymnContext;
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnContext = hymnReturnContext(location.state);
+  const returnMassPath = returnContext.returnToMassId
+    ? `/masses/${returnContext.returnToMassId}`
+    : null;
   const confirm = useConfirmation();
   const { user } = useSession();
   const privateMode = hymn
@@ -261,7 +267,7 @@ function HymnForm({
           state: { fromMass: { ...fromMass, hymnId: saved.id } },
         });
       } else {
-        navigate(`/hymns/${saved.id}`, { replace: true, state: { saved: true } });
+        navigate(`/hymns/${saved.id}`, { replace: true, state: { ...returnContext, saved: true } });
       }
     } catch (error) {
       setFailure(
@@ -282,7 +288,7 @@ function HymnForm({
     if (fromMass) {
       navigate(`/masses/${fromMass.massId}/edit`, { replace: true, state: { fromMass } });
     } else {
-      navigate(hymn ? `/hymns/${hymn.id}` : '/hymns');
+      navigate(hymn ? `/hymns/${hymn.id}` : '/hymns', { state: returnContext });
     }
   }
   function metadataField(name: TextField, label: string) {
@@ -321,7 +327,20 @@ function HymnForm({
   return (
     <>
       <div className="form-heading">
-        {fromMass ? (
+        {returnMassPath ? (
+          <button
+            className="text-button"
+            type="button"
+            disabled={isSubmitting}
+            onClick={async () => {
+              if (dirty && !(await confirm('Discard unsaved hymn changes?', 'Discard changes')))
+                return;
+              navigate(returnMassPath, { state: returnContext });
+            }}
+          >
+            ← Back to Mass
+          </button>
+        ) : fromMass ? (
           <button className="text-button" type="button" onClick={cancel} disabled={isSubmitting}>
             ← Back to Mass
           </button>

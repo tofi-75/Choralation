@@ -72,6 +72,7 @@ test('member PDF stays private, receives feedback and becomes shared only after 
       page.getByRole('heading', { name: 'Awaiting planner approval', exact: true }),
     ).toBeVisible();
     await planner.goto('/choirs');
+    await planner.getByRole('button', { name: /^Requests/ }).click();
     const reviewCard = planner
       .getByRole('region', { name: /Hymn submissions/ })
       .locator('li')
@@ -102,6 +103,7 @@ test('member PDF stays private, receives feedback and becomes shared only after 
       page.getByRole('heading', { name: 'Awaiting planner approval', exact: true }),
     ).toBeVisible();
     await planner.goto('/choirs');
+    await planner.getByRole('button', { name: /^Requests/ }).click();
     await reviewCard.getByRole('link', { name: 'Review hymn' }).click();
     await planner.getByRole('button', { name: 'Approve and publish', exact: true }).click();
     await expect(planner.getByText('Hymn approved and published.', { exact: true })).toBeVisible();

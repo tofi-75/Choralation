@@ -210,3 +210,61 @@ it('restores Focus on remount only for the same saved Mass entry and remembers a
   renderFocus('first-entry');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
+
+it('keeps long content swipes inside Focus and exits through the dedicated close handle', async () => {
+  render(
+    <MassFocusMode
+      selections={[
+        {
+          id: 1,
+          hymn: { ...hymn, lyrics: 'Sing together' },
+          placement: category,
+          position: 0,
+          notes: null,
+          created_at: mass.created_at,
+          updated_at: mass.updated_at,
+        },
+      ]}
+    />,
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Focus mode' }));
+  const dialog = screen.getByRole('dialog', { name: 'Focus mode' });
+  const lyrics = dialog.querySelector('.lyric-pages')!;
+  fireEvent.touchStart(lyrics, {
+    touches: [{ identifier: 1, clientX: 80, clientY: 40 }],
+    changedTouches: [{ identifier: 1, clientX: 80, clientY: 40 }],
+  });
+  fireEvent.touchEnd(lyrics, {
+    touches: [],
+    changedTouches: [{ identifier: 1, clientX: 80, clientY: 380 }],
+  });
+  expect(dialog).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Close reader' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it('lets a singer select lyrics alongside a working PDF and switch to continuous reading', async () => {
+  render(
+    <HymnMaterial
+      focus
+      hymn={{
+        ...hymn,
+        lyrics: 'First stanza\n\nSecond stanza',
+        sheet_music_pdf: { url: '/score.pdf', name: 'score.pdf' },
+      }}
+    />,
+  );
+  expect(await screen.findByText('PDF preview')).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Lyrics' }));
+  expect(document.querySelector('.hymn-lyrics:not(.lyric-measure)')).toHaveTextContent(
+    'First stanza',
+  );
+  await userEvent.selectOptions(
+    screen.getByRole('combobox', { name: 'Lyric reading mode' }),
+    'scroll',
+  );
+  expect(screen.getByText('Second stanza')).toBeVisible();
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Jump to stanza' }), '14');
+  await userEvent.click(screen.getByRole('button', { name: 'Sheet music' }));
+  expect(await screen.findByText('PDF preview')).toBeVisible();
+});

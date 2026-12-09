@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams, useLocation } from 'react-router';
+import { Link, useNavigate, useParams, useLocation, useSearchParams } from 'react-router';
 import {
   cancelApplication,
   changeMember,
@@ -9,6 +9,7 @@ import {
   fetchApplications,
   fetchChoir,
   fetchDirectory,
+  fetchPendingRequests,
   joinChoir,
   lookupCode,
   regenerateCode,
@@ -19,6 +20,7 @@ import { ApiError } from '../api/client';
 import { FloatingNotice } from '../components/FloatingNotice';
 import { useSession } from '../features/auth/SessionProvider';
 import { useChoir } from '../features/choirs/ChoirProvider';
+import { fetchHymnReviews } from '../api/library';
 import { HymnReviewQueue } from '../features/hymns/HymnReviewQueue';
 import { ChoirJoinRequests } from '../features/choirs/ChoirJoinRequests';
 
@@ -60,6 +62,10 @@ function choirValues(form: HTMLFormElement): ChoirInput {
 export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' }) {
   const { id } = useParams();
   const location = useLocation();
+  const [params, setParams] = useSearchParams();
+  const requestedView =
+    params.get('view') ?? (location.state?.hymnReview ? 'requests' : 'overview');
+  const [memberSearch, setMemberSearch] = useState('');
   const hymnReview = (location.state as { hymnReview?: string } | null)?.hymnReview;
   const { user } = useSession();
   const context = useChoir();
@@ -146,8 +152,14 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
     );
     const joined = context.choirs.some((c) => c.id === choir.id);
     return (
-      <li className="choir-card" key={choir.id}>
+      <li
+        className={`choir-card ${!canJoin && context.active?.id === choir.id ? 'choir-card-active' : ''}`}
+        key={choir.id}
+      >
         <div>
+          {!canJoin && context.active?.id === choir.id && (
+            <span className="choir-badge">Active choir</span>
+          )}
           <h2 dir="auto">
             {canJoin ? choir.name : <Link to={`/choirs/${choir.id}`}>{choir.name}</Link>}
           </h2>
@@ -171,15 +183,15 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
           </button>
         ) : (
           <div className="form-actions">
-            <Link className="button secondary" to={`/choirs/${choir.id}`}>
-              {choir.role === 'Leader' || user?.role === 'Admin' ? 'Manage choir' : 'View choir'}
+            <Link className="button primary" to={`/choirs/${choir.id}`}>
+              Open choir
             </Link>
             <button
               className="button secondary"
               disabled={context.active?.id === choir.id}
               onClick={() => void context.select(choir.id)}
             >
-              {context.active?.id === choir.id ? 'Selected' : 'Use choir'}
+              {context.active?.id === choir.id ? 'Active' : 'Switch to choir'}
             </button>
           </div>
         )}
@@ -187,6 +199,59 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
     );
   }
   const saved = detail.data;
+  const canReviewJoins = user?.role === 'Admin' || context.choirs.some((c) => c.role === 'Leader');
+  const canReviewHymns =
+    user?.role === 'Admin' ||
+    context.choirs.some((c) => ['Leader', 'Planner'].includes(c.role ?? ''));
+  const incoming = useQuery({
+    queryKey: ['choir-join-requests', 1],
+    queryFn: () => fetchPendingRequests(1),
+    enabled: mode === 'list' && canReviewJoins,
+    refetchInterval: 60000,
+  });
+  const reviews = useQuery({
+    queryKey: ['hymn-submissions', 'review', mode === 'detail' ? saved?.id : undefined, 1],
+    queryFn: () => fetchHymnReviews(1, mode === 'detail' ? saved?.id : undefined),
+    enabled:
+      (mode === 'list' && canReviewHymns) ||
+      (mode === 'detail' &&
+        Boolean(
+          saved && (user?.role === 'Admin' || ['Leader', 'Planner'].includes(saved.role ?? '')),
+        )),
+    refetchInterval: 60000,
+  });
+  const requestCount =
+    mode === 'detail'
+      ? (saved?.requests?.length ?? 0) + (reviews.data?.count ?? 0)
+      : (incoming.data?.count ?? 0) +
+        (reviews.data?.count ?? 0) +
+        (applications.data?.filter((a) => a.status === 'pending').length ?? 0);
+  const views =
+    mode === 'list'
+      ? [
+          ['overview', 'My choirs'],
+          ['requests', 'Requests'],
+        ]
+      : [
+          ['overview', 'Overview'],
+          ['members', 'Members'],
+          ...(saved?.role === 'Leader' || saved?.role === 'Planner' || user?.role === 'Admin'
+            ? [['requests', 'Requests']]
+            : []),
+          ...(saved?.role === 'Leader' ? [['settings', 'Settings']] : []),
+        ];
+  const view = views.some(([key]) => key === requestedView) ? requestedView : 'overview';
+  function selectView(value: string) {
+    const next = new URLSearchParams(params);
+    if (value === 'overview') next.delete('view');
+    else next.set('view', value);
+    setParams(next);
+  }
+  async function openMassPlans(choir: Choir) {
+    if (context.active?.id !== choir.id) await context.select(choir.id, '/masses');
+    else navigate('/masses');
+  }
+
   return (
     <>
       <div className="page-heading">
@@ -218,11 +283,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                 <Link className="button primary" to="/choirs/new">
                   Create choir
                 </Link>
-              ) : (
-                <Link className="button secondary" to="/settings?tab=account">
-                  Request Choirmaster access
-                </Link>
-              )}
+              ) : null}
             </>
           ) : (
             <Link className="button secondary" to="/choirs">
@@ -231,8 +292,29 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
           )}
         </div>
       </div>
+      {(mode === 'list' || (mode === 'detail' && saved)) && (
+        <nav className="choir-tabs" aria-label="Choir sections">
+          {views.map(([key, label]) => (
+            <button
+              key={key}
+              className="button secondary"
+              aria-pressed={view === key}
+              onClick={() => selectView(key)}
+            >
+              {label}
+              {key === 'requests' && requestCount > 0 && (
+                <span className="choir-badge">{requestCount}</span>
+              )}
+            </button>
+          ))}
+        </nav>
+      )}
       {mode === 'list' && ['approved', 'declined'].includes(hymnReview ?? '') && (
-        <FloatingNotice dismiss={() => navigate(location.pathname, { replace: true, state: null })}>
+        <FloatingNotice
+          dismiss={() =>
+            navigate(`${location.pathname}?view=requests`, { replace: true, state: null })
+          }
+        >
           {hymnReview === 'approved'
             ? 'Hymn approved and published.'
             : 'Changes requested. The hymn remains private.'}
@@ -246,61 +328,106 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
       {notice && <FloatingNotice dismiss={() => setNotice('')}>{notice}</FloatingNotice>}
       {mode === 'list' && (
         <>
-          {(user?.role === 'Admin' || context.choirs.some((choir) => choir.role === 'Leader')) && (
-            <ChoirJoinRequests
-              pending={pending}
-              onDecision={(choir, request, status) =>
-                run(
-                  () => decideApplication(choir, request, status),
-                  status === 'approved' ? 'Member approved.' : 'Request declined.',
+          <section hidden={view !== 'overview'} aria-label="My choirs">
+            {context.choirs.length === 0 && (
+              <section className="form-section">
+                <h2>Find your choir</h2>
+                <p>
+                  Join a public choir or ask a Choir Leader for a private choir’s eight-character
+                  code. Your request needs Choir Leader approval.
+                </p>
+                <div className="form-actions">
+                  <Link className="button primary" to="/choirs/join#private-code">
+                    Join with code
+                  </Link>
+                  <Link className="button secondary" to="/choirs/join#public-directory">
+                    Browse public choirs
+                  </Link>
+                </div>
+              </section>
+            )}
+            <ul className="choir-list choir-grid">
+              {[...context.choirs]
+                .sort(
+                  (a, b) =>
+                    Number(b.id === context.active?.id) - Number(a.id === context.active?.id),
                 )
-              }
-            />
-          )}
-          {(user?.role === 'Admin' ||
-            context.choirs.some((choir) => ['Leader', 'Planner'].includes(choir.role ?? ''))) && (
-            <HymnReviewQueue />
-          )}
-          {context.choirs.length === 0 && (
-            <section className="form-section">
-              <h2>Find your choir</h2>
-              <p>
-                Join a public choir or ask a Choir Leader for a private choir’s eight-character
-                code. Your request needs Choir Leader approval.
-              </p>
-            </section>
-          )}
-          <ul className="choir-list">{context.choirs.map((c) => card(c))}</ul>
-          <section className="detail-section">
-            <h2>Your applications</h2>
-            {applications.isPending && <p role="status">Loading applications…</p>}
-            {applications.error && <p role="alert">{applications.error.message}</p>}
-            {!applications.data?.length && <p className="muted">No applications yet.</p>}
-            <ul className="choir-list">
-              {applications.data?.map((a) => (
-                <li className="member-row" key={a.id}>
-                  <span>
-                    {a.choir_name} <small className="muted">· {a.status}</small>
-                  </span>
-                  {a.status === 'pending' && (
-                    <button
-                      className="text-button"
-                      disabled={pending}
-                      onClick={() => void run(() => cancelApplication(a.id), 'Request cancelled.')}
-                    >
-                      Cancel request
-                    </button>
-                  )}
-                </li>
-              ))}
+                .map((c) => card(c))}
             </ul>
+            {!user?.can_create_choirs && (
+              <p className="muted tiny">
+                Need to start a choir?{' '}
+                <Link to="/settings?tab=account">Request Choirmaster access</Link>
+              </p>
+            )}
+          </section>
+          <section hidden={view !== 'requests'} className="choir-request-workspace">
+            {(user?.role === 'Admin' ||
+              context.choirs.some((choir) => choir.role === 'Leader')) && (
+              <ChoirJoinRequests
+                pending={pending}
+                onDecision={(choir, request, status) =>
+                  run(
+                    () => decideApplication(choir, request, status),
+                    status === 'approved' ? 'Member approved.' : 'Request declined.',
+                  )
+                }
+              />
+            )}
+            {(user?.role === 'Admin' ||
+              context.choirs.some((choir) => ['Leader', 'Planner'].includes(choir.role ?? ''))) && (
+              <HymnReviewQueue />
+            )}
+            <section className="detail-section">
+              <h2>My join requests</h2>
+              {applications.isPending && <p role="status">Loading applications…</p>}
+              {applications.error && <p role="alert">{applications.error.message}</p>}
+              {!applications.data?.length && <p className="muted">No applications yet.</p>}
+              <ul className="choir-list">
+                {applications.data
+                  ?.filter((a) => a.status === 'pending')
+                  .map((a) => (
+                    <li className="member-row" key={a.id}>
+                      <span>
+                        {a.choir_name} <small className="muted">· {a.status}</small>
+                      </span>
+                      {a.status === 'pending' && (
+                        <button
+                          className="text-button"
+                          disabled={pending}
+                          onClick={() =>
+                            void run(() => cancelApplication(a.id), 'Request cancelled.')
+                          }
+                        >
+                          Cancel request
+                        </button>
+                      )}
+                    </li>
+                  ))}
+              </ul>
+              {Boolean(applications.data?.some((a) => a.status !== 'pending')) && (
+                <details className="earlier-applications">
+                  <summary>Earlier requests</summary>
+                  <ul className="choir-list">
+                    {applications.data
+                      ?.filter((a) => a.status !== 'pending')
+                      .map((a) => (
+                        <li className="member-row" key={a.id}>
+                          <span>{a.choir_name}</span>
+                          <span className="choir-badge">{a.status}</span>
+                        </li>
+                      ))}
+                  </ul>
+                </details>
+              )}
+            </section>
           </section>
         </>
       )}
       {mode === 'join' && (
         <>
           <section className="form-section">
-            <h2>Have a private choir code?</h2>
+            <h2 id="private-code">Have a private choir code?</h2>
             <form
               className="choir-code-form"
               onSubmit={(e) => {
@@ -335,7 +462,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
             {found && <ul className="choir-list">{card(found, true, code)}</ul>}
           </section>
           <section className="home-section">
-            <h2>Public choirs</h2>
+            <h2 id="public-directory">Public choirs</h2>
             <label className="field">
               Search choirs
               <input
@@ -407,19 +534,90 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
           )}
           {saved && (
             <>
-              <p className="muted" dir="auto">
-                {saved.description}
-              </p>
-              <p className="tiny">
-                {saved.is_public ? 'Public' : 'Private'} · {saved.members.length} members
-              </p>
-              {['Leader', 'Planner'].includes(saved.role ?? '') && (
-                <HymnReviewQueue choirId={saved.id} />
-              )}
+              <section className="choir-overview" hidden={view !== 'overview'}>
+                <div className="choir-overview-heading">
+                  <span className="choir-badge">
+                    {saved.role === 'Leader' ? 'Choir Leader' : (saved.role ?? 'Administrator')}
+                  </span>
+                  <button
+                    className="button secondary"
+                    disabled={context.active?.id === saved.id || pending}
+                    onClick={() =>
+                      void run(() => context.select(saved.id), 'Active choir changed.')
+                    }
+                  >
+                    {context.active?.id === saved.id ? 'Active choir' : 'Switch to choir'}
+                  </button>
+                </div>
+                <p className="muted" dir="auto">
+                  {saved.description}
+                </p>
+                <p className="tiny">
+                  {saved.is_public ? 'Public' : 'Private'} · {saved.members.length} members
+                </p>
+                <div className="choir-shortcuts">
+                  <button className="button primary" onClick={() => void openMassPlans(saved)}>
+                    Mass plans
+                  </button>
+                  <Link className="button secondary" to={`/choirs/${saved.id}/calendar`}>
+                    Choir calendar
+                  </Link>
+                  <button className="button secondary" onClick={() => selectView('members')}>
+                    View members
+                  </button>
+                </div>
+              </section>
+              <section hidden={view !== 'requests'}>
+                {(user?.role === 'Admin' || ['Leader', 'Planner'].includes(saved.role ?? '')) && (
+                  <HymnReviewQueue choirId={saved.id} />
+                )}
+                {saved.role === 'Leader' && (
+                  <>
+                    {' '}
+                    <section className="detail-section">
+                      <h2>Join requests</h2>
+                      {!saved.requests?.length && <p className="muted">No pending requests.</p>}
+                      <ul className="choir-list">
+                        {saved.requests?.map((a) => (
+                          <li className="member-row" key={a.id}>
+                            <strong>{a.username}</strong>
+                            <div className="form-actions">
+                              <button
+                                className="button primary"
+                                disabled={pending}
+                                onClick={() =>
+                                  void run(
+                                    () => decideApplication(saved.id, a.id, 'approved'),
+                                    'Member approved.',
+                                  )
+                                }
+                              >
+                                Approve
+                              </button>
+                              <button
+                                className="button secondary"
+                                disabled={pending}
+                                onClick={() =>
+                                  void run(
+                                    () => decideApplication(saved.id, a.id, 'declined'),
+                                    'Request declined.',
+                                  )
+                                }
+                              >
+                                Decline
+                              </button>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  </>
+                )}
+              </section>
               {saved.role === 'Leader' && (
-                <>
-                  <details className="form-section">
-                    <summary>Choir settings</summary>
+                <section hidden={view !== 'settings'} className="choir-settings">
+                  <section className="form-section">
+                    <h2>Choir settings</h2>
                     <form
                       key={`${saved.id}-${saved.name}-${saved.is_public}-${saved.show_member_count}`}
                       className="choir-editor"
@@ -434,7 +632,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                         Save settings
                       </button>
                     </form>
-                  </details>
+                  </section>
                   <section className="detail-section">
                     <h2>Join code</h2>
                     <div className="form-actions">
@@ -466,102 +664,123 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                       </button>
                     </div>
                   </section>
-                  <section className="detail-section">
-                    <h2>Join requests</h2>
-                    {!saved.requests?.length && <p className="muted">No pending requests.</p>}
-                    <ul className="choir-list">
-                      {saved.requests?.map((a) => (
-                        <li className="member-row" key={a.id}>
-                          <strong>{a.username}</strong>
-                          <div className="form-actions">
-                            <button
-                              className="button primary"
-                              disabled={pending}
-                              onClick={() =>
-                                void run(
-                                  () => decideApplication(saved.id, a.id, 'approved'),
-                                  'Member approved.',
-                                )
-                              }
-                            >
-                              Approve
-                            </button>
-                            <button
-                              className="button secondary"
-                              disabled={pending}
-                              onClick={() =>
-                                void run(
-                                  () => decideApplication(saved.id, a.id, 'declined'),
-                                  'Request declined.',
-                                )
-                              }
-                            >
-                              Decline
-                            </button>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                </>
+                </section>
               )}
-              <section className="detail-section">
-                <h2>Members</h2>
+              <section className="detail-section" hidden={view !== 'members'}>
+                <div className="section-heading">
+                  <h2>Members</h2>
+                  <span className="choir-badge">{saved.members.length}</span>
+                </div>
+                <label className="field">
+                  Search members
+                  <input
+                    type="search"
+                    value={memberSearch}
+                    onChange={(event) => setMemberSearch(event.target.value)}
+                    placeholder="Name or role"
+                  />
+                </label>
+                {saved.members.every(
+                  (m) =>
+                    ![m.username, m.role]
+                      .join(' ')
+                      .toLocaleLowerCase()
+                      .includes(memberSearch.toLocaleLowerCase()),
+                ) && <p className="muted">No members match.</p>}
                 <ul className="choir-list">
-                  {saved.members.map((m) => (
-                    <li className="member-row" key={m.id}>
-                      <span>
-                        <strong>{m.username}</strong>
-                        <small className="muted">
-                          {' '}
-                          · {m.role === 'Leader' ? 'Choir Leader' : m.role}
-                        </small>
-                      </span>
-                      <div className="form-actions">
-                        {saved.role === 'Leader' &&
-                          (['Member', 'Planner', 'Leader'] as const)
-                            .filter((role) => role !== m.role)
-                            .map((role) => (
-                              <button
-                                key={role}
-                                className="text-button"
-                                disabled={pending}
-                                onClick={() =>
-                                  setConfirmation({
-                                    title: 'Change choir role?',
-                                    description: `Change ${m.username} to ${role === 'Leader' ? 'Choir Leader' : role} in this choir?`,
-                                    action: () => changeMember(saved.id, m.id, role),
-                                  })
-                                }
-                              >
-                                Make {role === 'Leader' ? 'Choir Leader' : role.toLowerCase()}
-                              </button>
-                            ))}
-                        {(saved.role === 'Leader' || m.user_id === user?.id) && (
-                          <button
-                            className="text-button"
-                            disabled={pending}
-                            onClick={() =>
-                              setConfirmation({
-                                title:
-                                  m.user_id === user?.id ? 'Leave this choir?' : 'Remove member?',
-                                description:
-                                  'This removes access to the choir’s Masses. The last Choir Leader must appoint a replacement first.',
-                                action: async () => {
-                                  await changeMember(saved.id, m.id);
-                                  if (m.user_id === user?.id) navigate('/choirs');
-                                },
-                              })
-                            }
-                          >
-                            {m.user_id === user?.id ? 'Leave choir' : 'Remove'}
-                          </button>
+                  {saved.members
+                    .filter((m) =>
+                      [m.username, m.role]
+                        .join(' ')
+                        .toLocaleLowerCase()
+                        .includes(memberSearch.toLocaleLowerCase()),
+                    )
+                    .map((m) => (
+                      <li className="member-row" key={m.id}>
+                        <span>
+                          <strong>{m.username}</strong>
+                          <small className="muted">
+                            {' '}
+                            · {m.role === 'Leader' ? 'Choir Leader' : m.role}
+                          </small>
+                        </span>
+                        {saved.role === 'Leader' && (
+                          <details className="member-actions">
+                            <summary className="button secondary">
+                              Manage <span className="sr-only">{m.username}</span>
+                            </summary>
+                            <div className="member-action-menu">
+                              {saved.role === 'Leader' &&
+                                (['Member', 'Planner', 'Leader'] as const)
+                                  .filter((role) => role !== m.role)
+                                  .map((role) => (
+                                    <button
+                                      key={role}
+                                      className="text-button"
+                                      disabled={pending}
+                                      onClick={() =>
+                                        setConfirmation({
+                                          title: 'Change choir role?',
+                                          description: `Change ${m.username} to ${role === 'Leader' ? 'Choir Leader' : role} in this choir?`,
+                                          action: () => changeMember(saved.id, m.id, role),
+                                        })
+                                      }
+                                    >
+                                      Make {role === 'Leader' ? 'Choir Leader' : role.toLowerCase()}
+                                    </button>
+                                  ))}
+                              {saved.role === 'Leader' && m.user_id !== user?.id && (
+                                <button
+                                  className="text-button"
+                                  disabled={pending}
+                                  onClick={() =>
+                                    setConfirmation({
+                                      title:
+                                        m.user_id === user?.id
+                                          ? 'Leave this choir?'
+                                          : 'Remove member?',
+                                      description:
+                                        'This removes access to the choir’s Masses. The last Choir Leader must appoint a replacement first.',
+                                      action: async () => {
+                                        await changeMember(saved.id, m.id);
+                                        if (m.user_id === user?.id) navigate('/choirs');
+                                      },
+                                    })
+                                  }
+                                >
+                                  {m.user_id === user?.id ? 'Leave choir' : 'Remove'}
+                                </button>
+                              )}
+                            </div>
+                          </details>
                         )}
-                      </div>
-                    </li>
-                  ))}
+                      </li>
+                    ))}
                 </ul>
               </section>
+              {saved.members.some((m) => m.user_id === user?.id) && (
+                <section className="choir-membership detail-section" hidden={view !== 'overview'}>
+                  <h2>Your membership</h2>
+                  <p className="muted">Leaving removes access to this choir’s Mass plans.</p>
+                  <button
+                    className="text-button"
+                    disabled={pending}
+                    onClick={() => {
+                      const membership = saved.members.find((m) => m.user_id === user?.id)!;
+                      setConfirmation({
+                        title: 'Leave this choir?',
+                        description: 'The last Choir Leader must appoint a replacement first.',
+                        action: async () => {
+                          await changeMember(saved.id, membership.id);
+                          navigate('/choirs');
+                        },
+                      });
+                    }}
+                  >
+                    Leave choir
+                  </button>
+                </section>
+              )}
             </>
           )}
         </>

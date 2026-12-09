@@ -129,6 +129,7 @@ async function swipe(
   direction: 'left' | 'right' | 'down' | 'up' | 'long-down' | 'diagonal' | 'two-finger',
 ) {
   const box = (await surface.boundingBox())!;
+  const handle = (await surface.getAttribute('data-reader-dismiss')) !== null;
   const session = await page.context().newCDPSession(page);
   const horizontal = direction === 'left' || direction === 'right';
   const long = direction === 'long-down';
@@ -142,7 +143,9 @@ async function swipe(
   const dy = horizontal
     ? 0
     : long
-      ? Math.min(340, box.height * 0.8)
+      ? handle
+        ? 100
+        : Math.min(340, box.height * 0.8)
       : direction === 'up'
         ? -76
         : 76;
@@ -166,6 +169,10 @@ async function swipe(
   } finally {
     await session.detach();
   }
+}
+
+async function dismissReader(page: Page, viewer: Locator) {
+  await swipe(page, viewer.locator('[data-reader-dismiss]').first(), 'long-down');
 }
 
 async function swipePdf(page: Page, viewer: Locator, direction: Parameters<typeof swipe>[2]) {
@@ -464,7 +471,7 @@ test('Reader PDF: controls, fullscreen gestures, rotation and replacement', asyn
         page.evaluate(() => document.fullscreenElement?.classList.contains('pdf-fullscreen')),
       )
       .toBe(true);
-  if (mobile) await swipePdf(page, fullscreen, 'long-down');
+  if (mobile) await dismissReader(page, fullscreen);
   else await fullscreen.getByRole('button', { name: 'Exit PDF fullscreen', exact: true }).click();
   await expect(fullscreen).toHaveCount(0);
   await expect(
@@ -537,6 +544,15 @@ test('Reader Focus: saved rows, metadata, keyboard and nested PDF restoration', 
   await expect(metadata.nth(0)).toHaveCSS('flex-wrap', 'wrap');
   await pdfLink.locator('.hymn-musical-summary').getByText('96 BPM').click({ button: 'right' });
   await page.getByRole('link', { name: 'Go to hymn', exact: true }).click();
+  await expect(back).toHaveAttribute('href', `/masses/${massId}`);
+  await page.getByRole('link', { name: 'Edit hymn', exact: true }).click();
+  await expect(page.getByRole('button', { name: '← Back to Mass', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Save hymn', exact: true }).click();
+  await page.getByRole('button', { name: 'Close notification', exact: true }).click();
+  await page.reload();
+  await expect(back).toHaveAttribute('href', `/masses/${massId}`);
+  await page.getByRole('link', { name: 'Edit hymn', exact: true }).click();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(back).toHaveAttribute('href', `/masses/${massId}`);
   await back.click();
   await expect(page.getByRole('heading', { name: massTitle, exact: true })).toBeVisible();
@@ -630,7 +646,7 @@ test('Reader Focus: saved rows, metadata, keyboard and nested PDF restoration', 
   if (mobile) await swipePdf(page, fullscreen, 'up');
   else await fullscreen.getByRole('button', { name: 'Next PDF page', exact: true }).click();
   await expect(fullscreen.getByRole('img', { name: /sheet music page 2/ })).toBeVisible();
-  if (mobile) await swipePdf(page, fullscreen, 'long-down');
+  if (mobile) await dismissReader(page, fullscreen);
   else await fullscreen.getByRole('button', { name: 'Exit PDF fullscreen', exact: true }).click();
   await expect(fullscreen).toHaveCount(0);
   await expect(focus.getByText('Hymn 1 of 4', { exact: true })).toBeVisible();
@@ -639,7 +655,7 @@ test('Reader Focus: saved rows, metadata, keyboard and nested PDF restoration', 
   await expect(focus.getByRole('img', { name: /sheet music page 1/ })).toBeVisible();
   if (nativeFocus) {
     expect(await page.evaluate(() => document.fullscreenElement?.className)).toBe('mass-focus');
-    if (mobile) await swipePdf(page, focus, 'long-down');
+    if (mobile) await dismissReader(page, focus);
     else await focus.getByRole('button', { name: 'Exit focus mode', exact: true }).click();
     await expect(focus).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
@@ -851,7 +867,7 @@ test('Reader lyrics: pagination, title sizing, occurrence memory, fallback and r
   await jump.selectOption('1');
   await expect(lyricText).toHaveAttribute('data-text-size', 'extra-large');
   await expect(lyricText).toHaveText(savedLyrics);
-  if (mobile) await swipe(page, lyricSurface, 'long-down');
+  if (mobile) await dismissReader(page, focus);
   else await focus.getByRole('button', { name: 'Exit focus mode', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Focus mode', exact: true })).toBeFocused();
   await expect
@@ -947,7 +963,7 @@ test('Phone Focus preserves PDF fit and exits on a long swipe after rotation', a
   const focus = page.getByRole('dialog', { name: 'Focus mode', exact: true });
   await expect(focus.locator('.pdf-viewport')).toHaveAttribute('aria-busy', 'false');
   await checkFocusRotation(page, focus);
-  await swipePdf(page, focus, 'long-down');
+  await dismissReader(page, focus);
   await expect(focus).toHaveCount(0);
   await expect(launch).toBeFocused();
 });

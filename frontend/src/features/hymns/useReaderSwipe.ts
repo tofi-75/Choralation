@@ -19,22 +19,19 @@ export function useReaderSwipe(
   readerTarget: HTMLElement | RefObject<HTMLElement | null> | null,
   {
     enabled = true,
-    dismiss,
     turnPage,
     turnHorizontal,
     horizontalThreshold = pageThreshold,
   }: {
     enabled?: boolean;
-    dismiss?: () => void;
+
     turnPage?: (direction: Direction) => void;
     turnHorizontal?: (direction: Direction, target: Element) => void;
     horizontalThreshold?: number;
   },
 ) {
-  const canDismiss = Boolean(dismiss);
   const canTurnPage = Boolean(turnPage);
   const canTurnHorizontal = Boolean(turnHorizontal);
-  const exit = useEffectEvent(() => dismiss?.());
   const page = useEffectEvent((direction: Direction) => turnPage?.(direction));
   const horizontal = useEffectEvent((direction: Direction, target: Element) =>
     turnHorizontal?.(direction, target),
@@ -110,10 +107,7 @@ export function useReaderSwipe(
       if (verticalSwipe && (dy > 0 ? start.canScrollUp : start.canScrollDown)) {
         // Native panning owns this gesture, even if the page reaches its edge.
         start.nativePan = true;
-      } else if (
-        (verticalSwipe && (canTurnPage || (dy > 0 && canDismiss))) ||
-        (horizontalSwipe && canTurnHorizontal)
-      ) {
+      } else if ((verticalSwipe && canTurnPage) || (horizontalSwipe && canTurnHorizontal)) {
         if (event.cancelable) event.preventDefault();
       }
     }
@@ -145,16 +139,11 @@ export function useReaderSwipe(
         Math.abs(dx) >= Math.abs(dy) * dominance;
       if (!vertical && !horizontalSwipe) return;
 
-      const dialog = origin.target.closest('.pdf-fullscreen, .mass-focus');
-      const height = dialog?.clientHeight || reader?.clientHeight || window.innerHeight;
-      const exitThreshold = Math.max(140, Math.min(300, height * 0.38));
-      const exitSwipe = canDismiss && vertical && dy >= exitThreshold;
-      if (!exitSwipe && !(vertical && canTurnPage) && !horizontalSwipe) return;
-
+      if (window.getSelection()?.isCollapsed === false) return;
+      if (!(vertical && canTurnPage) && !horizontalSwipe) return;
       event.preventDefault();
       ignoreClickUntil = performance.now() + 500;
-      if (exitSwipe) exit();
-      else if (vertical) page(dy < 0 ? 1 : -1);
+      if (vertical) page(dy < 0 ? 1 : -1);
       else horizontal(dx < 0 ? 1 : -1, origin.target);
     }
 
@@ -182,5 +171,5 @@ export function useReaderSwipe(
       reader.removeEventListener('pointerdown', allowClick, true);
       reader.removeEventListener('click', onClick, true);
     };
-  }, [readerTarget, enabled, canDismiss, canTurnPage, canTurnHorizontal, horizontalThreshold]);
+  }, [readerTarget, enabled, canTurnPage, canTurnHorizontal, horizontalThreshold]);
 }

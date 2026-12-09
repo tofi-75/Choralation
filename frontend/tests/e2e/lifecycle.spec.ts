@@ -100,9 +100,16 @@ test('Weekly workflow: create hymn, draft, finalize, usage/history, reopen and r
       .getByRole('link', { name: plan, exact: true }),
   ).toHaveCount(2);
   await page.goto(`/hymns?q=${encodeURIComponent(title)}&ordering=most_used`);
-  await expect(
-    page.getByText('2 finalized selections', { exact: true }).filter({ visible: true }),
-  ).toHaveCount(1);
+  if (info.project.name.startsWith('mobile')) {
+    await expect(page.locator('.hymn-card-meta .usage-summary')).toHaveAttribute(
+      'aria-label',
+      /^2 finalized selections/,
+    );
+  } else {
+    await expect(
+      page.getByText('2 finalized selections', { exact: true }).filter({ visible: true }),
+    ).toHaveCount(1);
+  }
   await page.goto(`/history?q=${encodeURIComponent(plan)}`);
   await expect(page.getByRole('link', { name: plan, exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath('mass-history.png'), fullPage: true });

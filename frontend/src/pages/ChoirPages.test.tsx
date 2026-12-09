@@ -76,9 +76,13 @@ it.each(['approved', 'declined'])(
   'lets an Admin review and mark a request %s directly on Choirs',
   async (status) => {
     const fetch = mount();
+    await userEvent.click(screen.getByRole('button', { name: /^Requests/ }));
     const inbox = await screen.findByRole('region', { name: 'Join requests (1)' });
     expect(within(inbox).getByText('applicant')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Manage choir' })).toHaveAttribute('href', '/choirs/7');
+    expect(screen.getByRole('link', { name: 'Open choir', hidden: true })).toHaveAttribute(
+      'href',
+      '/choirs/7',
+    );
     await userEvent.click(
       within(inbox).getByRole('button', {
         name: `${status === 'approved' ? 'Approve' : 'Decline'} applicant for Sunday Choir`,
@@ -94,17 +98,21 @@ it('shows incoming requests to a Choir Leader', async () => {
   mocks.role = 'Planner';
   mocks.choirRole = 'Leader';
   mount();
+  await userEvent.click(screen.getByRole('button', { name: /^Requests/ }));
   expect(await screen.findByRole('region', { name: 'Join requests (1)' })).toBeVisible();
 });
 it('keeps incoming requests separate from a regular member’s own applications', async () => {
   mocks.role = 'Viewer';
   mount();
-  expect(await screen.findByRole('heading', { name: 'Your applications' })).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: /^Requests/ }));
+  expect(await screen.findByRole('heading', { name: 'My join requests' })).toBeVisible();
   expect(screen.queryByRole('heading', { name: /Join requests/ })).not.toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'View choir' })).toHaveAttribute('href', '/choirs/7');
+  await userEvent.click(screen.getByRole('button', { name: 'My choirs' }));
+  expect(screen.getByRole('link', { name: 'Open choir' })).toHaveAttribute('href', '/choirs/7');
 });
 it('shows a recoverable inbox error instead of an empty-state claim', async () => {
   mount(true);
+  await userEvent.click(screen.getByRole('button', { name: /^Requests/ }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load join requests');
   await waitFor(() =>
     expect(screen.getByRole('button', { name: 'Refresh requests' })).toBeEnabled(),

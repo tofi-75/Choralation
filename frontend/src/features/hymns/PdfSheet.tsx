@@ -7,6 +7,7 @@ import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { useReaderFullscreen } from './useReaderFullscreen';
+import { ReaderDismissHandle } from './ReaderDismissHandle';
 import { useReaderSwipe } from './useReaderSwipe';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
@@ -22,7 +23,7 @@ export default function PdfSheet({
   onFitChange,
   page: selectedPage,
   onPageChange,
-  onExitFocus,
+
   onHymnSwipe,
 }: {
   url: string;
@@ -33,7 +34,7 @@ export default function PdfSheet({
   onFitChange?: (fit: PdfFit) => void;
   page?: number;
   onPageChange?: (page: number) => void;
-  onExitFocus?: () => void;
+
   onHymnSwipe?: (direction: -1 | 1) => void;
 }) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
@@ -129,7 +130,7 @@ export default function PdfSheet({
   const embeddedReader = useRef<HTMLDivElement>(null);
   useReaderSwipe(embeddedReader, {
     enabled: focus && !expanded,
-    dismiss: onExitFocus,
+
     turnPage: movePage,
     turnHorizontal: zoom <= 1 ? onHymnSwipe : undefined,
   });
@@ -139,7 +140,7 @@ export default function PdfSheet({
   }
   useReaderSwipe(expandedReader, {
     enabled: expanded,
-    dismiss: closeFullscreen,
+
     turnPage: swipePage,
     turnHorizontal: canSwipePages ? swipePage : undefined,
     horizontalThreshold: 45,
@@ -496,6 +497,7 @@ export default function PdfSheet({
               }}
             >
               <Dialog.Title className="sr-only">{title} · PDF</Dialog.Title>
+              <ReaderDismissHandle onClose={closeFullscreen} />
               <div
                 className="pdf-sheet pdf-fullscreen-reading"
                 ref={setExpandedReader}

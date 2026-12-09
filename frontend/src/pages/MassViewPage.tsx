@@ -5,7 +5,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 
 import { fetchMass } from '../api/masses';
 import { fetchMassPlacements } from '../api/library';
-import { useRef } from 'react';
+import { useRef, useLayoutEffect } from 'react';
 import type { MassFocusHandle } from '../features/masses/MassFocusMode';
 import { SavedHymnRow } from '../features/masses/SavedHymnRow';
 import { MassFocusMode } from '../features/masses/MassFocusMode';
@@ -17,6 +17,7 @@ import { FloatingNotice } from '../components/FloatingNotice';
 
 export function MassViewPage() {
   const focus = useRef<MassFocusHandle>(null);
+  const restoredEntry = useRef<string | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const hymnSavedOutsideProgram =
@@ -34,6 +35,21 @@ export function MassViewPage() {
     queryKey: ['categories', 'mass-placements'],
     queryFn: fetchMassPlacements,
   });
+  useLayoutEffect(() => {
+    if (!query.data || !sections.data || query.isFetching || restoredEntry.current === location.key)
+      return;
+    restoredEntry.current = location.key;
+    const selection = location.state?.returnToSelectionId;
+    const scroll = location.state?.returnScrollY;
+    if (typeof selection === 'number' && Number.isSafeInteger(selection)) {
+      document
+        .getElementById(`saved-hymn-${selection}`)
+        ?.closest('button')
+        ?.focus({ preventScroll: true });
+    }
+    if (typeof scroll === 'number' && Number.isFinite(scroll) && scroll >= 0)
+      window.scrollTo(0, scroll);
+  }, [query.data, query.isFetching, sections.data, location.key, location.state]);
   const retry = () => {
     void query.refetch();
     void sections.refetch();
@@ -73,7 +89,7 @@ export function MassViewPage() {
         (c) => c.id === mass.choir_id && ['Leader', 'Planner'].includes(c.role ?? ''),
       ))
   ) {
-    return <Navigate to={`/masses/${id}/edit`} replace />;
+    return <Navigate to={`/masses/${id}/edit`} replace state={location.state} />;
   }
   const selected = new Set(mass.program.map((row) => row.placement.id));
   // Configuration supplies empty sections. Merge saved references so selected

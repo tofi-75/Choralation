@@ -69,6 +69,7 @@ test('private approval, scoped counts and code rotation', async ({ page, browser
     await dismissNotice(planner, 'Choir created.');
     await expect(planner.getByRole('heading', { name: choirName, exact: true })).toBeVisible();
     const choirA = Number(planner.url().split('/').at(-1));
+    await planner.getByRole('button', { name: 'Settings', exact: true }).click();
     const oldCode = (await planner.locator('.choir-code').innerText()).trim();
     expect(oldCode).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
     await page.goto('/choirs/join');
@@ -83,6 +84,7 @@ test('private approval, scoped counts and code rotation', async ({ page, browser
     await expect(card.getByRole('button', { name: 'Request pending' })).toBeDisabled();
     expect((await page.request.get(`/api/v1/choirs/${choirA}/`)).status()).toBe(404);
     await planner.reload();
+    await planner.getByRole('button', { name: /^Requests/ }).click();
     await planner.getByRole('button', { name: 'Approve', exact: true }).click();
     await dismissNotice(planner, 'Member approved.');
     await page.goto('/choirs');
@@ -151,7 +153,7 @@ test('private approval, scoped counts and code rotation', async ({ page, browser
     await expect(page.locator('.usage-summary')).toContainText('2 finalized selections');
     expect((await page.request.get(`/api/v1/masses/${secretB}/`)).status()).toBe(404);
 
-    await planner.goto(`/choirs/${choirA}`);
+    await planner.goto(`/choirs/${choirA}?view=settings`);
     await planner.getByRole('button', { name: 'Generate new code' }).click();
     await expect(planner.getByRole('dialog')).toContainText('current code will stop working');
     await planner.getByRole('button', { name: 'Cancel', exact: true }).click();
@@ -168,7 +170,7 @@ test('private approval, scoped counts and code rotation', async ({ page, browser
         })
       ).status(),
     ).toBe(404);
-    await page.goto(`/choirs/${choirA}`);
+    await page.goto(`/choirs/${choirA}?view=members`);
     await expect(page.getByRole('heading', { name: choirName, exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Members', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Join code', exact: true })).toHaveCount(0);
