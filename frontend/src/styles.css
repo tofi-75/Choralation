@@ -3372,7 +3372,7 @@ body,
   border-radius: 8px;
   background: #b1a49b;
 }
-.reader-dismiss-handle[data-ready='true'] > span:first-child {
+[data-reader-ready='true'] .reader-dismiss-handle > span:first-child {
   background: #6b2334;
   height: 7px;
 }
@@ -3388,13 +3388,6 @@ body,
   transform: translateX(-50%);
   background: #fffdf9;
   border-radius: 0 0 16px 16px;
-}
-.focus-bottom-close {
-  margin-inline-start: auto;
-}
-.reader-nav-label {
-  font-size: 0.8rem;
-  margin-inline: 0.3rem;
 }
 .material-switch {
   display: flex;
@@ -3676,4 +3669,49 @@ body,
 #private-code,
 #public-directory {
   scroll-margin-top: 6rem;
+}
+
+/* A real, full-width fixed surface lets WebKit extend a solid status-bar color.
+   Twelve pixels also qualifies when a standalone viewport reports a zero inset. */
+.ios-status-bar-surface {
+  display: none;
+}
+@media (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) {
+    .ios-status-bar-surface {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      height: max(12px, env(safe-area-inset-top));
+      z-index: 10000;
+      pointer-events: none;
+      background-color: #faf7f2;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+  }
+}
+.focus-header {
+  touch-action: pinch-zoom;
+}
+[data-reader-pulling='true'] .reader-dismiss-handle > span:first-child {
+  transform: translateY(var(--reader-pull, 0px));
+}
+[data-reader-pulling='true']::after {
+  content: 'Pull down to close';
+  position: absolute;
+  z-index: 8;
+  top: max(3rem, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fffdf9;
+  color: #6b2334;
+  border: 1px solid #e3d9cb;
+  border-radius: 1rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+[data-reader-ready='true']::after {
+  content: 'Release to close';
 }

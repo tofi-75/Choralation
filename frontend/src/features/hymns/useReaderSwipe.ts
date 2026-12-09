@@ -10,6 +10,8 @@ type SwipeStart = {
   canScrollUp: boolean;
   canScrollDown: boolean;
   nativePan: boolean;
+  dismissible: boolean;
+  dismissDistance: number;
 };
 
 const pageThreshold = 55;
@@ -19,17 +21,23 @@ export function useReaderSwipe(
   readerTarget: HTMLElement | RefObject<HTMLElement | null> | null,
   {
     enabled = true,
+    dismiss,
+    atStart = true,
     turnPage,
     turnHorizontal,
     horizontalThreshold = pageThreshold,
   }: {
     enabled?: boolean;
+    dismiss?: () => void;
+    atStart?: boolean;
 
     turnPage?: (direction: Direction) => void;
     turnHorizontal?: (direction: Direction, target: Element) => void;
     horizontalThreshold?: number;
   },
 ) {
+  const canDismiss = Boolean(dismiss);
+  const close = useEffectEvent(() => dismiss?.());
   const canTurnPage = Boolean(turnPage);
   const canTurnHorizontal = Boolean(turnHorizontal);
   const page = useEffectEvent((direction: Direction) => turnPage?.(direction));
@@ -41,6 +49,7 @@ export function useReaderSwipe(
     const reader = readerTarget instanceof HTMLElement ? readerTarget : readerTarget?.current;
     if (!enabled || !reader) return;
 
+    const surface = reader.closest<HTMLElement>('.mass-focus, .pdf-fullscreen') ?? reader;
     let start: SwipeStart | null = null;
     let ignoreClickUntil = 0;
     const allowClick = () => {
@@ -48,6 +57,9 @@ export function useReaderSwipe(
     };
     const reset = () => {
       start = null;
+      surface.style.removeProperty('--reader-pull');
+      delete surface.dataset.readerPulling;
+      delete surface.dataset.readerReady;
     };
 
     function cancelMultiTouch(event: TouchEvent) {
@@ -63,7 +75,9 @@ export function useReaderSwipe(
         (window.visualViewport?.scale ?? 1) > 1.01 ||
         !(target instanceof Element) ||
         target.closest('[data-reader-swipe]') !== reader ||
-        target.closest('button:not(.pdf-preview), a, select, input, textarea')
+        target.closest(
+          'button:not(.pdf-preview):not([data-reader-dismiss]), a, select, input, textarea',
+        )
       ) {
         return;
       }
@@ -91,6 +105,11 @@ export function useReaderSwipe(
         canScrollUp,
         canScrollDown,
         nativePan: false,
+        dismissible:
+          canDismiss &&
+          !canScrollUp &&
+          (atStart || Boolean(target.closest('.focus-header, [data-reader-dismiss]'))),
+        dismissDistance: target.closest('.focus-header, [data-reader-dismiss]') ? 64 : 96,
       };
     }
 
@@ -107,8 +126,16 @@ export function useReaderSwipe(
       if (verticalSwipe && (dy > 0 ? start.canScrollUp : start.canScrollDown)) {
         // Native panning owns this gesture, even if the page reaches its edge.
         start.nativePan = true;
-      } else if ((verticalSwipe && canTurnPage) || (horizontalSwipe && canTurnHorizontal)) {
+      } else if (
+        (verticalSwipe && (canTurnPage || (dy > 0 && start.dismissible))) ||
+        (horizontalSwipe && canTurnHorizontal)
+      ) {
         if (event.cancelable) event.preventDefault();
+        if (verticalSwipe && dy > 0 && start.dismissible) {
+          surface.style.setProperty('--reader-pull', `${Math.min(dy * 0.25, 32)}px`);
+          surface.dataset.readerPulling = 'true';
+          surface.dataset.readerReady = String(dy >= start.dismissDistance);
+        }
       }
     }
 
@@ -140,10 +167,12 @@ export function useReaderSwipe(
       if (!vertical && !horizontalSwipe) return;
 
       if (window.getSelection()?.isCollapsed === false) return;
-      if (!(vertical && canTurnPage) && !horizontalSwipe) return;
+      const exit = vertical && dy > 0 && origin.dismissible && dy >= origin.dismissDistance;
+      if (!(vertical && canTurnPage) && !horizontalSwipe && !exit) return;
       event.preventDefault();
       ignoreClickUntil = performance.now() + 500;
-      if (vertical) page(dy < 0 ? 1 : -1);
+      if (exit) close();
+      else if (vertical) page(dy < 0 ? 1 : -1);
       else horizontal(dx < 0 ? 1 : -1, origin.target);
     }
 
@@ -171,5 +200,13 @@ export function useReaderSwipe(
       reader.removeEventListener('pointerdown', allowClick, true);
       reader.removeEventListener('click', onClick, true);
     };
-  }, [readerTarget, enabled, canTurnPage, canTurnHorizontal, horizontalThreshold]);
+  }, [
+    readerTarget,
+    enabled,
+    canDismiss,
+    atStart,
+    canTurnPage,
+    canTurnHorizontal,
+    horizontalThreshold,
+  ]);
 }

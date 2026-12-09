@@ -211,7 +211,7 @@ it('restores Focus on remount only for the same saved Mass entry and remembers a
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
-it('keeps long content swipes inside Focus and exits through the dedicated close handle', async () => {
+it('dismisses Focus with a practical content pull from the first lyric page', async () => {
   render(
     <MassFocusMode
       selections={[
@@ -236,10 +236,8 @@ it('keeps long content swipes inside Focus and exits through the dedicated close
   });
   fireEvent.touchEnd(lyrics, {
     touches: [],
-    changedTouches: [{ identifier: 1, clientX: 80, clientY: 380 }],
+    changedTouches: [{ identifier: 1, clientX: 80, clientY: 140 }],
   });
-  expect(dialog).toBeVisible();
-  await userEvent.click(screen.getByRole('button', { name: 'Close reader' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 

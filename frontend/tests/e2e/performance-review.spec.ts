@@ -126,7 +126,8 @@ async function checkFocusRotation(page: Page, focus: Locator) {
 async function swipe(
   page: Page,
   surface: Locator,
-  direction: 'left' | 'right' | 'down' | 'up' | 'long-down' | 'diagonal' | 'two-finger',
+  direction:
+    'left' | 'right' | 'down' | 'up' | 'long-down' | 'pull-down' | 'diagonal' | 'two-finger',
 ) {
   const box = (await surface.boundingBox())!;
   const handle = (await surface.getAttribute('data-reader-dismiss')) !== null;
@@ -146,9 +147,11 @@ async function swipe(
       ? handle
         ? 100
         : Math.min(340, box.height * 0.8)
-      : direction === 'up'
-        ? -76
-        : 76;
+      : direction === 'pull-down'
+        ? 104
+        : direction === 'up'
+          ? -76
+          : 76;
   const point = (step: number) => ({ id: 1, x: startX + dx * step, y: startY + dy * step });
   try {
     await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(0)] });
@@ -962,8 +965,23 @@ test('Phone Focus preserves PDF fit and exits on a long swipe after rotation', a
   await launch.click();
   const focus = page.getByRole('dialog', { name: 'Focus mode', exact: true });
   await expect(focus.locator('.pdf-viewport')).toHaveAttribute('aria-busy', 'false');
+  const navigation = focus.getByRole('navigation', { name: 'Hymn navigation' });
+  await expect(navigation.getByRole('button')).toHaveCount(2);
+  await expect(focus.getByRole('button', { name: 'Close', exact: true })).toHaveCount(0);
+  const centered = await navigation.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    const controls = Array.from(element.children, (child) => child.getBoundingClientRect());
+    return Math.abs(
+      (controls[0].left + controls.at(-1)!.right) / 2 - (bounds.left + bounds.right) / 2,
+    );
+  });
+  expect(centered).toBeLessThan(1);
   await checkFocusRotation(page, focus);
-  await dismissReader(page, focus);
+  await focus.locator('.pdf-viewport').evaluate((element) => {
+    element.scrollTop = 0;
+  });
+  // A practical pull on the score itself dismisses; no tiny-handle targeting.
+  await swipePdf(page, focus, 'pull-down');
   await expect(focus).toHaveCount(0);
   await expect(launch).toBeFocused();
 });

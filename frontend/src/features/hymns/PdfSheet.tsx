@@ -25,6 +25,7 @@ export default function PdfSheet({
   onPageChange,
 
   onHymnSwipe,
+  onDismiss,
 }: {
   url: string;
   title: string;
@@ -35,6 +36,7 @@ export default function PdfSheet({
   page?: number;
   onPageChange?: (page: number) => void;
 
+  onDismiss?: () => void;
   onHymnSwipe?: (direction: -1 | 1) => void;
 }) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
@@ -112,6 +114,17 @@ export default function PdfSheet({
     expanded,
     closeFullscreen,
   );
+  // Radix may mount the portal after the open effect. Attach to the actual node,
+  // rather than reading a still-empty ref once when expanded changes.
+  const [fullscreenElement, setFullscreenElement] = useState<HTMLDivElement | null>(null);
+  const attachFullscreenRoot = useCallback(
+    (element: HTMLDivElement | null) => {
+      fullscreenRoot.current = element;
+      setFullscreenElement(element);
+    },
+    [fullscreenRoot],
+  );
+  useReaderSwipe(fullscreenElement, { enabled: expanded, dismiss: closeFullscreen });
   const previewButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const ignoreClickUntil = useRef(0);
@@ -130,6 +143,8 @@ export default function PdfSheet({
   const embeddedReader = useRef<HTMLDivElement>(null);
   useReaderSwipe(embeddedReader, {
     enabled: focus && !expanded,
+    dismiss: zoom <= 1 ? onDismiss : undefined,
+    atStart: page === 1,
 
     turnPage: movePage,
     turnHorizontal: zoom <= 1 ? onHymnSwipe : undefined,
@@ -140,6 +155,8 @@ export default function PdfSheet({
   }
   useReaderSwipe(expandedReader, {
     enabled: expanded,
+    dismiss: zoom <= 1 ? closeFullscreen : undefined,
+    atStart: page === 1,
 
     turnPage: swipePage,
     turnHorizontal: canSwipePages ? swipePage : undefined,
@@ -470,9 +487,10 @@ export default function PdfSheet({
             <Dialog.Overlay className="dialog-overlay" />
             <Dialog.Content
               className="pdf-fullscreen"
-              ref={fullscreenRoot}
+              ref={attachFullscreenRoot}
               aria-describedby={undefined}
               data-controls-visible={controlsVisible}
+              data-reader-swipe
               onPointerMove={(event) => {
                 if (event.pointerType === 'mouse') revealControls();
               }}

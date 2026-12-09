@@ -85,6 +85,7 @@ export function FocusLyrics({
   onPositionChange,
   navigationRef,
   onHymnSwipe,
+  onDismiss,
 }: {
   lyrics: string;
   size: LyricSize;
@@ -93,6 +94,7 @@ export function FocusLyrics({
   onPositionChange?: (position: number) => void;
   navigationRef?: Ref<LyricPageNavigation>;
 
+  onDismiss?: () => void;
   onHymnSwipe?: LyricPageNavigation;
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -126,6 +128,8 @@ export function FocusLyrics({
 
   useImperativeHandle(navigationRef, () => turn);
   useReaderSwipe(panel, {
+    dismiss: onDismiss,
+    atStart: mode === 'scroll' || pageIndex === 0,
     turnPage: mode === 'pages' ? turn : undefined,
     turnHorizontal: onHymnSwipe,
   });

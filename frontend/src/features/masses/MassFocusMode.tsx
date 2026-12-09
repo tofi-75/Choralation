@@ -92,6 +92,7 @@ function FocusSession({
   }
   const move = (delta: number) => jump(Math.max(0, Math.min(selections.length - 1, index + delta)));
   useReaderSwipe(rootRef, {
+    dismiss: closeFocus,
     turnHorizontal: (direction, target) => {
       if (target.closest('.focus-reading')) move(direction);
     },
@@ -213,6 +214,7 @@ function FocusSession({
           }
           lyricNavigationRef={turnLyricPage}
 
+          onDismiss={closeFocus}
           onHymnSwipe={move}
         />
       </div>
@@ -225,7 +227,6 @@ function FocusSession({
             aria-label="Previous hymn"
           >
             <span aria-hidden="true">‹</span>
-            <span className="reader-nav-label">Previous hymn</span>
           </button>
           <span className="focus-count" role="status">
             Hymn {index + 1} of {selections.length}
@@ -236,10 +237,8 @@ function FocusSession({
             disabled={index === selections.length - 1}
             aria-label="Next hymn"
           >
-            <span className="reader-nav-label">Next hymn</span>
             <span aria-hidden="true">›</span>
           </button>
-          <Dialog.Close className="button secondary focus-bottom-close">Close</Dialog.Close>
         </nav>
       </footer>
     </Dialog.Content>

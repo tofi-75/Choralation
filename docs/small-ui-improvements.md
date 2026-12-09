@@ -4,17 +4,17 @@ Implemented on `codex/small-ui-improvements`, December 9, 2026. Translation impl
 
 ## Delivered behavior
 
-- Reader content swipes turn pages and cannot dismiss the reader. A dedicated header handle closes on a 72 px downward drag, with a release indicator, pointer cancellation and multitouch protection. Keyboard/tap close, the existing close icon and bottom Close remain available.
+- Reader content supports pull-down dismissal again: 96 px at the beginning of lyrics/PDF, or 64 px on the broad header from any page. Later-page downward swipes go to the previous page. Scrolling owns a gesture if content could scroll upward when it began, even after reaching the top. Pinch/selection, diagonal and cancelled gestures do not dismiss. The bottom Close button is removed and the arrow/count/arrow hymn navigation is centered. The top close icon and keyboard dismissal remain available.
 - Focus offers Sheet music / Lyrics when both exist. Lyrics provide Pages / Scroll modes, stanza and page jumps, font sizes, stanza/line-aware page breaks and passage retention within a Focus session. PDF positions remain separate. Optional stanza highlighting and timed auto-scroll remain future rehearsal ideas.
 - Self-hosted Noto Sans Syriac Western variable font renders Syriac glyphs in Serto across the app, including inputs and lyric measurement. Arabic/Latin glyphs retain their normal fonts. The upstream SIL license ships alongside the original font. Uploaded PDF typography is unchanged.
 - Mass-origin hymn navigation retains a validated Mass/selection/scroll context through editing, saving, notice dismissal, cancellation and reload. Editing does not insert another selection or reopen a finalized Mass. Existing Mass access/choir guards handle unavailable or changed-context destinations.
-- The app uses a solid iPhone status-bar setting and consistent page/header backgrounds. The reported top fade still needs before/after confirmation on the affected iPhone; browser-owned Safari effects are outside application CSS.
+- Installed iPhone apps get a real full-width fixed status-bar sampling surface, including when the safe-area inset is zero. The opaque background is clipped to empty text so it does not cover content or consume extra reading space. This addresses WebKit color-extension qualification rather than changing theme-color again. Safari stays unchanged. Existing Home Screen icons can retain their install-time translucent chrome; physical-device verification remains required.
 - Library sorting has a visible label and defaults to Recently added. Explicit URL sorting/filtering/back navigation is retained, with the shared API and picker default untouched. Phone cards use a full-width title/metadata grid and compact classification strip. Full title remains the accessible link name; usage counts remain available to assistive technology beside the compact date display.
 - Choirs opens with My choirs and highlights the active membership. Open and Switch are separate actions. Requests have their own counted view, with outgoing applications and collapsed older decisions. Detail has Overview, searchable Members, authorized Requests and Leader Settings. Role actions use one disclosure per member; Leave choir is separate. Existing backend authorization, last-Leader protection and destructive-action confirmations are preserved.
 
 ## Verification
 
-- Frontend suite: 140 tests passing, including PDF/lyrics switching and long content swipes remaining in Focus.
+- Frontend suite: 144 tests passing, including 100 px content dismissal, later-page ownership, native scroll reaching the top, cancellation, diagonal and multitouch protection.
 - Production TypeScript build and ESLint pass. Prettier passes with Windows line endings accounted for.
 - All 203 original reader acceptance assertions are preserved; new browser coverage includes hymn edit/save/notice dismissal/reload/cancel with Back to Mass and the explicit Library sort default.
 - The final local 360 px phone suite passed all 36 email-mode browser cases plus all four simple-account cases, including private hymn feedback and publication. CI also passed backend, frontend, operations and production-container checks; its simple-account hymn-review journey needed the new Requests navigation step. Full exact-commit CI is being rerun after that test correction.
@@ -22,4 +22,12 @@ Implemented on `codex/small-ui-improvements`, December 9, 2026. Translation impl
 
 ## Release
 
-Pending CI, merge and the existing paired database/PDF backup-gated production workflow. Record the exact deployed SHA and operation result after verification.
+The original improvements shipped at main commit `266942408074f38279bbda5f7f1bd46d3a5f93ba`. The swipe/status-bar follow-up is pending exact-commit CI and the existing paired database/PDF backup-gated production workflow.
+
+## December 9 follow-up research
+
+Apple [expects vertical swipe dismissal](https://developer.apple.com/design/human-interface-guidelines/sheets) alongside a grabber. The web implementation uses native scroll ownership at touch start and first-page boundaries to distinguish dismissal from reading. A later-page pull always goes back a page; the header offers a short exit from anywhere. Distance alone does not decide between scrolling and exiting.
+
+[MDN touch-action](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/touch-action) explains that browser panning cancels Pointer Events and touch-action cannot change halfway through a gesture. The shared Touch Events handler prevents native handling only for an eligible custom gesture; native scrolling is never converted into an exit halfway through a drag.
+
+WebKit [describes fixed-element color extension](https://bugs.webkit.org/show_bug.cgi?id=301756#c2) and [deprecates translucent Home Screen status bars](https://bugs.webkit.org/show_bug.cgi?id=317153#c2). [Device experiments and linked WebKit source](https://github.com/rexdotsh/ios-pwa-top-blur) show that a strip based only on safe-area height can collapse to zero and fail sampling. The real fixed 12 px full-width surface addresses that case without an extra visible header. This is an iOS compatibility workaround, not a public status-bar API; desktop emulation cannot verify system compositing.

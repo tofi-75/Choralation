@@ -22,6 +22,7 @@ export function HymnMaterial({
   lyricNavigationRef,
 
   onHymnSwipe,
+  onDismiss,
 }: {
   hymn: Hymn;
   focus?: boolean;
@@ -35,6 +36,7 @@ export function HymnMaterial({
   onLyricPositionChange?: (position: number) => void;
   lyricNavigationRef?: Ref<LyricPageNavigation>;
 
+  onDismiss?: () => void;
   onHymnSwipe?: LyricPageNavigation;
 }) {
   const [failed, setFailed] = useState(false);
@@ -79,6 +81,7 @@ export function HymnMaterial({
             page={page}
             onPageChange={onPageChange}
 
+            onDismiss={onDismiss}
             onHymnSwipe={onHymnSwipe}
           />
         </Suspense>
@@ -107,6 +110,7 @@ export function HymnMaterial({
                 onPositionChange={onLyricPositionChange}
                 navigationRef={lyricNavigationRef}
 
+                onDismiss={onDismiss}
                 onHymnSwipe={onHymnSwipe}
               />
             ) : (
