@@ -3671,25 +3671,8 @@ body,
   scroll-margin-top: 6rem;
 }
 
-/* A real, full-width fixed surface lets WebKit extend a solid status-bar color.
-   Twelve pixels also qualifies when a standalone viewport reports a zero inset. */
 .ios-status-bar-surface {
   display: none;
-}
-@media (display-mode: standalone) {
-  @supports (-webkit-touch-callout: none) {
-    .ios-status-bar-surface {
-      display: block;
-      position: fixed;
-      inset: 0 0 auto;
-      height: max(12px, env(safe-area-inset-top));
-      z-index: 10000;
-      pointer-events: none;
-      background-color: #faf7f2;
-      -webkit-background-clip: text;
-      background-clip: text;
-    }
-  }
 }
 .focus-header {
   touch-action: pinch-zoom;
