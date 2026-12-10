@@ -206,6 +206,9 @@ test('iPhone fix leaves browser PC and tablet rendering unchanged', async ({
           });
           await expect(dialog.locator('.pdf-viewport')).toHaveAttribute('aria-busy', 'false');
           await expect(dialog.locator('.iphone-pdf-header')).toHaveCount(0);
+          // Keep the auto-hiding toolbar visible through both screenshots.
+          await dialog.getByRole('button', { name: 'Zoom in', exact: true }).focus();
+          await page.keyboard.press('Tab');
           const box = await dialog.locator('.pdf-viewport').boundingBox();
           const screenshot = await page.screenshot({ animations: 'disabled', caret: 'hide' });
           await setSheet(page, true);
