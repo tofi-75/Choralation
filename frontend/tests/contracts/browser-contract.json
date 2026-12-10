@@ -305,6 +305,22 @@
       ],
       "simple": true,
       "skip": "email-mode"
+    },
+    {
+      "file": "iphone-home-screen.spec.ts",
+      "title": "iPhone fix leaves browser PC and tablet rendering unchanged",
+      "successors": ["iPhone fix leaves browser PC and tablet rendering unchanged"],
+      "simple": false,
+      "skip": null
+    },
+    {
+      "file": "iphone-home-screen.spec.ts",
+      "title": "installed iPhone paints a solid header and reserves safe areas once in pages and readers",
+      "successors": [
+        "installed iPhone paints a solid header and reserves safe areas once in pages and readers"
+      ],
+      "simple": false,
+      "skip": null
     }
   ]
 }

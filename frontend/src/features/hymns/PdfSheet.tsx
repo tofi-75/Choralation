@@ -9,6 +9,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { useReaderFullscreen } from './useReaderFullscreen';
 import { ReaderDismissHandle } from './ReaderDismissHandle';
 import { useReaderSwipe } from './useReaderSwipe';
+import { useIPhoneHomeScreen } from '../../useIPhoneHomeScreen';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -39,6 +40,7 @@ export default function PdfSheet({
   onDismiss?: () => void;
   onHymnSwipe?: (direction: -1 | 1) => void;
 }) {
+  const iphoneHomeScreen = useIPhoneHomeScreen();
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [pdfDocument, setPdfDocument] = useState<PDFDocumentProxy | null>(null);
@@ -515,7 +517,13 @@ export default function PdfSheet({
               }}
             >
               <Dialog.Title className="sr-only">{title} · PDF</Dialog.Title>
-              <ReaderDismissHandle onClose={closeFullscreen} />
+              {iphoneHomeScreen ? (
+                <header className="iphone-pdf-header">
+                  <ReaderDismissHandle onClose={closeFullscreen} />
+                </header>
+              ) : (
+                <ReaderDismissHandle onClose={closeFullscreen} />
+              )}
               <div
                 className="pdf-sheet pdf-fullscreen-reading"
                 ref={setExpandedReader}

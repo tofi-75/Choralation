@@ -1,0 +1,71 @@
+/* Every rule requires a positive iPhone + installed-app check from the boot script.
+   No viewport-width or generic WebKit/standalone selectors: iPads are excluded. */
+html[data-iphone-home-screen] .ios-status-bar-surface {
+  display: block;
+  position: fixed;
+  inset: 0 0 auto;
+  height: max(12px, env(safe-area-inset-top));
+  z-index: 30;
+  pointer-events: none;
+  background-color: #fffdf9;
+}
+html[data-iphone-home-screen] #root {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+html[data-iphone-home-screen] #root:has(.app-layout) {
+  --safe-page-height: calc(100dvh - env(safe-area-inset-bottom));
+  padding-top: 0;
+  padding-inline: 0;
+}
+html[data-iphone-home-screen] .sidebar {
+  display: none;
+}
+html[data-iphone-home-screen] .mobile-navigation {
+  display: block;
+}
+html[data-iphone-home-screen] .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: #fffdf9;
+  min-height: calc(82px + env(safe-area-inset-top));
+  padding-top: calc(0.8rem + env(safe-area-inset-top));
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+html[data-iphone-home-screen] .page-content,
+html[data-iphone-home-screen] .public-links {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+html[data-iphone-home-screen] .focus-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: #fffdf9;
+  padding-top: calc(0.25rem + env(safe-area-inset-top));
+}
+html[data-iphone-home-screen] .iphone-pdf-header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  flex: none;
+  width: 100%;
+  height: calc(44px + env(safe-area-inset-top));
+  background-color: #fffdf9;
+}
+html[data-iphone-home-screen] .iphone-pdf-header .reader-dismiss-handle {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  left: 50%;
+  transform: translateX(-50%);
+}
+html[data-iphone-home-screen] .pdf-fullscreen-reading {
+  padding-top: 0;
+}
+@media (max-width: 760px) {
+  html[data-iphone-home-screen] .topbar {
+    min-height: calc(64px + env(safe-area-inset-top));
+    padding-top: calc(0.5rem + env(safe-area-inset-top));
+  }
+}
