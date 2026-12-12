@@ -1,3 +1,4 @@
+import { t } from '../i18n/core';
 import { z } from 'zod';
 import { request } from './client';
 import { categorySchema } from './library';
@@ -13,7 +14,7 @@ export const categoryImpact = (kind: CategoryKind, id: number) =>
 export const saveCategory = (
   kind: CategoryKind,
   row: Category | null,
-  data: { name: string; description: string },
+  data: { name: string; description: string; name_en?: string | null; name_ar?: string | null },
 ) =>
   request(`/${kind}/${row ? `${row.id}/` : ''}`, categoryDetailSchema, {
     method: row ? 'PATCH' : 'POST',
@@ -72,10 +73,10 @@ export const saveCalendarOverride = (
 export function settingsError(error: unknown): string {
   if (error && typeof error === 'object' && 'fields' in error)
     return [
-      error instanceof Error ? error.message : 'Unable to save.',
+      error instanceof Error ? error.message : t('Unable to save.'),
       ...Object.values((error as { fields: Record<string, unknown> }).fields)
         .flat()
         .filter((v) => typeof v === 'string'),
     ].join(' ');
-  return error instanceof Error ? error.message : 'Unable to save. Please try again.';
+  return error instanceof Error ? error.message : t('Unable to save. Please try again.');
 }

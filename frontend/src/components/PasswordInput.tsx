@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/useLocale';
+import { t } from '../i18n/core';
 /** Keep the real password input for forms/autofill; preview only a typed character. */
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef } from 'react';
@@ -13,6 +15,7 @@ export function PasswordInput({
   className = '',
   ...props
 }: Omit<ComponentPropsWithRef<'input'>, 'type'>) {
+  useLocale();
   const generatedId = useId();
   const id = suppliedId ?? generatedId;
   const input = useRef<HTMLInputElement>(null);
@@ -103,7 +106,7 @@ export function PasswordInput({
         type="button"
         className="password-toggle"
         aria-controls={id}
-        aria-label={shown ? 'Hide password' : 'Show password'}
+        aria-label={shown ? t('Hide password') : t('Show password')}
         onPointerDown={(event) => event.preventDefault()}
         disabled={props.disabled}
         onClick={() => {
@@ -115,7 +118,7 @@ export function PasswordInput({
           setShown((value) => !value);
         }}
       >
-        {shown ? 'Hide' : 'Show'}
+        {shown ? t('Hide') : t('Show')}
       </button>
     </span>
   );

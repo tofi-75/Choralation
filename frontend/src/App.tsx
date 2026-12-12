@@ -1,3 +1,5 @@
+import { useLocale } from './i18n/useLocale';
+import { t } from './i18n/core';
 /** Router guards depend on server identity, not client-side role assumptions. */
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
@@ -47,6 +49,7 @@ const MassHistoryPage = lazy(() =>
 );
 
 function ProtectedRoute() {
+  useLocale();
   const session = useSession();
   const location = useLocation();
   if (!session.user)
@@ -62,6 +65,7 @@ function ProtectedRoute() {
 }
 
 function ChoirShell() {
+  useLocale();
   return (
     <ChoirProvider>
       <AppShell />
@@ -70,6 +74,7 @@ function ChoirShell() {
 }
 
 export function App() {
+  useLocale();
   const session = useSession();
   if (session.pending) return <LoadingState />;
   if (session.error) return <ErrorState message={session.error.message} retry={session.retry} />;
@@ -106,8 +111,8 @@ export function App() {
               path="*"
               element={
                 <section>
-                  <h1>Page not found</h1>
-                  <p>Return to your workspace using the menu.</p>
+                  <h1>{t('Page not found')}</h1>
+                  <p>{t('Return to your workspace using the menu.')}</p>
                 </section>
               }
             />

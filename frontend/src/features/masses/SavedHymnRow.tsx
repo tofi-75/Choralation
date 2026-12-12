@@ -1,3 +1,5 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t } from '../../i18n/core';
 /** A normal activation opens Focus; a deliberate hold offers the library page. */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -14,6 +16,7 @@ export function SavedHymnRow({
   massId: number;
   openFocus: (id: number, trigger: HTMLElement) => void;
 }) {
+  useLocale();
   const button = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -147,7 +150,7 @@ export function SavedHymnRow({
             ref={popup}
             className="saved-hymn-menu"
             role="dialog"
-            aria-label="Hymn actions"
+            aria-label={t('Hymn actions')}
             style={{ left: menu.x, top: menu.y }}
           >
             <Link
@@ -158,7 +161,7 @@ export function SavedHymnRow({
                 returnScrollY: window.scrollY,
               }}
             >
-              Go to hymn
+              {t('Go to hymn')}
             </Link>
           </div>,
           document.body,

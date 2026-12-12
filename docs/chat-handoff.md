@@ -83,6 +83,15 @@ because they bypass the application write barrier.
 
 ## Continuation details
 
+- November 30: owner requested local services. PostgreSQL is running on loopback
+  55432; the working development database applied accounts/0006, common/0001 and
+  hymns/0009 successfully. Backend/frontend run hidden at 127.0.0.1:8000/5173;
+  readiness, Vite page, proxy and anonymous API protection passed. Process/log
+  metadata is ignored at `.cache/dev-services/current.json`. No firewall, Git or
+  hosted-service changes. Earlier notes about stopped test services describe
+  November 29 verification, before this launch.
+
+- Latest request: **start the translation feature**. It supersedes the earlier deferral for translation only. [English/Arabic Interface Translation](interface-translation.md) is implemented locally, with 618 backend, 157 frontend and 12 distinct browser cases passed; Arabic owner review and physical-phone acceptance remain pending. [Hymn Search Improvements](hymn-search-improvements.md) stays deferred: all-word matching, exact phrases ranked higher, real examples still needed. Preserve the polyphony backlog, earlier local UI report and unrelated untracked `output/`. No commit, push or deployment is authorized for these changes. See the translation feature for implementation and current checks.
 - Gmail is not needed for operations. A November 28 connection check failed before any inbox search; no emails were read. Do not use Gmail for operations checks. The owner manually confirmed failure-alert delivery at R19 on November 29.
 - R19 is complete from the owner's November 29 confirmation of a failure email received at 09:40 Asia/Beirut concerning an already handled failure. No new failures were reported. No need to induce another failure or request mailbox access. This is not a fresh hosted-status audit.
 - Remote main and the last verified live release are 492f53d036c372610d4c49bc7bebe4106a16792a. The owner authorized documentation PR #5 and merge after green CI; its automatic release passed. On November 29 the owner authorized a local-only commit of the final R18/R19 verification notes, explicitly without pushing. Do not push that commit or deploy it without new consent.

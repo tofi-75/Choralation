@@ -14,6 +14,11 @@ class AccountProfile(models.Model):
     verified_at = models.DateTimeField(null=True, blank=True)
     can_create_choirs = models.BooleanField(default=False)
     requires_verification = models.BooleanField(default=False)
+    ui_language = models.CharField(
+        max_length=4,
+        default="auto",
+        choices=[("auto", "Follow device"), ("en", "English"), ("ar", "Arabic")],
+    )
     default_choir = models.ForeignKey(
         "choirs.Choir", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )

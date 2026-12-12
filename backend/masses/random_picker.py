@@ -10,6 +10,7 @@ program save remains the only insertion path.
 from random import SystemRandom
 
 from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import ValidationError
 
 from hymns.models import Hymn, LiturgicalSeason, MassPlacement
@@ -26,10 +27,10 @@ def random_picks(
     Maximum matching prioritizes coverage, not a uniformly sampled assignment.
     """
     if not LiturgicalSeason.objects.filter(pk=season_id).exists():
-        raise ValidationError({"season_id": ["Choose an existing season."]})
+        raise ValidationError({"season_id": [_("Choose an existing season.")]})
     placements = list(MassPlacement.objects.filter(pk__in=placement_ids, is_active=True))
     if len(placements) != len(placement_ids):
-        raise ValidationError({"placement_ids": ["Choose distinct active placements."]})
+        raise ValidationError({"placement_ids": [_("Choose distinct active placements.")]})
 
     eligible = (
         Hymn.objects.filter(is_active=True, placements__in=placement_ids)

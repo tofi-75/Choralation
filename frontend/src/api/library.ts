@@ -6,6 +6,9 @@ import { request, choirHeaders } from './client';
 export const categorySchema = z.object({
   id: z.number().int().positive(),
   name: z.string(),
+  name_en: z.string().nullable().optional(),
+  name_ar: z.string().nullable().optional(),
+  display_name: z.string().optional(),
   slug: z.string(),
   description: z.string().nullable(),
   is_active: z.boolean(),

@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.db.models import Count, F
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets
 from rest_framework.decorators import action
@@ -171,7 +172,7 @@ class ChoirViewSet(viewsets.GenericViewSet):
             .first()
         )
         if code is None:
-            raise NotFound("No choir matches this code.")
+            raise NotFound(_("No choir matches this code."))
         return Response(summary(code.choir, request.user, outsider=True))
 
     @extend_schema(
@@ -233,7 +234,7 @@ class ChoirViewSet(viewsets.GenericViewSet):
             .first()
         )
         if item is None:
-            raise NotFound("Pending request not found.")
+            raise NotFound(_("Pending request not found."))
         item.status = "cancelled"
         item.save()
         return Response(status=204)

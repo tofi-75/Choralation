@@ -103,12 +103,19 @@ Phone PDFs fit to width in both orientations while preserving explicit zoom. Hym
 
 - [December 8 UI refinements](ui-performance-review.md#december-8-2026-requested-ui-refinements--planned) are implemented locally: separate reader exit/page gestures, practical lyric controls, Serto typography, Back to Mass after hymn editing, iPhone top fade, visible Recently added sorting/compact Library cards, and a Choirs overview/detail/request redesign. See the [implementation and verification record](small-ui-improvements.md). Release verification is in progress; physical iPhone/Android acceptance remains pending.
 
+The [November 29 focused UI review](ui-review-2026-11-29.md) passed 30 frontend
+tests, the production build and eight desktop/phone-width browser cases with zero
+retries. No application changes were needed; this does not close physical-device
+or complete accessibility acceptance.
+
 - Fix the desktop sidebar and compact hymn-library cards on phones.
 - Show the missing-hymn creation action immediately alongside Search all placements.
-- Improve same-language and cross-language search.
+- [Hymn Search Improvements](hymn-search-improvements.md): deferred, not for development today. All-word matching with higher-ranked phrases; metadata-only search, church transliteration/Arabizi, zero-direct-result suggestions, My hymns coverage and season-first picker ordering are confirmed. Real hymn examples remain needed for validation.
+- [English/Arabic Interface Translation](interface-translation.md): implemented locally following the owner's request to start it. Includes device/account language choice, draft formal Arabic catalogues, Western digits/Gregorian dates, bilingual classification labels, mirrored horizontal reader navigation and tab-stable preferences. Local automated checks passed (618 backend, 157 frontend and 12 distinct browser cases across desktop/360px); [Arabic wording review](translation-glossary.md), physical devices and authorized release remain pending. Search remains deferred. No commit, push or deployment is authorized by this task.
+- Define polyphony improvements with the owner; existing named-voice support is shipped, and the new scope and acceptance criteria remain to be agreed in the backlog.
 - Measure storage and hymn/PDF loading against the target below one second; lossless gzip support is deployed with compressed writes and existing-file conversion still disabled.
 - Record physical iPhone Safari and Android Chrome acceptance, coordinator rehearsal, screen-reader review, and Firefox coverage. Emulated viewports do not complete these checks.
-- Recommendations, Practice, complete Arabic UI/language settings, print/release polish, larger-library performance measurement, and parish hierarchy remain future work. Choir membership and collaborative revision-guarded planning are already implemented.
+- Recommendations, Practice, print/release polish, larger-library performance measurement, and parish hierarchy remain future work. Choir membership and collaborative revision-guarded planning are already implemented.
 
 ## Running locally
 

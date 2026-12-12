@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { hymn, mass, category } from '../masses/fixtures.test-support';
 import { MassFocusMode } from '../masses/MassFocusMode';
 import { HymnMaterial } from './HymnMaterial';
+import { selectLanguage, t } from '../../i18n/core';
 
 vi.mock('./PdfSheet', () => ({
   default: ({ onFailure }: { onFailure: () => void }) => (
@@ -24,10 +25,51 @@ beforeEach(() => {
   );
 });
 afterEach(() => {
+  selectLanguage('en', false);
   sessionStorage.clear();
   vi.unstubAllGlobals();
   Reflect.deleteProperty(navigator, 'wakeLock');
   vi.restoreAllMocks();
+});
+
+it('mirrors Arabic horizontal navigation without translating authored hymns or changing the passage on locale switch', async () => {
+  const selections = [
+    hymn,
+    { ...hymn, id: 2, title: 'Second English عنوان', lyrics: 'Second lyrics' },
+  ].map((item, index) => ({
+    id: index + 1,
+    hymn: { ...item, lyrics: index === 0 ? 'Original lyrics ܫܠܡܐ' : item.lyrics },
+    placement: category,
+    position: index,
+    notes: null,
+    created_at: mass.created_at,
+    updated_at: mass.updated_at,
+  }));
+  render(<MassFocusMode selections={selections} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Focus mode' }));
+  const dialog = screen.getByRole('dialog');
+  act(() => selectLanguage('ar', false));
+  expect(within(dialog).getByText('Original lyrics ܫܠܡܐ')).toBeVisible();
+  const next = within(dialog).getByRole('button', { name: t('Next hymn') });
+  expect(next).toHaveTextContent('<');
+  fireEvent.keyDown(dialog, { key: 'ArrowLeft' });
+  expect(within(dialog).getByText('Second lyrics')).toBeVisible();
+  expect(within(dialog).getByRole('heading', { name: 'Second English عنوان' })).toBeVisible();
+  const reading = dialog.querySelector('.focus-reading')!;
+  fireEvent.touchStart(reading, {
+    touches: [{ identifier: 1, clientX: 200, clientY: 100 }],
+    changedTouches: [{ identifier: 1, clientX: 200, clientY: 100 }],
+  });
+  fireEvent.touchEnd(reading, {
+    touches: [],
+    changedTouches: [{ identifier: 1, clientX: 70, clientY: 100 }],
+  });
+  expect(within(dialog).getByText('Original lyrics ܫܠܡܐ')).toBeVisible();
+  const selector = within(dialog).getByRole('combobox', { name: t('Jump to hymn') });
+  expect(within(dialog).getByRole('combobox', { name: t('Lyric reading mode') })).toBeVisible();
+  expect(within(dialog).getByRole('combobox', { name: t('Jump to stanza') })).toBeVisible();
+  fireEvent.keyDown(selector, { key: 'ArrowLeft' });
+  expect(within(dialog).getByText('Original lyrics ܫܠܡܐ')).toBeVisible();
 });
 
 it('prioritizes PDF over lyrics and falls back after a loading failure', async () => {

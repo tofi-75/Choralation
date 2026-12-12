@@ -32,6 +32,7 @@ SIMPLE_SPECS = (
     "hymn-submissions.spec.ts",
     "accounts-choirs.spec.ts",
     "manager-requests.spec.ts",
+    "interface-translation.spec.ts",
 )
 
 

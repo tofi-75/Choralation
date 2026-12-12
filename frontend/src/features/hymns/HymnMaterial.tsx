@@ -1,3 +1,5 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t } from '../../i18n/core';
 /** Shared reading surface: private PDF first, then lyrics, then the hymn title. */
 import { lazy, Suspense, useCallback, useState } from 'react';
 import type { Ref } from 'react';
@@ -39,16 +41,17 @@ export function HymnMaterial({
   onDismiss?: () => void;
   onHymnSwipe?: LyricPageNavigation;
 }) {
+  useLocale();
   const [failed, setFailed] = useState(false);
   const [material, setMaterial] = useState<'pdf' | 'lyrics'>('pdf');
   const onFailure = useCallback(() => setFailed(true), []);
   return (
     <section
       className={`hymn-material ${focus ? 'focus-material' : ''}`}
-      aria-label="Performance material"
+      aria-label={t('Performance material')}
     >
       {focus && hymn.sheet_music_pdf && hymn.lyrics && (
-        <div className="material-switch" role="group" aria-label="Reading material">
+        <div className="material-switch" role="group" aria-label={t('Reading material')}>
           <button
             className="button secondary"
             aria-pressed={material === 'pdf' && !failed}
@@ -57,19 +60,19 @@ export function HymnMaterial({
               setFailed(false);
             }}
           >
-            Sheet music
+            {t('Sheet music')}
           </button>
           <button
             className="button secondary"
             aria-pressed={material === 'lyrics' || failed}
             onClick={() => setMaterial('lyrics')}
           >
-            Lyrics
+            {t('Lyrics')}
           </button>
         </div>
       )}
       {hymn.sheet_music_pdf && !failed && (!focus || material === 'pdf') ? (
-        <Suspense fallback={<p role="status">Loading sheet music…</p>}>
+        <Suspense fallback={<p role="status">{t('Loading sheet music…')}</p>}>
           <PdfSheet
             key={hymn.sheet_music_pdf.url}
             url={hymn.sheet_music_pdf.url}
@@ -89,13 +92,13 @@ export function HymnMaterial({
         <>
           {failed && (
             <p className="material-error" role="alert">
-              Sheet music could not be displayed.{' '}
+              {t('Sheet music could not be displayed.')}{' '}
               <a className="text-button" href={hymn.sheet_music_pdf?.url}>
-                Try downloading the PDF
+                {t('Try downloading the PDF')}
               </a>{' '}
-              or{' '}
+              {t('or')}{' '}
               <button className="text-button" onClick={() => setFailed(false)}>
-                retry preview
+                {t('retry preview')}
               </button>
               .
             </p>
@@ -123,7 +126,7 @@ export function HymnMaterial({
               {hymn.title}
             </p>
           ) : (
-            <p className="muted">No PDF or lyrics added yet.</p>
+            <p className="muted">{t('No PDF or lyrics added yet.')}</p>
           )}
         </>
       )}
@@ -139,7 +142,7 @@ export function HymnMaterial({
           target="_blank"
           rel="noopener noreferrer"
         >
-          Open sheet music link ↗
+          {t('Open sheet music link ↗')}
         </a>
       )}
     </section>

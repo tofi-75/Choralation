@@ -1,7 +1,10 @@
+import { useLocale } from '../i18n/useLocale';
+import { t, message } from '../i18n/core';
 import { useEffect, useId, useState } from 'react';
 import { checkUsername } from '../api/auth';
 
 export function UsernameField() {
+  useLocale();
   const id = useId();
   const [name, setName] = useState('');
   const [result, setResult] = useState<{
@@ -21,8 +24,9 @@ export function UsernameField() {
           if (!controller.signal.aborted)
             setResult({
               name,
-              detail:
+              detail: t(
                 'Availability could not be checked. We’ll check again when you create your account.',
+              ),
             });
         });
     }, 450);
@@ -34,7 +38,7 @@ export function UsernameField() {
   const current = result?.name === name ? result : null;
   return (
     <div className="field">
-      <label htmlFor={`${id}-input`}>Username</label>
+      <label htmlFor={`${id}-input`}>{t('Username')}</label>
       <input
         id={`${id}-input`}
         name="username"
@@ -53,8 +57,8 @@ export function UsernameField() {
         role="status"
       >
         {name.trim()
-          ? (current?.detail ?? 'Checking availability…')
-          : 'Choose a unique username. Usernames are not case-sensitive.'}
+          ? message(current?.detail) || t('Checking availability…')
+          : t('Choose a unique username. Usernames are not case-sensitive.')}
       </span>
     </div>
   );

@@ -10,7 +10,7 @@ M6 delivers Admin classification management and choir-scoped calendar settings. 
 ## Use the new screens
 
 1. Sign in as an application Admin and open **Settings** in the navigation. Choir Planner status alone does not grant global classification administration.
-2. Select Genres, Seasons, Mass sections, Languages or Tags. Search/filter, add a name/description or edit an existing category. Slugs and IDs stay stable when renaming.
+2. Select Genres, Seasons, Mass sections, Languages or Tags. Search/filter, add a name/description or edit an existing category. The local translation feature adds optional English/Arabic display labels; blank labels fall back to the original name or an unchanged built-in translation. The original name/ID remains visible in Admin editing, and slugs/IDs stay stable when renaming. See [translation](interface-translation.md) for local verification and release gates.
 3. Clear search and use **All** to reorder the entire category type. Up/down controls work with touch and keyboard; choose **Save order** to commit atomically or discard the draft.
 4. Deactivate/reactivate with confirmation and reference counts. Deactivation preserves saved links and hides the category from new choices. Delete is available only when no hymn, Mass, selection or calendar override refers to the category. Private/pending hymn references are included in Admin impact checks without disclosing hymn contents.
 5. Open **Choirs → your choir → Choir calendar**. Members see read-only settings. This choir's Planners and platform Admins can choose Maronite/manual defaults, an IANA timezone, and exact-date season overrides.

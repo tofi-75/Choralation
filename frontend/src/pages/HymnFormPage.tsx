@@ -1,3 +1,6 @@
+import { useLocale } from '../i18n/useLocale';
+import { t, message } from '../i18n/core';
+import { categoryName } from '../i18n/categories';
 /** Form owns unsaved input; query refreshes never reset it and failed saves retain it. */
 import { useState } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
@@ -52,6 +55,7 @@ const lengths: Partial<Record<TextField, number>> = {
 };
 
 export function HymnFormPage() {
+  useLocale();
   const { id } = useParams();
   const { user } = useSession();
   const choir = useChoir();
@@ -73,32 +77,33 @@ export function HymnFormPage() {
   )
     return (
       <section>
-        <h1>Read-only access</h1>
-        <p>Your account can view hymns. Ask your coordinator for editing access.</p>
-        <Link to="/hymns">Return to library</Link>
+        <h1>{t('Read-only access')}</h1>
+        <p>{t('Your account can view hymns. Ask your coordinator for editing access.')}</p>
+        <Link to="/hymns">{t('Return to library')}</Link>
       </section>
     );
   if (categories.isPending || (id && hymn.isPending))
-    return <p role="status">Loading hymn form…</p>;
+    return <p role="status">{t('Loading hymn form…')}</p>;
   const error = categories.error ?? hymn.error;
   if (!categories.data || (id && !hymn.data))
     return (
       <section role="alert">
-        <h1>Unable to open hymn form</h1>
-        <p>{error?.message}</p>
+        <h1>{t('Unable to open hymn form')}</h1>
+        <p>{message(error?.message)}</p>
         <button className="button secondary" onClick={retry}>
-          Try again
+          {t('Try again')}
         </button>
-        <Link to="/hymns">Return to library</Link>
+        <Link to="/hymns">{t('Return to library')}</Link>
       </section>
     );
   return (
     <>
       {error && (
         <div className="notice error" role="alert">
-          Unable to refresh hymn form: {error.message} Your input has been kept.{' '}
+          {t('Unable to refresh hymn form:')}
+          {message(error.message)} {t('Your input has been kept.')}{' '}
           <button className="button secondary" onClick={retry}>
-            Try again
+            {t('Try again')}
           </button>
         </div>
       )}
@@ -121,6 +126,7 @@ function HymnForm({
   categories: Categories;
   fromMass?: MassHymnContext;
 }) {
+  useLocale();
   const navigate = useNavigate();
   const location = useLocation();
   const returnContext = hymnReturnContext(location.state);
@@ -189,7 +195,7 @@ function HymnForm({
     Boolean(form.watch('latin_title'));
 
   const dirty = isDirty || Boolean(pdf) || removePdf;
-  useWorkspaceExitWarning(dirty, 'Discard unsaved hymn changes?');
+  useWorkspaceExitWarning(dirty, t('Discard unsaved hymn changes?'));
 
   useBeforeUnload((event) => {
     if (dirty) {
@@ -202,7 +208,7 @@ function HymnForm({
     setFailure(null);
     setPdfError(null);
     if (pdf && (pdf.size > 10 * 1024 * 1024 || !pdf.name.toLowerCase().endsWith('.pdf'))) {
-      setPdfError('Choose a PDF up to 10 MB.');
+      setPdfError(t('Choose a PDF up to 10 MB.'));
       return;
     }
     let invalid = false;
@@ -210,14 +216,14 @@ function HymnForm({
       setError(field, { message }, { shouldFocus: !invalid });
       invalid = true;
     }
-    if (!values.title.trim()) reject('title', 'Enter a hymn title.');
-    if (!values.language_id) reject('language_id', 'Choose a language.');
-    if (!values.placement_ids.length) reject('placement_ids', 'Choose at least one placement.');
+    if (!values.title.trim()) reject('title', t('Enter a hymn title.'));
+    if (!values.language_id) reject('language_id', t('Choose a language.'));
+    if (!values.placement_ids.length) reject('placement_ids', t('Choose at least one placement.'));
     if (!preserveSeasonNeutral && !values.season_ids.length)
-      reject('season_ids', 'Choose at least one season.');
+      reject('season_ids', t('Choose at least one season.'));
     const voices = values.voices.map((voice) => voice.name.trim());
     if (new Set(voices.map((voice) => voice.toLocaleLowerCase())).size !== voices.length)
-      reject('voices', 'Each voice needs a distinct name.');
+      reject('voices', t('Each voice needs a distinct name.'));
     const duration = values.estimated_duration_minutes.trim();
     if (
       duration &&
@@ -225,7 +231,7 @@ function HymnForm({
     )
       reject(
         'estimated_duration_minutes',
-        'Enter positive minutes with at most two decimals (below 10000).',
+        t('Enter positive minutes with at most two decimals (below 10000).'),
       );
     for (const field of ['audio_url', 'sheet_music_url'] as const) {
       if (values[field].trim()) {
@@ -233,7 +239,7 @@ function HymnForm({
           const url = new URL(values[field].trim());
           if (!['https:', 'http:'].includes(url.protocol)) throw new Error('Invalid scheme');
         } catch {
-          reject(field, 'Enter a full HTTP or HTTPS URL.');
+          reject(field, t('Enter a full HTTP or HTTPS URL.'));
         }
       }
     }
@@ -271,7 +277,7 @@ function HymnForm({
       }
     } catch (error) {
       setFailure(
-        error instanceof Error ? error.message : 'Unable to save. Your input has been kept.',
+        error instanceof Error ? error.message : t('Unable to save. Your input has been kept.'),
       );
       if (error instanceof ApiError) {
         for (const [name, messages] of Object.entries(error.fields)) {
@@ -284,7 +290,7 @@ function HymnForm({
     }
   }
   async function cancel() {
-    if (dirty && !(await confirm('Discard unsaved hymn changes?', 'Discard changes'))) return;
+    if (dirty && !(await confirm(t('Discard unsaved hymn changes?'), t('Discard changes')))) return;
     if (fromMass) {
       navigate(`/masses/${fromMass.massId}/edit`, { replace: true, state: { fromMass } });
     } else {
@@ -297,7 +303,7 @@ function HymnForm({
         className={`field ${name === 'notes' || name === 'lyrics' ? 'full-width' : ''}`}
         key={name}
       >
-        {label}
+        {message(label)}
         {name === 'notes' || name === 'lyrics' ? (
           <textarea
             dir="auto"
@@ -318,7 +324,7 @@ function HymnForm({
         )}
         {errors[name] && (
           <span id={`${name}-error`} className="field-error">
-            {errors[name]?.message}
+            {message(errors[name]?.message)}
           </span>
         )}
       </label>
@@ -342,20 +348,20 @@ function HymnForm({
           </button>
         ) : fromMass ? (
           <button className="text-button" type="button" onClick={cancel} disabled={isSubmitting}>
-            ← Back to Mass
+            {t('← Back to Mass')}
           </button>
         ) : (
           <Link className="text-button" to="/hymns">
-            ← Library
+            {t('← Library')}
           </Link>
         )}
         <div className="page-heading hymn-page-heading">
-          <h1 className="page-title">{hymn ? 'Edit hymn' : 'Add hymn'}</h1>
+          <h1 className="page-title">{hymn ? t('Edit hymn') : t('Add hymn')}</h1>
           {!hymn && !fromMass && (
             <HymnPageActions
               confirmLeave={
                 dirty
-                  ? () => confirm('Discard unsaved hymn changes?', 'Discard changes')
+                  ? () => confirm(t('Discard unsaved hymn changes?'), t('Discard changes'))
                   : undefined
               }
             />
@@ -364,18 +370,19 @@ function HymnForm({
       </div>
       {privateMode && (
         <p className="notice">
-          This hymn is private to your account until a choir planner approves it. Saving does not
-          publish it; you can request approval from the saved hymn page.
+          {t(
+            'This hymn is private to your account until a choir planner approves it. Saving does not publish it; you can request approval from the saved hymn page.',
+          )}
         </p>
       )}
       <MaintenanceEditor>
         <form className="hymn-form" onSubmit={form.handleSubmit(submit)} noValidate>
           <fieldset className="form-section" disabled={isSubmitting}>
-            <legend>Basic information</legend>
+            <legend>{t('Basic information')}</legend>
             <div className="form-grid">
               <label className="field full-width">
                 <span>
-                  Title{' '}
+                  {t('Title')}{' '}
                   <span className="required-mark" aria-hidden="true">
                     *
                   </span>
@@ -386,46 +393,46 @@ function HymnForm({
                   aria-invalid={Boolean(errors.title)}
                   aria-describedby={errors.title ? 'title-error' : undefined}
                   aria-required="true"
-                  {...register('title', { required: 'Enter a hymn title.' })}
+                  {...register('title', { required: t('Enter a hymn title.') })}
                 />
                 {errors.title && (
                   <span className="field-error" id="title-error">
-                    {errors.title.message}
+                    {message(errors.title.message)}
                   </span>
                 )}
               </label>
               <label className="field">
                 <span>
-                  Language{' '}
+                  {t('Language')}{' '}
                   <span className="required-mark" aria-hidden="true">
                     *
                   </span>
                 </span>
                 <select
                   aria-required="true"
-                  {...register('language_id', { required: 'Choose a language.' })}
+                  {...register('language_id', { required: t('Choose a language.') })}
                   aria-invalid={Boolean(errors.language_id)}
                   aria-describedby={errors.language_id ? 'language-error' : undefined}
                 >
-                  <option value="">Choose a language</option>
+                  <option value="">{t('Choose a language')}</option>
                   {categories.languages
                     .filter((row) => row.is_active || row.id === hymn?.language.id)
                     .map((row) => (
                       <option key={row.id} value={row.id}>
-                        {row.name}
-                        {!row.is_active && ' (inactive)'}
+                        {categoryName(row)}
+                        {!row.is_active && t(' (inactive)')}
                       </option>
                     ))}
                 </select>
                 {errors.language_id && (
                   <span className="field-error" id="language-error">
-                    {errors.language_id.message}
+                    {message(errors.language_id.message)}
                   </span>
                 )}
               </label>
-              {showLatinTitle && metadataField('latin_title', 'Latin Characters Name')}
+              {showLatinTitle && metadataField('latin_title', t('Latin Characters Name'))}
               <label className="field">
-                Duration (minutes)
+                {t('Duration (minutes)')}
                 <input
                   type="number"
                   inputMode="decimal"
@@ -440,7 +447,7 @@ function HymnForm({
                 />
                 {errors.estimated_duration_minutes && (
                   <span className="field-error" id="duration-error">
-                    {errors.estimated_duration_minutes.message}
+                    {message(errors.estimated_duration_minutes.message)}
                   </span>
                 )}
               </label>
@@ -459,8 +466,8 @@ function HymnForm({
                         !enabled &&
                         voiceFields.fields.length &&
                         !(await confirm(
-                          'Turn off polyphony and remove all voice names?',
-                          'Remove voices',
+                          t('Turn off polyphony and remove all voice names?'),
+                          t('Remove voices'),
                         ))
                       )
                         return;
@@ -468,52 +475,56 @@ function HymnForm({
                       field.onChange(enabled);
                     }}
                   />
-                  Polyphony (multiple voices)
+                  {t('Polyphony (multiple voices)')}
                 </label>
               )}
             />
             {polyphonic && (
-              <div className="voice-editor" role="group" aria-label="Voices">
-                <p className="tiny">Name the parts your team sings, such as Soprano or Alto.</p>
+              <div className="voice-editor" role="group" aria-label={t('Voices')}>
+                <p className="tiny">
+                  {t('Name the parts your team sings, such as Soprano or Alto.')}
+                </p>
                 {voiceFields.fields.map((voice, index) => (
                   <div className="voice-row" key={voice.id}>
                     <label className="field">
                       <span className="tiny">
-                        Voice {index + 1}{' '}
+                        {t('Voice {{number}}', { number: index + 1 })}{' '}
                         <span className="required-mark" aria-hidden="true">
                           *
                         </span>
                       </span>
                       <input
                         dir="auto"
-                        placeholder="Voice name"
+                        placeholder={t('Voice name')}
                         aria-required="true"
                         maxLength={80}
                         aria-invalid={Boolean(errors.voices?.[index]?.name)}
                         aria-describedby={
                           errors.voices?.[index]?.name ? `voice-${index}-error` : undefined
                         }
-                        {...register(`voices.${index}.name`, { required: 'Enter a voice name.' })}
+                        {...register(`voices.${index}.name`, {
+                          required: t('Enter a voice name.'),
+                        })}
                       />
                       {errors.voices?.[index]?.name && (
                         <span className="field-error" id={`voice-${index}-error`}>
-                          {errors.voices[index]?.name?.message}
+                          {message(errors.voices[index]?.name?.message)}
                         </span>
                       )}
                     </label>
                     <button
                       type="button"
                       className="button secondary"
-                      aria-label={`Remove voice ${index + 1}`}
+                      aria-label={t('Remove voice {{value0}}', { value0: index + 1 })}
                       onClick={() => voiceFields.remove(index)}
                     >
-                      Remove
+                      {t('Remove')}
                     </button>
                   </div>
                 ))}
                 {errors.voices?.message && (
                   <p className="field-error" role="alert">
-                    {errors.voices.message}
+                    {message(errors.voices.message)}
                   </p>
                 )}
                 <button
@@ -522,16 +533,16 @@ function HymnForm({
                   disabled={voiceFields.fields.length >= 32}
                   onClick={() => voiceFields.append({ name: '' }, { shouldFocus: true })}
                 >
-                  Add voice
+                  {t('Add voice')}
                 </button>
               </div>
             )}
           </fieldset>
           <fieldset className="form-section" disabled={isSubmitting}>
-            <legend>Classification</legend>
+            <legend>{t('Classification')}</legend>
             {preserveSeasonNeutral && (
               <p className="tiny muted">
-                This hymn remains suitable for any season while Ordinary Time is unavailable.
+                {t('This hymn remains suitable for any season while Ordinary Time is unavailable.')}
               </p>
             )}
             <div className="classification-grid">
@@ -559,11 +570,11 @@ function HymnForm({
             </div>
           </fieldset>
           <fieldset className="form-section" disabled={isSubmitting}>
-            <legend>Sheet music and lyrics</legend>
+            <legend>{t('Sheet music and lyrics')}</legend>
             <PdfAttachmentPreview
               file={pdf}
               existingUrl={!removePdf ? hymn?.sheet_music_pdf?.url : undefined}
-              title={title || 'Selected sheet music'}
+              title={title || t('Selected sheet music')}
             />
             {hymn?.sheet_music_pdf && !removePdf && !pdf && (
               <div className="attachment-info">
@@ -571,20 +582,20 @@ function HymnForm({
                   {hymn.sheet_music_pdf.name}
                 </a>
                 <button type="button" className="text-button" onClick={() => setRemovePdf(true)}>
-                  Remove attached PDF
+                  {t('Remove attached PDF')}
                 </button>
               </div>
             )}
             {removePdf && (
               <p className="tiny">
-                The attached PDF will be removed when you save.{' '}
+                {t('The attached PDF will be removed when you save.')}{' '}
                 <button type="button" className="text-button" onClick={() => setRemovePdf(false)}>
-                  Undo
+                  {t('Undo')}
                 </button>
               </p>
             )}
             <label className="field">
-              {hymn?.sheet_music_pdf ? 'Replace sheet music PDF' : 'Sheet music PDF'}
+              {hymn?.sheet_music_pdf ? t('Replace sheet music PDF') : t('Sheet music PDF')}
               <input
                 key={pdfInputKey}
                 type="file"
@@ -598,7 +609,7 @@ function HymnForm({
                     (selected.size > 10 * 1024 * 1024 ||
                       !selected.name.toLowerCase().endsWith('.pdf'))
                   ) {
-                    setPdfError('Choose a PDF up to 10 MB.');
+                    setPdfError(t('Choose a PDF up to 10 MB.'));
                     event.target.value = '';
                     return;
                   }
@@ -609,11 +620,14 @@ function HymnForm({
               />
             </label>
             <p className="tiny" id="pdf-help">
-              Optional · PDF up to 10 MB. {pdf && `Selected: ${pdf.name}`}
+              {t('Optional · PDF up to 10 MB.')}
+              {pdf && t('Selected: {{value0}}', { value0: pdf.name })}
             </p>
             {pdf && (
               <div className="attachment-info">
-                <p className="tiny">This PDF will replace the attachment only when you save.</p>
+                <p className="tiny">
+                  {t('This PDF will replace the attachment only when you save.')}
+                </p>
                 <button
                   type="button"
                   className="text-button"
@@ -623,7 +637,7 @@ function HymnForm({
                     setPdfInputKey((value) => value + 1);
                   }}
                 >
-                  Cancel PDF replacement
+                  {t('Cancel PDF replacement')}
                 </button>
               </div>
             )}
@@ -632,10 +646,10 @@ function HymnForm({
                 {pdfError}
               </p>
             )}
-            {metadataField('sheet_music_url', 'Sheet music URL')}
+            {metadataField('sheet_music_url', t('Sheet music URL'))}
             {metadataField('lyrics', 'Lyrics')}
             <div className="form-grid">
-              {metadataField('default_key', 'Default key')}
+              {metadataField('default_key', t('Default key'))}
               {metadataField('tempo', 'Tempo')}
             </div>
           </fieldset>
@@ -654,10 +668,11 @@ function HymnForm({
             }
           >
             <summary>
-              More hymn details <span className="tiny">Composer, lyrics reference, notes…</span>
+              {t('More hymn details')}
+              <span className="tiny">{t('Composer, lyrics reference, notes…')}</span>
             </summary>
             <fieldset disabled={isSubmitting} className="optional-fields">
-              <legend className="sr-only">Optional hymn metadata</legend>
+              <legend className="sr-only">{t('Optional hymn metadata')}</legend>
               <div className="form-grid">
                 {textFields
                   .filter(
@@ -676,12 +691,12 @@ function HymnForm({
           </details>
           {failure && (
             <FloatingNotice error dismiss={() => setFailure(null)}>
-              {failure} Your input has been kept.
+              {failure} {t('Your input has been kept.')}
             </FloatingNotice>
           )}
           <div className="form-actions sticky-form-actions">
             <button className="button primary" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Saving…' : 'Save hymn'}
+              {isSubmitting ? t('Saving…') : t('Save hymn')}
             </button>
             <button
               className="button secondary"
@@ -689,7 +704,7 @@ function HymnForm({
               onClick={cancel}
               disabled={isSubmitting}
             >
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </form>

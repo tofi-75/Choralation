@@ -1,3 +1,5 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t, getLocale, horizontalDirection } from '../../i18n/core';
 import { useEffectEvent, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import type { Ref } from 'react';
 import { useReaderSwipe } from './useReaderSwipe';
@@ -97,6 +99,7 @@ export function FocusLyrics({
   onDismiss?: () => void;
   onHymnSwipe?: LyricPageNavigation;
 }) {
+  useLocale();
   const panel = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLDivElement>(null);
@@ -189,24 +192,24 @@ export function FocusLyrics({
 
   return (
     <div className="lyric-panel focus-lyrics" dir={layout.direction} ref={panel} data-reader-swipe>
-      <div className="lyric-toolbar" dir="ltr">
+      <div className="lyric-toolbar" dir={getLocale() === 'ar' ? 'rtl' : 'ltr'}>
         <label className="field">
-          Reading mode
+          {t('Reading mode')}
           <select
-            aria-label="Lyric reading mode"
+            aria-label={t('Lyric reading mode')}
             value={mode}
             onChange={(event) => setMode(event.target.value as typeof mode)}
           >
-            <option value="pages">Pages</option>
-            <option value="scroll">Scroll</option>
+            <option value="pages">{t('Pages')}</option>
+            <option value="scroll">{t('Scroll')}</option>
           </select>
         </label>
         {onSizeChange && (
-          <div className="lyric-zoom" role="group" aria-label="Lyric zoom">
+          <div className="lyric-zoom" role="group" aria-label={t('Lyric zoom')}>
             <button
               className="button secondary reader-icon-button"
               type="button"
-              aria-label="Zoom out lyrics"
+              aria-label={t('Zoom out lyrics')}
               disabled={sizeIndex === 0}
               onClick={() => onSizeChange(sizes[sizeIndex - 1])}
             >
@@ -215,7 +218,7 @@ export function FocusLyrics({
             <button
               className="button secondary reader-icon-button"
               type="button"
-              aria-label="Zoom in lyrics"
+              aria-label={t('Zoom in lyrics')}
               disabled={sizeIndex === sizes.length - 1}
               onClick={() => onSizeChange(sizes[sizeIndex + 1])}
             >
@@ -224,9 +227,9 @@ export function FocusLyrics({
           </div>
         )}
         <label className="field lyric-jump">
-          Jump to stanza
+          {t('Jump to stanza')}
           <select
-            aria-label="Jump to stanza"
+            aria-label={t('Jump to stanza')}
             value={stanzas.findLast((stanza) => stanza.offset <= offset)?.offset ?? 0}
             onChange={(event) => jumpTo(Number(event.target.value))}
           >
@@ -272,44 +275,58 @@ export function FocusLyrics({
         />
       </div>
       {mode === 'pages' && (
-        <nav className="lyric-pagination" aria-label="Lyric pages" dir="ltr">
+        <nav
+          className="lyric-pagination"
+          aria-label={t('Lyric pages')}
+          dir={getLocale() === 'ar' ? 'rtl' : 'ltr'}
+        >
           {layout.starts.length > 1 && (
             <button
               className="button secondary"
               type="button"
-              aria-label="Previous lyrics page"
+              aria-label={t('Previous lyrics page')}
               aria-disabled={pageIndex === 0}
               onClick={() => turn(-1)}
             >
-              ‹
+              <span dir="ltr" aria-hidden="true">
+                {horizontalDirection(-1) === -1 ? '‹' : '›'}
+              </span>
             </button>
           )}
           <label className="lyric-page-jump">
-            <span className="sr-only">Jump to lyric page</span>
+            <span className="sr-only">{t('Jump to lyric page')}</span>
             <select
-              aria-label="Jump to lyric page"
+              aria-label={t('Jump to lyric page')}
               value={pageIndex}
               onChange={(event) => jumpTo(layout.starts[Number(event.target.value)])}
             >
               {layout.starts.map((start, i) => (
                 <option key={start} value={i}>
-                  Page {i + 1} / {layout.starts.length}
+                  {t('Page {{position}} / {{total}}', {
+                    position: i + 1,
+                    total: layout.starts.length,
+                  })}
                 </option>
               ))}
             </select>
             <span className="lyric-page-count" aria-live="polite" aria-atomic="true">
-              Page {pageIndex + 1} / {layout.starts.length}
+              {t('Page {{position}} / {{total}}', {
+                position: pageIndex + 1,
+                total: layout.starts.length,
+              })}
             </span>
           </label>
           {layout.starts.length > 1 && (
             <button
               className="button secondary"
               type="button"
-              aria-label="Next lyrics page"
+              aria-label={t('Next lyrics page')}
               aria-disabled={pageIndex === layout.starts.length - 1}
               onClick={() => turn(1)}
             >
-              ›
+              <span dir="ltr" aria-hidden="true">
+                {horizontalDirection(1) === 1 ? '›' : '‹'}
+              </span>
             </button>
           )}
         </nav>

@@ -1,3 +1,6 @@
+import { useLocale } from '../i18n/useLocale';
+import { t, message } from '../i18n/core';
+import { categoryName, categoryMatches } from '../i18n/categories';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
@@ -5,6 +8,7 @@ import { setDefaultChoir } from '../api/auth';
 import type { User } from '../api/auth';
 import { useChoir } from '../features/choirs/ChoirProvider';
 import { AccountPages } from './AccountPages';
+import { LanguageSelector } from '../components/LanguageSelector';
 import { useConfirmation } from '../components/ConfirmationProvider';
 import { confirmWorkspaceExit } from '../components/workspaceExit';
 import { FloatingNotice } from '../components/FloatingNotice';
@@ -26,6 +30,7 @@ import { useUnsavedSettings } from '../components/useUnsavedSettings';
 import { MaintenanceEditor, OperationsPanel } from '../components/Maintenance';
 
 export function SettingsPage() {
+  useLocale();
   const { user } = useSession();
   const [params] = useSearchParams();
   const admin = user?.role === 'Admin';
@@ -47,18 +52,20 @@ export function SettingsPage() {
       ? [
           {
             key: 'manager-requests',
-            label: `Choirmaster requests${pendingManagers ? ` (${pendingManagers})` : ''}`,
+            label: t('Choirmaster requests{{value0}}', {
+              value0: pendingManagers ? ` (${pendingManagers})` : '',
+            }),
             url: '/settings?tab=manager-requests',
           },
           { key: 'classifications', label: 'Classifications', url: '/settings' },
-          { key: 'operations', label: 'Backups & deployments', url: '/settings?tab=operations' },
+          { key: 'operations', label: t('Backups & deployments'), url: '/settings?tab=operations' },
         ]
       : []),
   ];
   return (
     <div className="settings-page">
-      <h1 className="page-title">Settings</h1>
-      <nav className="settings-tabs" aria-label="Settings tabs">
+      <h1 className="page-title">{t('Settings')}</h1>
+      <nav className="settings-tabs" aria-label={t('Settings tabs')}>
         {tabs.map(({ key, label, url }) => (
           <Link
             key={key}
@@ -66,17 +73,22 @@ export function SettingsPage() {
             to={url}
             aria-current={tab === key ? 'page' : undefined}
           >
-            {label}
+            {message(label)}
           </Link>
         ))}
       </nav>
       {tab === 'operations' ? (
         <OperationsPanel />
+      ) : tab === 'account' ? (
+        <>
+          <LanguageSelector />
+          <MaintenanceEditor>
+            <AccountPages mode="account" showLanguageSelector={false} />
+          </MaintenanceEditor>
+        </>
       ) : (
         <MaintenanceEditor>
-          {tab === 'account' ? (
-            <AccountPages mode="account" />
-          ) : tab === 'choir' ? (
+          {tab === 'choir' ? (
             <ChoirPreference />
           ) : tab === 'manager-requests' ? (
             <ManagerRequests />
@@ -90,6 +102,7 @@ export function SettingsPage() {
 }
 
 function ChoirPreference() {
+  useLocale();
   const { user } = useSession();
   const { choirs } = useChoir();
   const client = useQueryClient();
@@ -102,7 +115,7 @@ function ChoirPreference() {
   return (
     <form
       className="form-section form-grid"
-      aria-label="Choir preferences"
+      aria-label={t('Choir preferences')}
       onSubmit={async (event) => {
         event.preventDefault();
         if (pending || choice === current) return;
@@ -115,7 +128,7 @@ function ChoirPreference() {
               ? { ...identity, default_choir_id: saved.default_choir_id }
               : identity,
           );
-          setFeedback({ message: 'Default choir saved.' });
+          setFeedback({ message: t('Default choir saved.') });
         } catch (error) {
           setFeedback({ message: settingsError(error), error: true });
         } finally {
@@ -124,13 +137,13 @@ function ChoirPreference() {
       }}
     >
       <label className="field">
-        Default choir
+        {t('Default choir')}
         <select
           value={choice ?? ''}
           disabled={pending}
           onChange={(event) => setChoice(event.target.value ? Number(event.target.value) : null)}
         >
-          <option value="">No preference</option>
+          <option value="">{t('No preference')}</option>
           {choirs.map((choir) => (
             <option key={choir.id} value={choir.id}>
               {choir.name}
@@ -139,16 +152,16 @@ function ChoirPreference() {
         </select>
       </label>
       <p className="muted full-width">
-        Used when you open the workspace in a tab without an active choir selection.
+        {t('Used when you open the workspace in a tab without an active choir selection.')}
       </p>
       <div className="form-actions">
         <button className="button primary" disabled={pending || choice === current}>
-          Save default choir
+          {t('Save default choir')}
         </button>
       </div>
       {feedback && (
         <FloatingNotice error={feedback.error} dismiss={() => setFeedback(null)}>
-          {feedback.message}
+          {message(feedback.message)}
         </FloatingNotice>
       )}
     </form>
@@ -156,14 +169,17 @@ function ChoirPreference() {
 }
 
 function Classifications() {
+  useLocale();
   const confirm = useConfirmation();
   const [kind, setKind] = useState<CategoryKind>('genres');
   return (
     <>
       <p>
-        Classifications are shared by every choir. Changes preserve existing hymn and Mass links.
+        {t(
+          'Classifications are shared by every choir. Changes preserve existing hymn and Mass links.',
+        )}
       </p>
-      <nav className="settings-tabs" aria-label="Classification settings">
+      <nav className="settings-tabs" aria-label={t('Classification settings')}>
         {categoryKinds.map(([key, label]) => (
           <button
             key={key}
@@ -173,7 +189,7 @@ function Classifications() {
               if (kind !== key && (await confirmWorkspaceExit(confirm))) setKind(key);
             }}
           >
-            {key === 'mass-placements' ? 'Mass sections' : label}
+            {key === 'mass-placements' ? t('Mass sections') : message(label)}
           </button>
         ))}
       </nav>
@@ -182,6 +198,7 @@ function Classifications() {
   );
 }
 function CategoryManager({ kind }: { kind: CategoryKind }) {
+  useLocale();
   const confirm = useConfirmation();
   const client = useQueryClient();
   const focusTarget = useRef<HTMLElement | null>(null);
@@ -194,6 +211,8 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
   const [filter, setFilter] = useState('all');
   const [edit, setEdit] = useState<Category | null | undefined>();
   const [name, setName] = useState('');
+  const [nameEn, setNameEn] = useState('');
+  const [nameAr, setNameAr] = useState('');
   const [description, setDescription] = useState('');
   const [action, setAction] = useState<{ row: Category; type: 'toggle' | 'delete' } | null>(null);
   const [order, setOrder] = useState<{ rows: Category[]; ids: number[] } | null>(null);
@@ -203,7 +222,10 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
   const dirty =
     order !== null ||
     (edit !== undefined &&
-      (name !== (edit?.name ?? '') || description !== (edit?.description ?? '')));
+      (name !== (edit?.name ?? '') ||
+        nameEn !== (edit?.name_en ?? '') ||
+        nameAr !== (edit?.name_ar ?? '') ||
+        description !== (edit?.description ?? '')));
   useUnsavedSettings(dirty);
   const impact = useQuery({
     queryKey: ['category-impact', kind, action?.row.id],
@@ -224,7 +246,7 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
       setEdit(undefined);
       setAction(null);
       setOrder(null);
-      setNotice('Settings saved.');
+      setNotice(t('Settings saved.'));
     } catch (e) {
       setError(settingsError(e));
     } finally {
@@ -235,13 +257,15 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
     focusTarget.current = document.activeElement as HTMLElement;
     setEdit(row);
     setName(row?.name ?? '');
+    setNameEn(row?.name_en ?? '');
+    setNameAr(row?.name_ar ?? '');
     setDescription(row?.description ?? '');
     setError('');
   }
   async function close() {
     if (
       !pending &&
-      (!dirty || (await confirm('Discard your unsaved settings changes?', 'Discard changes')))
+      (!dirty || (await confirm(t('Discard your unsaved settings changes?'), t('Discard changes'))))
     ) {
       setEdit(undefined);
       setError('');
@@ -252,8 +276,7 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
     : (query.data ?? []);
   const visible = rows.filter(
     (r) =>
-      (filter === 'all' || r.is_active === (filter === 'active')) &&
-      r.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+      (filter === 'all' || r.is_active === (filter === 'active')) && categoryMatches(r, search),
   );
   const filtered = Boolean(search.trim()) || filter !== 'all';
   function move(id: number, by: number) {
@@ -265,12 +288,12 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
   }
   const total = Object.values(impact.data?.reference_counts ?? {}).reduce((a, b) => a + b, 0);
   return (
-    <section className="form-section settings-manager" aria-label="Category manager">
+    <section className="form-section settings-manager" aria-label={t('Category manager')}>
       <div className="section-heading">
         <h2>
           {kind === 'mass-placements'
-            ? 'Mass sections'
-            : categoryKinds.find(([k]) => k === kind)?.[1]}
+            ? t('Mass sections')
+            : message(categoryKinds.find(([k]) => k === kind)?.[1])}
         </h2>
         <button
           className="button primary"
@@ -278,7 +301,7 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
           id="add-category"
           onClick={() => open(null)}
         >
-          Add category
+          {t('Add category')}
         </button>
       </div>
       <button
@@ -288,8 +311,8 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
           if (
             !dirty ||
             (await confirm(
-              'Reloading discards unsaved settings changes. Continue?',
-              'Reload settings',
+              t('Reloading discards unsaved settings changes. Continue?'),
+              t('Reload settings'),
             ))
           ) {
             setEdit(undefined);
@@ -300,51 +323,57 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
           }
         }}
       >
-        Refresh categories
+        {t('Refresh categories')}
       </button>
       <div className="settings-filters">
         <label className="field">
-          Search categories
+          {t('Search categories')}
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
         </label>
         <label className="field">
-          Status
+          {t('Status')}
           <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="all">All</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+            <option value="all">{t('All')}</option>
+            <option value="active">{t('Active')}</option>
+            <option value="inactive">{t('Inactive')}</option>
           </select>
         </label>
       </div>
-      {query.isPending && <p role="status">Loading categories…</p>}
+      {query.isPending && <p role="status">{t('Loading categories…')}</p>}
       {query.error && (
         <p role="alert">
-          {query.error.message} <button onClick={() => void query.refetch()}>Retry</button>
+          {message(query.error.message)}{' '}
+          <button onClick={() => void query.refetch()}>{t('Retry')}</button>
         </p>
       )}
       {notice && (
         <FloatingNotice dismiss={() => setNotice('')} returnFocus={focusTarget.current}>
-          {notice}
+          {message(notice)}
         </FloatingNotice>
       )}
       {error && edit === undefined && !action && (
         <FloatingNotice error dismiss={() => setError('')}>
-          {error}
+          {message(error)}
         </FloatingNotice>
       )}
-      {filtered && <p className="tiny">Clear search and choose All to change category order.</p>}
+      {filtered && (
+        <p className="tiny">{t('Clear search and choose All to change category order.')}</p>
+      )}
       <ol className="settings-list">
         {visible.map((row) => (
           <li key={row.id} className="settings-row">
             <div className="settings-row-text">
-              <strong dir="auto">{row.name}</strong>
-              <span className="tiny">{row.is_active ? 'Active' : 'Inactive'}</span>
+              <strong dir="auto">{categoryName(row)}</strong>
+              <small dir="auto">
+                {row.name} · #{row.id}
+              </small>
+              <span className="tiny">{row.is_active ? t('Active') : t('Inactive')}</span>
               {row.description && <p dir="auto">{row.description}</p>}
             </div>
             <div className="settings-row-actions">
               <button
                 className="button secondary"
-                aria-label={`Move ${row.name} up`}
+                aria-label={t('Move {{value0}} up', { value0: row.name })}
                 disabled={pending || filtered || rows[0]?.id === row.id}
                 onClick={() => move(row.id, -1)}
               >
@@ -352,7 +381,7 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
               </button>
               <button
                 className="button secondary"
-                aria-label={`Move ${row.name} down`}
+                aria-label={t('Move {{value0}} down', { value0: row.name })}
                 disabled={pending || filtered || rows.at(-1)?.id === row.id}
                 onClick={() => move(row.id, 1)}
               >
@@ -361,10 +390,11 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
               <button
                 className="button secondary"
                 disabled={pending || Boolean(order)}
-                aria-label={`Edit ${row.name}`}
+                aria-label={t('Edit {{value0}}', { value0: row.name })}
                 onClick={() => open(row)}
               >
-                Edit<span className="sr-only"> {row.name}</span>
+                {t('Edit')}
+                <span className="sr-only"> {categoryName(row)}</span>
               </button>
               <button
                 className="button secondary"
@@ -375,12 +405,12 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
                   setAction({ row, type: 'toggle' });
                 }}
               >
-                {row.is_active ? 'Deactivate' : 'Activate'}
-                <span className="sr-only"> {row.name}</span>
+                {row.is_active ? t('Deactivate') : t('Activate')}
+                <span className="sr-only"> {categoryName(row)}</span>
               </button>
               <button
                 className="button secondary danger"
-                aria-label={`Delete ${row.name}`}
+                aria-label={t('Delete {{value0}}', { value0: row.name })}
                 disabled={pending || Boolean(order)}
                 onClick={() => {
                   setError('');
@@ -388,13 +418,14 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
                   setAction({ row, type: 'delete' });
                 }}
               >
-                Delete<span className="sr-only"> {row.name}</span>
+                {t('Delete')}
+                <span className="sr-only"> {categoryName(row)}</span>
               </button>
             </div>
           </li>
         ))}
       </ol>
-      {!query.isPending && !visible.length && <p>No categories match these filters.</p>}
+      {!query.isPending && !visible.length && <p>{t('No categories match these filters.')}</p>}
       {order && (
         <div className="form-actions">
           <button
@@ -402,10 +433,10 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
             disabled={pending}
             onClick={() => void run(() => reorderCategories(kind, order.rows, order.ids))}
           >
-            Save order
+            {t('Save order')}
           </button>
           <button className="button secondary" disabled={pending} onClick={() => setOrder(null)}>
-            Discard order changes
+            {t('Discard order changes')}
           </button>
         </div>
       )}
@@ -428,9 +459,11 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
             }}
             aria-describedby="category-edit-description"
           >
-            <Dialog.Title>{edit ? 'Edit category' : 'Add category'}</Dialog.Title>
+            <Dialog.Title>{edit ? t('Edit category') : t('Add category')}</Dialog.Title>
             <Dialog.Description id="category-edit-description">
-              Update shared classification details. Saved links and history keep their existing IDs.
+              {t(
+                'Update shared classification details. Saved links and history keep their existing IDs.',
+              )}
             </Dialog.Description>
             <form
               onSubmit={(e) => {
@@ -438,13 +471,15 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
                 void run(() =>
                   saveCategory(kind, edit ?? null, {
                     name: name.trim(),
+                    name_en: nameEn.trim() || null,
+                    name_ar: nameAr.trim() || null,
                     description: description.trim(),
                   }),
                 );
               }}
             >
               <label className="field">
-                Name{' '}
+                {t('Name')}{' '}
                 <span className="required-marker" aria-hidden="true">
                   *
                 </span>
@@ -456,7 +491,26 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
                 />
               </label>
               <label className="field">
-                Description
+                {t('English display name')}
+                <input
+                  maxLength={150}
+                  dir="ltr"
+                  value={nameEn}
+                  onChange={(event) => setNameEn(event.target.value)}
+                />
+              </label>
+              <label className="field">
+                {t('Arabic display name')}
+                <input
+                  maxLength={150}
+                  dir="rtl"
+                  value={nameAr}
+                  onChange={(event) => setNameAr(event.target.value)}
+                />
+              </label>
+              <p className="tiny">{t('Leave a display name blank to use the original name.')}</p>
+              <label className="field">
+                {t('Description')}
                 <textarea
                   rows={3}
                   value={description}
@@ -465,12 +519,12 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
               </label>
               {error && (
                 <p role="alert" className="notice error">
-                  {error}
+                  {message(error)}
                 </p>
               )}
               <div className="form-actions">
                 <button className="button primary" disabled={pending || !name.trim()}>
-                  Save category
+                  {t('Save category')}
                 </button>
                 <button
                   type="button"
@@ -478,7 +532,7 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
                   disabled={pending}
                   onClick={close}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </button>
               </div>
             </form>
@@ -505,45 +559,49 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
           >
             <Dialog.Title>
               {action?.type === 'delete'
-                ? 'Delete category?'
+                ? t('Delete category?')
                 : action?.row.is_active
-                  ? 'Deactivate category?'
-                  : 'Activate category?'}
+                  ? t('Deactivate category?')
+                  : t('Activate category?')}
             </Dialog.Title>
             <Dialog.Description>
-              Existing hymn and program links are preserved when a category is deactivated. Deletion
-              is available only for unreferenced categories.
+              {t(
+                'Existing hymn and program links are preserved when a category is deactivated. Deletion is available only for unreferenced categories.',
+              )}
             </Dialog.Description>
             <p>
-              <strong dir="auto">{action?.row.name}</strong>
+              <strong dir="auto">{categoryName(action?.row)}</strong>
             </p>
             {impact.isPending ? (
-              <p role="status">Checking references…</p>
+              <p role="status">{t('Checking references…')}</p>
             ) : impact.error ? (
               <p role="alert">
-                Unable to check references.{' '}
-                <button onClick={() => void impact.refetch()}>Retry</button>
+                {t('Unable to check references.')}{' '}
+                <button onClick={() => void impact.refetch()}>{t('Retry')}</button>
               </p>
             ) : (
               <>
                 <dl className="settings-impact">
                   {Object.entries(impact.data?.reference_counts ?? {}).map(([key, count]) => (
                     <div key={key}>
-                      <dt>{key.replaceAll('_', ' ')}</dt>
+                      <dt>{message(key.replaceAll('_', ' '))}</dt>
                       <dd>{count}</dd>
                     </div>
                   ))}
                 </dl>
                 {total > 0 && (
                   <p className="notice">
-                    This category has {total} links. Use deactivation to preserve those records.
+                    {t(
+                      'This category has {{count}} links. Use deactivation to preserve those records.',
+                      { count: total },
+                    )}
                   </p>
                 )}
               </>
             )}
             {error && (
               <p className="notice error" role="alert">
-                {error}
+                {message(error)}
               </p>
             )}
             <div className="form-actions">
@@ -565,17 +623,17 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
                 }
               >
                 {action?.type === 'delete'
-                  ? 'Confirm delete'
+                  ? t('Confirm delete')
                   : action?.row.is_active
-                    ? 'Confirm deactivation'
-                    : 'Confirm activation'}
+                    ? t('Confirm deactivation')
+                    : t('Confirm activation')}
               </button>
               <button
                 className="button secondary"
                 disabled={pending}
                 onClick={() => setAction(null)}
               >
-                Cancel
+                {t('Cancel')}
               </button>
             </div>
           </Dialog.Content>

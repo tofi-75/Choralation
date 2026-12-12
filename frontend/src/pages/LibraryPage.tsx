@@ -1,8 +1,11 @@
+import { useLocale } from '../i18n/useLocale';
+import { t, message } from '../i18n/core';
+import { categoryName } from '../i18n/categories';
 import { useChoirQuery } from '../features/choirs/useChoirQuery';
 /** URL owns every applied filter; search debounce is canceled on history/navigation changes. */
 import * as Dialog from '@radix-ui/react-dialog';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { categoryKinds, fetchHymns } from '../api/library';
@@ -21,6 +24,7 @@ const filterNames = {
   tags: 'tags',
 } as const;
 export function LibraryPage() {
+  const locale = useLocale();
   const { active } = useChoir();
   const [params, setParams] = useSearchParams();
   const categories = useCategories();
@@ -36,6 +40,22 @@ export function LibraryPage() {
   const [draftSearch, setDraftSearch] = useState<{ text: string; origin: string } | null>(null);
   const appliedSearch = params.get('q') ?? '';
   const search = draftSearch?.origin === query ? draftSearch.text : appliedSearch;
+  const previousLocale = useRef(locale);
+  useEffect(() => {
+    if (previousLocale.current === locale) return;
+    previousLocale.current = locale;
+    if (
+      !['language', 'genres', 'seasons', 'tags'].includes(
+        (params.get('ordering') ?? '').replace(/^-/, ''),
+      ) ||
+      !params.has('page')
+    )
+      return;
+    const next = new URLSearchParams(params);
+    next.delete('page');
+    setDraftSearch((previous) => (previous ? { ...previous, origin: next.toString() } : previous));
+    setParams(next, { replace: true });
+  }, [locale, params, setParams]);
   useEffect(() => {
     if (!draftSearch || draftSearch.origin !== query || draftSearch.text.trim() === appliedSearch)
       return;
@@ -78,25 +98,25 @@ export function LibraryPage() {
         );
       })}
       <label className="field">
-        Active status
+        {t('Active status')}
         <select
           value={params.get('is_active') ?? 'true'}
           onChange={(event) =>
             change('is_active', event.target.value === 'true' ? '' : event.target.value)
           }
         >
-          <option value="true">Active hymns</option>
-          <option value="false">Inactive hymns</option>
-          <option value="all">All hymns</option>
+          <option value="true">{t('Active hymns')}</option>
+          <option value="false">{t('Inactive hymns')}</option>
+          <option value="all">{t('All hymns')}</option>
         </select>
       </label>
       {(['used_after', 'used_before', 'not_used_since'] as const).map((key) => (
         <label className="field" key={key}>
           {
             {
-              used_after: 'Used on or after',
-              used_before: 'Used on or before',
-              not_used_since: 'Not used since',
+              used_after: t('Used on or after'),
+              used_before: t('Used on or before'),
+              not_used_since: t('Not used since'),
             }[key]
           }
           <input
@@ -108,15 +128,15 @@ export function LibraryPage() {
         </label>
       ))}
       <label className="field">
-        Usage
+        {t('Usage')}
         <select
           value={params.get('never_used') ?? ''}
           disabled={!active}
           onChange={(event) => change('never_used', event.target.value)}
         >
-          <option value="">Any usage</option>
-          <option value="true">Never used</option>
-          <option value="false">Previously selected</option>
+          <option value="">{t('Any usage')}</option>
+          <option value="true">{t('Never used')}</option>
+          <option value="false">{t('Previously selected')}</option>
         </select>
       </label>
     </div>
@@ -125,74 +145,76 @@ export function LibraryPage() {
     <>
       <div className="page-heading hymn-page-heading">
         <div>
-          <p className="eyebrow">Your shared repertoire</p>
-          <h1 className="page-title">Hymn library</h1>
-          <p className="muted library-intro">Find hymns for your next gathering.</p>
+          <p className="eyebrow">{t('Your shared repertoire')}</p>
+          <h1 className="page-title">{t('Hymn library')}</h1>
+          <p className="muted library-intro">{t('Find hymns for your next gathering.')}</p>
         </div>
         <HymnPageActions />
       </div>
-      <section className="library-controls" aria-label="Search and filters">
+      <section className="library-controls" aria-label={t('Search and filters')}>
         <div className="search-row">
           <label className="field search-field">
-            <span className="sr-only">Search hymns</span>
+            <span className="sr-only">{t('Search hymns')}</span>
             <input
               type="search"
               dir="auto"
               value={search}
-              placeholder="Title, composer, source, or tag…"
+              placeholder={t('Title, composer, source, or tag…')}
               onChange={(event) => setDraftSearch({ text: event.target.value, origin: query })}
             />
           </label>
           <label className="field sort-field">
-            <span>Sort by</span>
+            <span>{t('Sort by')}</span>
             <select
               value={params.get('ordering') ?? 'newest_added'}
               onChange={(event) =>
                 change('ordering', event.target.value === 'newest_added' ? '' : event.target.value)
               }
             >
-              <option value="title">Title A–Z</option>
-              <option value="newest_added">Recently added</option>
+              <option value="title">{t('Title A–Z')}</option>
+              <option value="newest_added">{t('Recently added')}</option>
               <option value="recently_used" disabled={!active}>
-                Recently used
+                {t('Recently used')}
               </option>
               <option value="least_recently_used" disabled={!active}>
-                Least recently used
+                {t('Least recently used')}
               </option>
               <option value="most_used" disabled={!active}>
-                Most used
+                {t('Most used')}
               </option>
               <option value="least_used" disabled={!active}>
-                Least used
+                {t('Least used')}
               </option>
             </select>
           </label>
           <Dialog.Root>
             <Dialog.Trigger className="button secondary mobile-filter-trigger">
-              Filters
+              {t('Filters')}
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="dialog-overlay" />
               <Dialog.Content className="dialog-content filter-dialog">
-                <Dialog.Title>Filter hymns</Dialog.Title>
-                <Dialog.Description>Combine classifications across dimensions.</Dialog.Description>
+                <Dialog.Title>{t('Filter hymns')}</Dialog.Title>
+                <Dialog.Description>
+                  {t('Combine classifications across dimensions.')}
+                </Dialog.Description>
                 {filters}
-                <Dialog.Close className="button primary">Show results</Dialog.Close>
+                <Dialog.Close className="button primary">{t('Show results')}</Dialog.Close>
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
         </div>
-        {categories.isPending && <p role="status">Loading classifications…</p>}
+        {categories.isPending && <p role="status">{t('Loading classifications…')}</p>}
         {categories.error && (
           <p role="alert">
-            {categories.error.message}{' '}
+            {message(categories.error.message)}{' '}
             <button className="button secondary" onClick={() => void categories.refetch()}>
-              Retry categories
+              {t('Retry categories')}
             </button>
           </p>
         )}
         <details className="desktop-filters">
-          <summary>Classification filters</summary>
+          <summary>{t('Classification filters')}</summary>
           {filters}
         </details>
         <div className="applied-filters">
@@ -206,8 +228,9 @@ export function LibraryPage() {
                       .split(',')
                       .map(
                         (id) =>
-                          categories.data[kind[0]].find((item) => item.id === Number(id))?.name ??
-                          id,
+                          categoryName(
+                            categories.data[kind[0]].find((item) => item.id === Number(id)),
+                          ) || id,
                       )
                       .join(', ')
                   : value;
@@ -216,13 +239,16 @@ export function LibraryPage() {
                   className="chip removable"
                   key={name}
                   onClick={() => change(name, '')}
-                  aria-label={`Remove ${name} filter`}
-                  title={`${kind?.[1] ?? name}: ${label}`}
+                  aria-label={t('Remove {{value0}} filter', { value0: message(kind?.[1] ?? name) })}
+                  title={t('{{value0}}: {{value1}}', {
+                    value0: message(kind?.[1] ?? name),
+                    value1: label,
+                  })}
                 >
                   <span>
-                    {kind?.[1] ?? name}:{' '}
+                    {message(kind?.[1] ?? name)}:{' '}
                     {name === 'tags' && value.split(',').length > 2
-                      ? `${value.split(',').length} selected`
+                      ? t('{{value0}} selected', { value0: value.split(',').length })
                       : label}
                   </span>{' '}
                   <span aria-hidden="true">×</span>
@@ -237,33 +263,35 @@ export function LibraryPage() {
                 setParams({});
               }}
             >
-              Clear filters
+              {t('Clear filters')}
             </button>
           )}
         </div>
       </section>
-      {rows.isPending && <p role="status">Loading hymns…</p>}
+      {rows.isPending && <p role="status">{t('Loading hymns…')}</p>}
       {rows.error && (
         <section className="notice error" role="alert">
-          <p>{rows.error.message}</p>
+          <p>{message(rows.error.message)}</p>
           <button className="button secondary" onClick={() => void rows.refetch()}>
-            Try again
+            {t('Try again')}
           </button>
         </section>
       )}
       {rows.data && !rows.error && (
         <>
           <p className="result-count" role="status">
-            {rows.data.count} {rows.data.count === 1 ? 'hymn' : 'hymns'}
-            {rows.isFetching && ' · Updating…'}
+            {t('{{count}} hymns', { count: rows.data.count })}
+            {rows.isFetching && t(' · Updating…')}
           </p>
           {!rows.data.count && (
             <section className="empty-state">
-              <h2>{query ? 'No hymns match these filters.' : 'Your hymn library starts here.'}</h2>
+              <h2>
+                {query ? t('No hymns match these filters.') : t('Your hymn library starts here.')}
+              </h2>
               <p>
                 {query
-                  ? 'Try fewer classifications or a different search.'
-                  : 'Add the hymns your team sings and classify them for future planning.'}
+                  ? t('Try fewer classifications or a different search.')
+                  : t('Add the hymns your team sings and classify them for future planning.')}
               </p>
               {query && (
                 <button
@@ -273,7 +301,7 @@ export function LibraryPage() {
                     setParams({});
                   }}
                 >
-                  Clear filters
+                  {t('Clear filters')}
                 </button>
               )}
             </section>
@@ -282,15 +310,15 @@ export function LibraryPage() {
             <>
               <div className="library-table">
                 <table>
-                  <caption className="sr-only">Saved hymn library</caption>
+                  <caption className="sr-only">{t('Saved hymn library')}</caption>
                   <thead>
                     <tr>
-                      <th>Title</th>
-                      <th>Language</th>
-                      <th>Usage</th>
-                      <th>Genres</th>
-                      <th>Placements</th>
-                      <th>Seasons</th>
+                      <th>{t('Title')}</th>
+                      <th>{t('Language')}</th>
+                      <th>{t('Usage')}</th>
+                      <th>{t('Genres')}</th>
+                      <th>{t('Placements')}</th>
+                      <th>{t('Seasons')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -300,9 +328,11 @@ export function LibraryPage() {
                           <Link className="hymn-link" to={`/hymns/${hymn.id}`} dir="auto">
                             {hymn.title}
                           </Link>
-                          {!hymn.is_active && <small className="inactive-label">Inactive</small>}
+                          {!hymn.is_active && (
+                            <small className="inactive-label">{t('Inactive')}</small>
+                          )}
                         </th>
-                        <td dir="auto">{hymn.language.name}</td>
+                        <td dir="auto">{categoryName(hymn.language)}</td>
                         <td>
                           <UsageSummary hymn={hymn} />
                         </td>
@@ -313,7 +343,9 @@ export function LibraryPage() {
                           <CategoryChips categories={hymn.placements} />
                         </td>
                         <td>
-                          {hymn.is_season_neutral && <span className="chip">Season-neutral</span>}
+                          {hymn.is_season_neutral && (
+                            <span className="chip">{t('Season-neutral')}</span>
+                          )}
                           <CategoryChips categories={hymn.seasons} />
                         </td>
                       </tr>
@@ -334,10 +366,14 @@ export function LibraryPage() {
                       </h2>
                       <div className="hymn-card-meta">
                         <span>
-                          <bdi>{hymn.language.name}</bdi>
-                          {hymn.sheet_music_pdf ? ' · PDF' : hymn.lyrics ? ' · Lyrics' : ''}
+                          <bdi>{categoryName(hymn.language)}</bdi>
+                          {hymn.sheet_music_pdf
+                            ? t(' · PDF')
+                            : hymn.lyrics
+                              ? ` · ${t('Lyrics')}`
+                              : ''}
                         </span>
-                        {!hymn.is_active && <span className="inactive-label">Inactive</span>}
+                        {!hymn.is_active && <span className="inactive-label">{t('Inactive')}</span>}
                         <UsageSummary hymn={hymn} compact />
                       </div>
                       <div className="hymn-card-classification">
@@ -345,10 +381,10 @@ export function LibraryPage() {
                           .slice(0, 2)
                           .map((c, i) => (
                             <span className="chip" key={i} dir="auto">
-                              {c.name}
+                              {categoryName(c)}
                             </span>
                           ))}
-                        {hymn.is_season_neutral && <span className="chip">Any season</span>}
+                        {hymn.is_season_neutral && <span className="chip">{t('Any season')}</span>}
                         {hymn.placements.length + hymn.seasons.length + hymn.genres.length > 2 && (
                           <span className="chip">
                             +{hymn.placements.length + hymn.seasons.length + hymn.genres.length - 2}
@@ -362,16 +398,16 @@ export function LibraryPage() {
                   </article>
                 ))}
               </div>
-              <nav className="pagination" aria-label="Library pages">
+              <nav className="pagination" aria-label={t('Library pages')}>
                 <button
                   className="button secondary"
                   disabled={!rows.data.previous}
                   onClick={() => change('page', String(Number(params.get('page') ?? 1) - 1))}
                 >
-                  Previous
+                  {t('Previous')}
                 </button>
                 <span>
-                  Page {params.get('page') ?? 1} of{' '}
+                  {t('Page')} {params.get('page') ?? 1} {t('of')}{' '}
                   {Math.ceil(rows.data.count / Number(params.get('page_size') ?? 25))}
                 </span>
                 <button
@@ -379,10 +415,10 @@ export function LibraryPage() {
                   disabled={!rows.data.next}
                   onClick={() => change('page', String(Number(params.get('page') ?? 1) + 1))}
                 >
-                  Next
+                  {t('Next')}
                 </button>
                 <label className="field">
-                  Per page
+                  {t('Per page')}
                   <select
                     value={params.get('page_size') ?? '25'}
                     onChange={(event) =>

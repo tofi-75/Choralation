@@ -1,3 +1,5 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t, message, formatDate } from '../../i18n/core';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { setChoirCreationPermission } from '../../api/auth';
@@ -19,6 +21,7 @@ type Action =
   | { type: 'manual'; username: string; allow: boolean };
 
 export function ManagerRequests() {
+  useLocale();
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState('');
   const client = useQueryClient();
@@ -33,8 +36,8 @@ export function ManagerRequests() {
       if (action.type === 'decision') {
         await decideManagerRequest(action.id, action.status);
         return action.status === 'approved'
-          ? 'Choirmaster access approved.'
-          : 'Choirmaster request declined.';
+          ? t('Choirmaster access approved.')
+          : t('Choirmaster request declined.');
       }
       const result = await setChoirCreationPermission(action.username, action.allow);
       return result.detail;
@@ -50,20 +53,22 @@ export function ManagerRequests() {
     <>
       <section className="form-section" aria-labelledby="manager-requests-heading">
         <div className="section-heading">
-          <h2 id="manager-requests-heading">Choirmaster requests</h2>
+          <h2 id="manager-requests-heading">{t('Choirmaster requests')}</h2>
           <button
             className="text-button"
             disabled={queue.isFetching || mutation.isPending}
             onClick={() => void refresh()}
           >
-            Refresh requests
+            {t('Refresh requests')}
           </button>
         </div>
-        {queue.isPending && <p role="status">Loading requests…</p>}
-        {queue.error && <p role="alert">{queue.error.message}</p>}
+        {queue.isPending && <p role="status">{t('Loading requests…')}</p>}
+        {queue.error && <p role="alert">{message(queue.error.message)}</p>}
         {queue.data && (
           <p role="status">
-            {queue.data.count === 0 ? 'No pending requests.' : `${queue.data.count} pending`}
+            {queue.data.count === 0
+              ? t('No pending requests.')
+              : t('{{count}} pending', { count: queue.data.count })}
           </p>
         )}
         {Boolean(queue.data?.results.length) && (
@@ -74,7 +79,7 @@ export function ManagerRequests() {
                   <strong dir="auto">{item.username}</strong>
                   <p className="tiny">
                     <time dateTime={item.requested_at}>
-                      {new Date(item.requested_at).toLocaleDateString()}
+                      {formatDate(new Date(item.requested_at))}
                     </time>
                   </p>
                 </div>
@@ -85,12 +90,18 @@ export function ManagerRequests() {
                       <button
                         key={status}
                         className={`button ${status === 'approved' ? 'primary' : 'secondary'}`}
-                        aria-label={`${label} Choirmaster request from ${item.username}`}
+                        aria-label={t('{{value0}} Choirmaster request from {{value1}}', {
+                          value0: message(label),
+                          value1: item.username,
+                        })}
                         disabled={mutation.isPending}
                         onClick={async () => {
                           if (
                             await confirm(
-                              `${label} the Choirmaster request from ${item.username}?`,
+                              t('{{value0}} the Choirmaster request from {{value1}}?', {
+                                value0: message(label),
+                                value1: item.username,
+                              }),
                               label,
                             )
                           ) {
@@ -99,7 +110,7 @@ export function ManagerRequests() {
                           }
                         }}
                       >
-                        {label}
+                        {message(label)}
                       </button>
                     );
                   })}
@@ -109,27 +120,29 @@ export function ManagerRequests() {
           </ul>
         )}
         {(page > 1 || queue.data?.next) && (
-          <nav className="form-actions" aria-label="Choirmaster request pages">
+          <nav className="form-actions" aria-label={t('Choirmaster request pages')}>
             <button
               className="button secondary"
               disabled={page === 1 || mutation.isPending}
               onClick={() => setPage(page - 1)}
             >
-              Previous
+              {t('Previous')}
             </button>
-            <span>Page {page}</span>
+            <span>
+              {t('Page')} {page}
+            </span>
             <button
               className="button secondary"
               disabled={!queue.data?.next || mutation.isPending}
               onClick={() => setPage(page + 1)}
             >
-              Next
+              {t('Next')}
             </button>
           </nav>
         )}
       </section>
       <details className="form-section">
-        <summary>Manual access</summary>
+        <summary>{t('Manual access')}</summary>
         <form
           className="form-grid"
           onSubmit={async (event) => {
@@ -140,8 +153,11 @@ export function ManagerRequests() {
             if (
               !username ||
               !(await confirm(
-                `${allow ? 'Grant' : 'Revoke'} Choirmaster access for ${username}?`,
-                'Update permission',
+                t('{{value0}} Choirmaster access for {{value1}}?', {
+                  value0: message(allow ? 'Grant' : 'Revoke'),
+                  value1: username,
+                }),
+                t('Update permission'),
               ))
             )
               return;
@@ -150,22 +166,22 @@ export function ManagerRequests() {
           }}
         >
           <label className="field">
-            Username
+            {t('Username')}
             <input name="username" required maxLength={150} />
           </label>
           <label className="checkbox-choice">
             <input name="can_create_choirs" type="checkbox" />
-            Can create choirs
+            {t('Can create choirs')}
           </label>
           <button className="button secondary" disabled={mutation.isPending}>
-            Update permission
+            {t('Update permission')}
           </button>
         </form>
       </details>
-      {notice && <FloatingNotice dismiss={() => setNotice('')}>{notice}</FloatingNotice>}
+      {notice && <FloatingNotice dismiss={() => setNotice('')}>{message(notice)}</FloatingNotice>}
       {mutation.error && (
         <FloatingNotice error dismiss={mutation.reset}>
-          {mutation.error.message}
+          {message(mutation.error.message)}
         </FloatingNotice>
       )}
     </>

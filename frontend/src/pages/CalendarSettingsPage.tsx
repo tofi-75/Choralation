@@ -1,3 +1,6 @@
+import { useLocale } from '../i18n/useLocale';
+import { t, message } from '../i18n/core';
+import { categoryName } from '../i18n/categories';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
@@ -16,6 +19,7 @@ import { FloatingNotice } from '../components/FloatingNotice';
 import { useUnsavedSettings } from '../components/useUnsavedSettings';
 
 export function CalendarSettingsPage() {
+  useLocale();
   const { id } = useParams();
   const [saved, setSaved] = useState(false);
   const choir = useQuery({ queryKey: ['choir', id], queryFn: () => fetchChoir(id!) });
@@ -27,7 +31,7 @@ export function CalendarSettingsPage() {
   if (choir.error || query.error)
     return (
       <section>
-        <h1>Choir calendar</h1>
+        <h1>{t('Choir calendar')}</h1>
         <p role="alert">{choir.error?.message ?? query.error?.message}</p>
         <button
           className="button secondary"
@@ -36,21 +40,24 @@ export function CalendarSettingsPage() {
             void query.refetch();
           }}
         >
-          Retry
+          {t('Retry')}
         </button>
       </section>
     );
-  if (!choir.data || !query.data) return <p role="status">Loading calendar settings…</p>;
+  if (!choir.data || !query.data) return <p role="status">{t('Loading calendar settings…')}</p>;
   return (
     <>
       <Link to={`/choirs/${id}`}>← {choir.data.name}</Link>
-      <h1 className="page-title">Choir calendar</h1>
+      <h1 className="page-title">{t('Choir calendar')}</h1>
       <p>
-        Defaults and overrides apply to future suggestions. Existing Mass dates and seasons remain
-        unchanged.
+        {t(
+          'Defaults and overrides apply to future suggestions. Existing Mass dates and seasons remain unchanged.',
+        )}
       </p>
       {saved && (
-        <FloatingNotice dismiss={() => setSaved(false)}>Calendar settings saved.</FloatingNotice>
+        <FloatingNotice dismiss={() => setSaved(false)}>
+          {t('Calendar settings saved.')}
+        </FloatingNotice>
       )}
       <CalendarEditor
         key={`${id}-${query.data.version}`}
@@ -73,6 +80,7 @@ function CalendarEditor({
   editable: boolean;
   onSaved: () => void;
 }) {
+  useLocale();
   const client = useQueryClient();
   const confirm = useConfirmation();
   const categories = useCategories();
@@ -104,11 +112,13 @@ function CalendarEditor({
   return (
     <div className="settings-calendar">
       <section className="form-section">
-        <h2>Calendar defaults</h2>
-        {!editable && <p className="notice">Your Choir Leaders manage these settings.</p>}
+        <h2>{t('Calendar defaults')}</h2>
+        {!editable && <p className="notice">{t('Your Choir Leaders manage these settings.')}</p>}
         {overrideDirty && (
           <p className="notice">
-            Save or clear your date override before changing defaults or removing another override.
+            {t(
+              'Save or clear your date override before changing defaults or removing another override.',
+            )}
           </p>
         )}
         <form
@@ -121,18 +131,18 @@ function CalendarEditor({
         >
           <div className="form-grid">
             <label className="field">
-              Calendar
+              {t('Calendar')}
               <select
                 disabled={!editable || pending || overrideDirty}
                 value={calendar}
                 onChange={(e) => setCalendar(e.target.value as CalendarSettings['calendar'])}
               >
-                <option value="maronite">Maronite</option>
-                <option value="manual">Manual season selection</option>
+                <option value="maronite">{t('Maronite')}</option>
+                <option value="manual">{t('Manual season selection')}</option>
               </select>
             </label>
             <label className="field">
-              Timezone
+              {t('Timezone')}
               <select
                 disabled={!editable || pending || overrideDirty}
                 value={zone}
@@ -149,7 +159,7 @@ function CalendarEditor({
           {editable && (
             <div className="form-actions">
               <button className="button primary" disabled={pending || !dirty || overrideDirty}>
-                Save calendar settings
+                {t('Save calendar settings')}
               </button>
               <button
                 type="button"
@@ -160,17 +170,18 @@ function CalendarEditor({
                   setZone(data.time_zone);
                 }}
               >
-                Discard changes
+                {t('Discard changes')}
               </button>
             </div>
           )}
         </form>
       </section>
       <section className="form-section">
-        <h2>Date overrides</h2>
+        <h2>{t('Date overrides')}</h2>
         <p>
-          An override takes priority over automatic or manual defaults for that date. Removing it
-          restores the configured default.
+          {t(
+            'An override takes priority over automatic or manual defaults for that date. Removing it restores the configured default.',
+          )}
         </p>
         {data.overrides.length ? (
           <ul className="settings-list">
@@ -180,7 +191,7 @@ function CalendarEditor({
                   <strong>{row.date}</strong>
                   <p dir="auto">
                     {row.season_name}
-                    {!row.is_active ? ' (inactive; choose a season manually)' : ''}
+                    {!row.is_active ? t(' (inactive; choose a season manually)') : ''}
                   </p>
                 </div>
                 {editable && (
@@ -188,18 +199,23 @@ function CalendarEditor({
                     className="button secondary"
                     disabled={pending || dirty || overrideDirty}
                     onClick={async () => {
-                      if (await confirm(`Remove the override for ${row.date}?`, 'Remove override'))
+                      if (
+                        await confirm(
+                          t('Remove the override for {{value0}}?', { value0: row.date }),
+                          t('Remove override'),
+                        )
+                      )
                         void run(() => saveCalendarOverride(id, row.date, null, data.version));
                     }}
                   >
-                    Remove override
+                    {t('Remove override')}
                   </button>
                 )}
               </li>
             ))}
           </ul>
         ) : (
-          <p>No date overrides.</p>
+          <p>{t('No date overrides.')}</p>
         )}
         {editable && (
           <form
@@ -209,19 +225,21 @@ function CalendarEditor({
             }}
           >
             {dirty && (
-              <p className="notice">Save or discard calendar defaults before editing overrides.</p>
+              <p className="notice">
+                {t('Save or discard calendar defaults before editing overrides.')}
+              </p>
             )}
             {categories.error && (
               <p role="alert">
-                Unable to load seasons.{' '}
+                {t('Unable to load seasons.')}{' '}
                 <button type="button" onClick={() => void categories.refetch()}>
-                  Retry seasons
+                  {t('Retry seasons')}
                 </button>
               </p>
             )}
             <div className="form-grid">
               <label className="field">
-                Override date
+                {t('Override date')}
                 <input
                   type="date"
                   required
@@ -233,19 +251,19 @@ function CalendarEditor({
                 />
               </label>
               <label className="field">
-                Override season
+                {t('Override season')}
                 <select
                   required
                   value={season}
                   disabled={pending || dirty}
                   onChange={(e) => setSeason(e.target.value)}
                 >
-                  <option value="">Choose a season</option>
+                  <option value="">{t('Choose a season')}</option>
                   {categories.data?.['liturgical-seasons']
                     .filter((s) => s.is_active)
                     .map((s) => (
                       <option value={s.id} key={s.id}>
-                        {s.name}
+                        {categoryName(s)}
                       </option>
                     ))}
                 </select>
@@ -253,7 +271,7 @@ function CalendarEditor({
             </div>
             <div className="form-actions">
               <button className="button primary" disabled={pending || dirty || !date || !season}>
-                Save date override
+                {t('Save date override')}
               </button>
               <button
                 type="button"
@@ -264,29 +282,34 @@ function CalendarEditor({
                   setSeason('');
                 }}
               >
-                Clear override draft
+                {t('Clear override draft')}
               </button>
             </div>
           </form>
         )}
       </section>
       <section className="form-section">
-        <h2>Preview a date</h2>
+        <h2>{t('Preview a date')}</h2>
         <p>
-          Preview uses saved settings. Provider failures fall back to local suggestions; you can
-          always choose a season manually.
+          {t(
+            'Preview uses saved settings. Provider failures fall back to local suggestions; you can always choose a season manually.',
+          )}
         </p>
         <form
           onSubmit={async (e) => {
             e.preventDefault();
             const day = String(new FormData(e.currentTarget).get('preview-date'));
             const request = ++previewRequest.current;
-            setPreview('Loading preview…');
+            setPreview(t('Loading preview…'));
             try {
               const result = await fetchCalendar(day, id);
               if (request !== previewRequest.current) return;
               setPreview(
-                `${result.season_name} · Source: ${result.source}${result.day_title ? ` · ${result.day_title}` : ''}`,
+                t('{{value0}} · Source: {{value1}}{{value2}}', {
+                  value0: result.season_name,
+                  value1: result.source,
+                  value2: result.day_title ? ` · ${result.day_title}` : '',
+                }),
               );
             } catch (e) {
               if (request === previewRequest.current) setPreview(settingsError(e));
@@ -294,10 +317,10 @@ function CalendarEditor({
           }}
         >
           <label className="field">
-            Preview date
+            {t('Preview date')}
             <input type="date" name="preview-date" required min="1900-01-01" max="2199-12-31" />
           </label>
-          <button className="button secondary">Preview suggestion</button>
+          <button className="button secondary">{t('Preview suggestion')}</button>
         </form>
         <p role="status" dir="auto">
           {preview}
@@ -314,8 +337,8 @@ function CalendarEditor({
               onClick={async () => {
                 if (
                   !(await confirm(
-                    'Reload saved settings and discard unsaved changes?',
-                    'Reload settings',
+                    t('Reload saved settings and discard unsaved changes?'),
+                    t('Reload settings'),
                   ))
                 )
                   return;
@@ -335,11 +358,11 @@ function CalendarEditor({
                 }
               }}
             >
-              Reload saved settings
+              {t('Reload saved settings')}
             </button>
           }
         >
-          {error}
+          {message(error)}
         </FloatingNotice>
       )}
     </div>

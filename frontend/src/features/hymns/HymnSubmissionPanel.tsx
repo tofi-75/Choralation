@@ -1,3 +1,5 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t, message } from '../../i18n/core';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ApiError } from '../../api/client';
@@ -9,6 +11,7 @@ import { useChoir } from '../choirs/ChoirProvider';
 import { useRefreshLibrary } from './queries';
 
 export function HymnSubmissionPanel({ hymn }: { hymn: Hymn }) {
+  useLocale();
   const { user } = useSession();
   const { active, choirs } = useChoir();
   const refresh = useRefreshLibrary();
@@ -35,7 +38,7 @@ export function HymnSubmissionPanel({ hymn }: { hymn: Hymn }) {
             ].join(' ')
           : failure instanceof Error
             ? failure.message
-            : 'Unable to complete this action.',
+            : t('Unable to complete this action.'),
       );
     } finally {
       setPending(false);
@@ -43,22 +46,27 @@ export function HymnSubmissionPanel({ hymn }: { hymn: Hymn }) {
   }
   const owner = user?.id === hymn.created_by;
   return (
-    <section className="form-section" aria-label="Hymn publication">
+    <section className="form-section" aria-label={t('Hymn publication')}>
       <h2>
         {hymn.publication_status === 'pending'
-          ? 'Awaiting planner approval'
+          ? t('Awaiting planner approval')
           : hymn.publication_status === 'declined'
-            ? 'Changes requested'
-            : 'Private hymn'}
+            ? t('Changes requested')
+            : t('Private hymn')}
       </h2>
       <p>
-        This hymn is not in the shared library or Mass pickers. Approval publishes its metadata,
-        lyrics and PDF to all signed-in users and makes it available to all choirs.
+        {t(
+          'This hymn is not in the shared library or Mass pickers. Approval publishes its metadata, lyrics and PDF to all signed-in users and makes it available to all choirs.',
+        )}
       </p>
-      {hymn.submission?.choir_name && <p>Submitted to {hymn.submission.choir_name}.</p>}
+      {hymn.submission?.choir_name && (
+        <p>
+          {t('Submitted to')} {hymn.submission.choir_name}.
+        </p>
+      )}
       {hymn.submission?.note && (
         <p className="notice preserve-lines" dir="auto">
-          Reviewer feedback: {hymn.submission.note}
+          {t('Reviewer feedback:')} {hymn.submission.note}
         </p>
       )}
       {owner &&
@@ -71,9 +79,9 @@ export function HymnSubmissionPanel({ hymn }: { hymn: Hymn }) {
             }}
           >
             <label className="field">
-              Choir for approval
+              {t('Choir for approval')}
               <select required value={choir} onChange={(event) => setChoir(event.target.value)}>
-                <option value="">Choose a choir</option>
+                <option value="">{t('Choose a choir')}</option>
                 {choirs.map((row) => (
                   <option key={row.id} value={row.id}>
                     {row.name}
@@ -82,25 +90,26 @@ export function HymnSubmissionPanel({ hymn }: { hymn: Hymn }) {
               </select>
             </label>
             <button className="button primary" disabled={pending}>
-              Request planner approval
+              {t('Request planner approval')}
             </button>
           </form>
         ) : (
           <p>
-            <Link to="/choirs/join">Join a choir</Link> to request planner approval. Your private
-            hymn is saved.
+            <Link to="/choirs/join">{t('Join a choir')}</Link>{' '}
+            {t('to request planner approval. Your private hymn is saved.')}
           </p>
         ))}
       {owner && hymn.publication_status === 'pending' && (
         <p>
-          Editing this hymn withdraws the pending version. Submit it again after saving your
-          changes.
+          {t(
+            'Editing this hymn withdraws the pending version. Submit it again after saving your changes.',
+          )}
         </p>
       )}
       {hymn.submission?.can_review && (
         <div>
           <label className="field">
-            Feedback (optional)
+            {t('Feedback (optional)')}
             <textarea
               value={note}
               maxLength={1000}
@@ -119,7 +128,7 @@ export function HymnSubmissionPanel({ hymn }: { hymn: Hymn }) {
                 })
               }
             >
-              Approve and publish
+              {t('Approve and publish')}
             </button>
             <button
               className="button secondary"
@@ -131,14 +140,14 @@ export function HymnSubmissionPanel({ hymn }: { hymn: Hymn }) {
                 })
               }
             >
-              Request changes
+              {t('Request changes')}
             </button>
           </div>
         </div>
       )}
       {error && (
         <FloatingNotice error dismiss={() => setError('')}>
-          {error}
+          {message(error)}
         </FloatingNotice>
       )}
     </section>

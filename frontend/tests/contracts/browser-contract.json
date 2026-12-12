@@ -321,6 +321,33 @@
       ],
       "simple": false,
       "skip": null
+    },
+    {
+      "file": "interface-translation.spec.ts",
+      "title": "Arabic interface preserves authored material and mirrors Focus and PDF navigation",
+      "successors": [
+        "Arabic interface preserves authored material and mirrors Focus and PDF navigation"
+      ],
+      "simple": true,
+      "skip": null
+    },
+    {
+      "file": "interface-translation.spec.ts",
+      "title": "Saved language waits for reload in another tab and preference failures offer retry",
+      "successors": [
+        "Saved language waits for reload in another tab and preference failures offer retry"
+      ],
+      "simple": true,
+      "skip": null
+    },
+    {
+      "file": "interface-translation.spec.ts",
+      "title": "Admin category labels translate and clear without changing the original record",
+      "successors": [
+        "Admin category labels translate and clear without changing the original record"
+      ],
+      "simple": true,
+      "skip": null
     }
   ]
 }

@@ -1,3 +1,6 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t, horizontalDirection } from '../../i18n/core';
+import { categoryName } from '../../i18n/categories';
 /** A read-only performance session; each selection retains its program position. */
 import * as Dialog from '@radix-ui/react-dialog';
 import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
@@ -69,6 +72,7 @@ function FocusSession({
   initialSelectionId: number | null;
   restoreFocus: (event: Event) => void;
 }) {
+  useLocale();
   // Keep the reading sequence stable if another session edits/refetches the Mass.
   const [selections] = useState(initialSelections);
   const [index, setIndex] = useState(() =>
@@ -114,7 +118,8 @@ function FocusSession({
           event.ctrlKey ||
           event.metaKey ||
           event.shiftKey ||
-          (event.target instanceof Element && event.target.closest('select'))
+          (event.target instanceof Element &&
+            event.target.closest('select, input, textarea, [contenteditable="true"]'))
         )
           return;
         if (
@@ -126,19 +131,19 @@ function FocusSession({
         }
         if (event.key === 'ArrowRight') {
           event.preventDefault();
-          move(1);
+          move(horizontalDirection(1));
         }
         if (event.key === 'ArrowLeft') {
           event.preventDefault();
-          move(-1);
+          move(horizontalDirection(-1));
         }
       }}
     >
-      <Dialog.Title className="sr-only">Focus mode</Dialog.Title>
+      <Dialog.Title className="sr-only">{t('Focus mode')}</Dialog.Title>
       <header className="focus-header">
         <div className="focus-heading">
           <p className="focus-placement" dir="auto">
-            {selected.placement.name}
+            {categoryName(selected.placement)}
           </p>
           <div className="focus-hymn-picker">
             <h2 id={titleId} dir="auto">
@@ -156,13 +161,17 @@ function FocusSession({
               <path d="m6 9 6 6 6-6" />
             </svg>
             <select
-              aria-label="Jump to hymn"
+              aria-label={t('Jump to hymn')}
               value={index}
               onChange={(event) => jump(Number(event.target.value))}
             >
               {selections.map((selection, position) => (
                 <option key={selection.id} value={position}>
-                  {`${position + 1}. \u2068${selection.hymn.title}\u2069 · \u2068${selection.placement.name}\u2069`}
+                  {t('{{value0}}. ⁨{{value1}}⁩ · ⁨{{value2}}⁩', {
+                    value0: position + 1,
+                    value1: selection.hymn.title,
+                    value2: categoryName(selection.placement),
+                  })}
                 </option>
               ))}
             </select>
@@ -170,7 +179,7 @@ function FocusSession({
         </div>
         <Dialog.Close
           className="button secondary reader-icon-button focus-close"
-          aria-label="Exit focus mode"
+          aria-label={t('Exit focus mode')}
         >
           <svg
             aria-hidden="true"
@@ -219,25 +228,29 @@ function FocusSession({
         />
       </div>
       <footer className="focus-footer">
-        <nav aria-label="Hymn navigation">
+        <nav aria-label={t('Hymn navigation')}>
           <button
             className="button secondary"
             onClick={() => move(-1)}
             disabled={index === 0}
-            aria-label="Previous hymn"
+            aria-label={t('Previous hymn')}
           >
-            <span aria-hidden="true">‹</span>
+            <span aria-hidden="true" dir="ltr">
+              {horizontalDirection(-1) === -1 ? '<' : '>'}
+            </span>
           </button>
           <span className="focus-count" role="status">
-            Hymn {index + 1} of {selections.length}
+            {t('Hymn {{position}} of {{total}}', { position: index + 1, total: selections.length })}
           </span>
           <button
             className="button primary"
             onClick={() => move(1)}
             disabled={index === selections.length - 1}
-            aria-label="Next hymn"
+            aria-label={t('Next hymn')}
           >
-            <span aria-hidden="true">›</span>
+            <span aria-hidden="true" dir="ltr">
+              {horizontalDirection(1) === 1 ? '>' : '<'}
+            </span>
           </button>
         </nav>
       </footer>
@@ -258,6 +271,7 @@ export function MassFocusMode({
   resumeKey?: string;
   launchRef?: Ref<MassFocusHandle>;
 }) {
+  useLocale();
   const [initialSelectionId, setInitialSelectionId] = useState<number | null>(null);
   const launchButton = useRef<HTMLButtonElement>(null);
   const origin = useRef<{ element: HTMLElement; x: number; y: number } | null>(null);
@@ -319,7 +333,7 @@ export function MassFocusMode({
           requestFullscreen();
         }}
       >
-        Focus mode
+        {t('Focus mode')}
       </Dialog.Trigger>
       <Dialog.Portal>
         {open && (

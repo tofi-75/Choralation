@@ -1,3 +1,6 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t } from '../../i18n/core';
+import { categoryName } from '../../i18n/categories';
 /** Apply date and suggested season together; stale requests cannot replace a newer choice.
  * Existing plans are untouched on mount. New drafts request their initial Sunday.
  */
@@ -23,6 +26,7 @@ export function MassDateFields({
   onChange: (date: string, season: number | null) => void;
   onPending: (pending: boolean) => void;
 }) {
+  useLocale();
   const { active } = useChoir();
   const [pendingDate, setPendingDate] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -40,16 +44,19 @@ export function MassDateFields({
         onChange(day, result.season_id);
         setNotice(
           result.source === 'manual'
-            ? 'Manual calendar. Choose a season.'
+            ? t('Manual calendar. Choose a season.')
             : result.season_id
-              ? `${result.source === 'override' ? 'Choir override' : 'Maronite'} · ${result.season_name}${result.day_title ? ` · ${result.day_title}` : ''}`
-              : `${result.source === 'override' ? 'Choir override' : 'Maronite'} · ${result.season_name} is unavailable. Choose a season manually.`,
+              ? `${result.source === 'override' ? t('Choir override') : 'Maronite'} · ${result.season_name}${result.day_title ? ` · ${result.day_title}` : ''}`
+              : t('{{value0}} · {{value1}} is unavailable. Choose a season manually.', {
+                  value0: t(result.source === 'override' ? 'Choir override' : 'Maronite'),
+                  value1: result.season_name,
+                }),
         );
       } catch {
         if (token !== sequence.current) return;
         // The chosen date is still usable when our own calendar endpoint is unavailable.
         onChange(day, null);
-        setNotice('Calendar unavailable. Choose a season manually.');
+        setNotice(t('Calendar unavailable. Choose a season manually.'));
       } finally {
         if (token === sequence.current) {
           setPendingDate(null);
@@ -75,7 +82,7 @@ export function MassDateFields({
   return (
     <>
       <label className="field mass-date-field">
-        Date
+        {t('Date')}
         <span className="date-input-wrap">
           <input
             type="date"
@@ -100,7 +107,7 @@ export function MassDateFields({
         </span>
       </label>
       <label className="field">
-        Liturgical season
+        {t('Liturgical season')}
         <select
           className="mass-date-control"
           name="season"
@@ -110,23 +117,23 @@ export function MassDateFields({
             onChange(pendingDate ?? date, event.target.value ? Number(event.target.value) : null);
             setPendingDate(null);
             onPending(false);
-            setNotice('Season selected manually.');
+            setNotice(t('Season selected manually.'));
           }}
         >
-          <option value="">No season selected</option>
+          <option value="">{t('No season selected')}</option>
           {seasons
             .filter((row) => row.is_active || row.id === season)
             .map((row) => (
               <option key={row.id} value={row.id}>
-                {row.name}
-                {!row.is_active && ' (inactive)'}
+                {categoryName(row)}
+                {!row.is_active && t(' (inactive)')}
               </option>
             ))}
         </select>
       </label>
       {(pendingDate || notice) && (
         <p className="tiny calendar-notice full-width" role="status" dir="auto">
-          {pendingDate ? 'Selecting the season…' : notice}
+          {pendingDate ? t('Selecting the season…') : notice}
         </p>
       )}
     </>

@@ -1,6 +1,7 @@
 """Authenticated, read-only date suggestions; never mutate a saved Mass implicitly."""
 
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
 from rest_framework.response import Response
@@ -9,6 +10,7 @@ from rest_framework.views import APIView
 from choirs.access import request_choir
 from choirs.calendar_settings import choir_zone, config_for
 from choirs.models import CalendarOverride
+from hymns.localization import category_label
 from hymns.models import LiturgicalSeason
 from hymns.selectors import validate_query
 from masses.calendar import FEED_URL, MARONITE_SEASONS, feed_title, local_season, title_season
@@ -19,7 +21,7 @@ class CalendarQuery(serializers.Serializer):
 
     def validate_date(self, value):
         if not 1900 <= value.year <= 2199:
-            raise serializers.ValidationError("Use a calendar date between 1900 and 2199.")
+            raise serializers.ValidationError(_("Use a calendar date between 1900 and 2199."))
         return value
 
 
@@ -63,7 +65,7 @@ class MaroniteCalendarView(APIView):
                     "date": day,
                     "calendar": config.calendar if config else "maronite",
                     "season_slug": season.slug if season else "",
-                    "season_name": season.name if season else "Manual selection",
+                    "season_name": category_label(season) if season else _("Manual selection"),
                     "season_id": season.pk if season and season.is_active else None,
                     "day_title": None,
                     "source": "override" if override else "manual",
@@ -79,7 +81,7 @@ class MaroniteCalendarView(APIView):
                 "date": day,
                 "calendar": "maronite",
                 "season_slug": slug,
-                "season_name": season.name if season else MARONITE_SEASONS[slug],
+                "season_name": category_label(season) if season else _(MARONITE_SEASONS[slug]),
                 "season_id": season.pk if season else None,
                 "day_title": title,
                 "source": "evangelizo" if title else "local",

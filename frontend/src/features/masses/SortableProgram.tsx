@@ -1,3 +1,5 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t } from '../../i18n/core';
 /** Local drag preview commits once on drop. Pointer capture and edge scrolling support
  * touch; keyboard pickup/move/drop keeps the same selection identities and notes.
  * Cancellation, stale membership or read-only transitions never persist a preview.
@@ -31,6 +33,7 @@ export function SortableProgram({
   onReorder: (keys: string[]) => void;
   children: (row: DraftRow, handle: ButtonHTMLAttributes<HTMLButtonElement>) => ReactNode;
 }) {
+  useLocale();
   const root = useRef<HTMLOListElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const animation = useRef<number | undefined>(undefined);
@@ -73,8 +76,8 @@ export function SortableProgram({
     if (commit && valid(current)) {
       if (current.keys.some((key, index) => key !== current.original[index]))
         onReorder(current.keys);
-      setMessage('Hymn order updated.');
-    } else setMessage('Reordering cancelled.');
+      setMessage(t('Hymn order updated.'));
+    } else setMessage(t('Reordering cancelled.'));
     setPreview(null);
     setMoving(null);
   }
@@ -91,7 +94,7 @@ export function SortableProgram({
     next.splice(to, 0, current.key);
     current.keys = next;
     setPreview(next);
-    setMessage(`Position ${to + 1} of ${next.length}.`);
+    setMessage(t('Position {{value0}} of {{value1}}.', { value0: to + 1, value1: next.length }));
   }
   function hover(y: number) {
     const current = gesture.current;
@@ -128,8 +131,9 @@ export function SortableProgram({
   return (
     <>
       <p id={instructions} className="sr-only">
-        Drag to reorder within this section. With a keyboard, press Space to pick up, arrows to
-        move, Space to drop, or Escape to cancel.
+        {t(
+          'Drag to reorder within this section. With a keyboard, press Space to pick up, arrows to move, Space to drop, or Escape to cancel.',
+        )}
       </p>
       <ol
         className="program-rows"
@@ -155,10 +159,10 @@ export function SortableProgram({
             {children(row, {
               className: 'drag-handle',
               disabled: disabled || rows.length < 2,
-              'aria-label': `Reorder ${row.hymn.title}`,
+              'aria-label': t('Reorder {{value0}}', { value0: row.hymn.title }),
               'aria-describedby': instructions,
               'aria-pressed': moving === row.key,
-              title: 'Drag to reorder within this section',
+              title: t('Drag to reorder within this section'),
               onPointerDown: (event) => {
                 if (disabled || rows.length < 2 || event.button !== 0) return;
                 event.preventDefault();
@@ -174,7 +178,7 @@ export function SortableProgram({
                 root.current?.setPointerCapture(event.pointerId);
                 setMoving(row.key);
                 setPreview([...keys]);
-                setMessage(`Picked up ${row.hymn.title}.`);
+                setMessage(t('Picked up {{value0}}.', { value0: row.hymn.title }));
                 animation.current = requestAnimationFrame(edgeScroll);
               },
               onKeyDown: (event) => {
@@ -187,7 +191,7 @@ export function SortableProgram({
                     gesture.current = { key: row.key, keys: [...keys], original: [...keys] };
                     setMoving(row.key);
                     setPreview([...keys]);
-                    setMessage(`Picked up ${row.hymn.title}.`);
+                    setMessage(t('Picked up {{value0}}.', { value0: row.hymn.title }));
                   }
                 } else if (gesture.current?.key === row.key) {
                   if (event.key === 'Escape') {

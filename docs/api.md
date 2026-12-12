@@ -31,7 +31,7 @@ Authenticated `GET /api/v1/calendar/maronite/?date=YYYY-MM-DD` returns `date`, `
 
 ## 1. Common conventions
 
-Use JSON, trailing-slash routes, positive integer relational IDs, ISO `YYYY-MM-DD` dates, UTC ISO timestamps, and zero-based selection positions. Read category relationships as nested `{id, name, slug, is_active, display_order}` objects; write relationships using `_id`/`_ids` fields. Never use seed IDs as business constants.
+Use JSON, trailing-slash routes, positive integer relational IDs, ISO `YYYY-MM-DD` dates, UTC ISO timestamps, and zero-based selection positions. Read category relationships as nested objects including `{id, name, name_en, name_ar, display_name, slug, is_active, display_order}`; write relationships using `_id`/`_ids` fields. Never use seed IDs as business constants.
 
 Optional metadata reads as null when empty; lists read as `[]`, never null. Unknown write fields are rejected with 400 to catch misspellings. PATCH changes supplied fields only. Server-owned fields (`id`, audit fields, usage, status, revision, finalization timestamp) cannot be written directly. Null cannot remove required title/language/date fields.
 
@@ -45,7 +45,7 @@ Protected data reads require authentication. CSRF bootstrap, account capability 
 | --- | --- |
 | `GET auth/csrf/` | 200 `{csrf_token: "..."}` and CSRF cookie; callable anonymously, `Cache-Control: no-store` |
 | `POST auth/login/` | JSON `{username, password}` with CSRF header/cookie; 200 current-user object and session cookie |
-| `GET auth/me/` | 200 identity, role, account capabilities, verification state, and default choir; anonymous request fails |
+| `GET auth/me/` | 200 identity, role, account capabilities, verification state, default choir and `ui_language`; anonymous request fails |
 | `POST auth/logout/` | Requires CSRF, clears current session; 204; repeating safely remains 204 |
 
 Only `{}` or an empty body is accepted by logout; unknown login/logout fields return 400. Identity reads return `Cache-Control: no-store`. Passwords use Django validation and hashing during provisioning. Global roles are Admin, Choirmaster and User. Superusers/Admin group members resolve to Admin; otherwise choir creation permission resolves to Choirmaster and all other accounts to User. Per-choir roles are Leader, Planner and Member. Django staff status alone never grants application Admin privileges.
@@ -140,7 +140,7 @@ Collections: `genres/`, `liturgical-seasons/`, `mass-placements/`, `languages/`,
 
 All support GET/POST and detail GET/PATCH/DELETE; PUT is unsupported. Read is authenticated; writes Admin-only. The only category list parameter is `is_active=true|false|all`, default true. Lists are unpaginated arrays sorted by display order, then ID. Settings uses all records. Seed labels never control behavior.
 
-POST accepts `{name, description?, display_order?, is_active?}`; name is trimmed and limited to 150 characters. Slug is generated server-side and is not editable. PATCH supports the same fields plus optional `expected_updated_at` (the last-read timestamp); a mismatch returns 409 `settings_conflict`. New Settings clients always include it. Reject negative order, blank names, and case-insensitive trimmed duplicates. Reads include all common source category fields. Detail and write responses include `reference_counts` by direct reference kind (including hymn, Mass, selection and calendar-override links where applicable) for impact feedback; do not conflate hymn associations with usage occurrences.
+POST accepts `{name, name_en?, name_ar?, description?, display_order?, is_active?}`; canonical and optional display names are trimmed and limited to 150 characters. Blank optional labels normalize to null. Slug is generated server-side and is not editable. PATCH supports the same fields plus optional `expected_updated_at` (the last-read timestamp); a mismatch returns 409 `settings_conflict`. New Settings clients always include it. Reject negative order, blank canonical names, and case-insensitive trimmed canonical duplicates. Reads retain `name`, add nullable `name_en`/`name_ar` and resolved `display_name`, and include all other common source category fields. Detail and write responses include `reference_counts` by direct reference kind (including hymn, Mass, selection and calendar-override links where applicable) for impact feedback; do not conflate hymn associations with usage occurrences.
 
 `POST {collection}/reorder/` accepts `{ordered_ids: [...]}` containing every record in that category type exactly once, including inactive records. Lock rows in stable ID order, validate membership/uniqueness, assign contiguous zero-based order, and commit atomically. Return 200 `{results: [...]}` with the new order. The Settings client also sends `expected_versions`, a map from every ID to its last-read `updated_at`. A stale map returns 409 `settings_conflict`; refresh before reapplying the intended order. Per-type transaction locks serialize create/edit/delete/reorder, including initially empty collections. Legacy clients may omit the optional version map.
 
@@ -299,7 +299,7 @@ All paths below are relative to `/api/v1/`. Unsafe requests require the existing
 | `GET auth/manager-requests/` | Admin-only pending queue, oldest first by submission time then ID, 20 per page in `{count, next, previous, results}`. |
 | `POST auth/manager-requests/{id}/decide/` | Admin-only `{status: "approved" or "declined"}`. Returns 204. Already decided requests return 409. |
 | `POST auth/choir-creation/` | Existing Admin manual grant/revoke using `{username, can_create_choirs}`. Grant resolves a pending request as approved; revocation preserves memberships. |
-| `PATCH auth/me/` | Save `{default_choir_id: id or null}` and return identity. The account must have access to the selected choir. |
+| `PATCH auth/me/` | Partially save `{default_choir_id?: id or null, ui_language?: "auto" or "en" or "ar"}` and return identity. A selected default choir must be accessible. Omitted preferences are retained; empty or unknown input is rejected. |
 
 Request reads expose `id`, applicant `username`, `status`, `requested_at`, and nullable `decided_at`. The database additionally retains reviewer and applicant references. A partial unique constraint allows one pending request per account. Declined accounts can reapply with a new record, preserving previous decisions. Decision and permission grant share a transaction and applicant lock.
 
@@ -312,3 +312,25 @@ The selected choir in the current tab takes precedence over the account’s save
 `auth/me/` returns `Admin|Choirmaster|User` and independent account capabilities. Choir summaries/rosters and member updates accept `Leader|Planner|Member`. Choir creation assigns Leader. Leaders/Admins manage choir settings, calendars, join requests/codes and role assignments. Leaders/Planners/Admins write Masses; only the owning choir's Leaders or Admins delete them, in either lifecycle state with the current revision. Shared hymn writes use actual Leader/Planner membership or Admin, never global Choirmaster alone. Existing `auth/manager-requests/` paths and pending-request constraints are unchanged.
 
 Sheet-music reads keep their authenticated URL, original PDF filename and application/pdf type. Stored gzip is negotiated using Accept-Encoding, with Content-Encoding:gzip for supporting clients and exact original bytes otherwise. Vary includes Accept-Encoding; responses are no-store. Reads are bounded and verify stored original length/checksum when present. Internal encoding/hash/size fields are server-owned and not exposed as write inputs. See [storage and rollout](roles-reader-pdf-update.md).
+
+## English/Arabic interface (local implementation)
+
+`Accept-Language: en|ar` selects human-facing API validation/detail text and resolved
+category/calendar labels. Responses declare `Content-Language` and vary by
+`Accept-Language`/`Cookie`; existing no-store protection remains. API negotiation
+ignores the shared language cookie, so another tab cannot change the caller's locale.
+Public HTML pages accept `?ui_language=en|ar`, then the same-origin language cookie,
+then browser negotiation. Public policy pages offer English/Arabic links without JavaScript.
+
+`auth/me/` adds the saved `ui_language` preference. Locale is a display preference,
+not a role or permission grant. Category display labels fall back from an explicit
+locale label to an unchanged built-in translation, then to canonical `name`.
+Original names, IDs, slugs, relationships, role/status values, error `code`/field
+paths, ISO dates and numeric wire formats remain unchanged. Classification-name
+sorts use the current resolved display labels with stable title/ID tie-breakers.
+Hymn metadata and PDF contents remain authored content.
+
+The frontend holds a locale per tab. A deliberate selection changes that tab
+immediately and attempts a partial preference PATCH; failures retain the choice
+with retry. Another already-open tab adopts a saved choice only on reload/fresh
+sign-in. See [translation feature and verification](interface-translation.md).

@@ -1,3 +1,6 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t, message as translateMessage } from '../../i18n/core';
+import { categoryName } from '../../i18n/categories';
 /** Fill empty placements through the normal autosave queue, preserving newer edits. */
 import { useEffect, useRef, useState } from 'react';
 
@@ -54,6 +57,7 @@ export function RandomPicker({
   calendarPending: boolean;
   onPending?: (pending: boolean) => void;
 }) {
+  useLocale();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -102,14 +106,19 @@ export function RandomPicker({
           placement.is_active && !next.rows.some((row) => row.placement_id === placement.id),
       );
       setMessage(
-        `${count} random ${count === 1 ? 'hymn' : 'hymns'} added. ` +
+        t('{{count}} random hymns added.', { count }) +
+          ' ' +
           (unfilled.length
-            ? `Still empty: ${unfilled.map((row) => row.name).join(', ')}. Try again or add hymns manually.`
-            : 'All placements are filled.'),
+            ? t('Still empty: {{value0}}. Try again or add hymns manually.', {
+                value0: unfilled.map((row) => categoryName(row)).join(', '),
+              })
+            : t('All placements are filled.')),
       );
     } catch (failure) {
       if (active.current)
-        setError(failure instanceof Error ? failure.message : 'Unable to pick hymns. Try again.');
+        setError(
+          failure instanceof Error ? failure.message : t('Unable to pick hymns. Try again.'),
+        );
     } finally {
       running.current = false;
       if (active.current) {
@@ -122,8 +131,8 @@ export function RandomPicker({
     <div className="random-picker">
       <button
         className="button secondary icon-button shuffle-button"
-        aria-label={busy ? 'Picking hymns…' : 'Random hymns'}
-        title="Fill empty sections with random hymns"
+        aria-label={busy ? t('Picking hymns…') : t('Random hymns')}
+        title={t('Fill empty sections with random hymns')}
         disabled={
           busy || calendarPending || !season || empty.length === 0 || Boolean(saver.state.error)
         }
@@ -133,13 +142,15 @@ export function RandomPicker({
       </button>
       <p className="tiny muted">
         {season
-          ? 'Fill empty placements with hymns for this season, Ordinary Time or any season. Keeps your choices; avoids repeats.'
-          : 'Select a liturgical season to pick random hymns.'}
+          ? t(
+              'Fill empty placements with hymns for this season, Ordinary Time or any season. Keeps your choices; avoids repeats.',
+            )
+          : t('Select a liturgical season to pick random hymns.')}
       </p>
       {message && <FloatingNotice dismiss={() => setMessage('')}>{message}</FloatingNotice>}
       {error && (
         <FloatingNotice error dismiss={() => setError('')}>
-          {error} Your selections are unchanged. Try again.
+          {translateMessage(error)} {t('Your selections are unchanged. Try again.')}
         </FloatingNotice>
       )}
     </div>

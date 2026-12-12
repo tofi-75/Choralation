@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.response import Response
@@ -14,6 +15,7 @@ from accounts.permissions import VerifiedPermission
 from accounts.serializers import StrictSerializer
 from choirs.access import require_choir
 from choirs.models import CalendarOverride, CalendarSettings
+from hymns.localization import category_label
 from hymns.models import LiturgicalSeason
 from hymns.services import SettingsConflict
 
@@ -27,7 +29,7 @@ class CalendarWrite(StrictSerializer):
         try:
             ZoneInfo(value)
         except (ZoneInfoNotFoundError, ValueError) as error:
-            raise serializers.ValidationError("Choose a valid IANA timezone.") from error
+            raise serializers.ValidationError(_("Choose a valid IANA timezone.")) from error
         return value
 
 
@@ -38,7 +40,7 @@ class OverrideWrite(StrictSerializer):
 
     def validate_date(self, value):
         if not 1900 <= value.year <= 2199:
-            raise serializers.ValidationError("Use a date between 1900 and 2199.")
+            raise serializers.ValidationError(_("Use a date between 1900 and 2199."))
         return value
 
 
@@ -92,7 +94,7 @@ def payload(choir_id):
             {
                 "date": row.date,
                 "season_id": row.season_id,
-                "season_name": row.season.name,
+                "season_name": category_label(row.season),
                 "is_active": row.season.is_active,
             }
             for row in CalendarOverride.objects.filter(choir_id=choir_id).select_related("season")
@@ -104,7 +106,7 @@ def payload(choir_id):
 @transaction.atomic
 def change(actor, choir_id, data, override=False):
     choir = require_choir(actor, choir_id, leader=True, lock=True)
-    config, _ = CalendarSettings.objects.get_or_create(choir=choir)
+    config, created = CalendarSettings.objects.get_or_create(choir=choir)
     if config.version != data["version"]:
         raise SettingsConflict()
     if override:
@@ -118,7 +120,7 @@ def change(actor, choir_id, data, override=False):
                 .first()
             )
             if season is None:
-                raise serializers.ValidationError({"season_id": ["Choose an active season."]})
+                raise serializers.ValidationError({"season_id": [_("Choose an active season.")]})
             CalendarOverride.objects.update_or_create(
                 choir=choir, date=data["date"], defaults={"season": season}
             )

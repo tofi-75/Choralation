@@ -1,3 +1,6 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t, message } from '../../i18n/core';
+import { categoryName } from '../../i18n/categories';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useChoirQuery } from '../choirs/useChoirQuery';
 /** Section-scoped choices; season/neutral preference is applied before pagination. */
@@ -21,7 +24,7 @@ const columns = [
 ] as const;
 const categoryNames = (rows: Category[]) =>
   rows
-    .map((row) => row.name)
+    .map((row) => categoryName(row))
     .sort()
     .join(', ') || '—';
 
@@ -51,12 +54,15 @@ export function selectionWarnings(
   if (!placement) return [];
   const warnings = [];
   if (!hymn.placements.some((row) => row.id === placement.id))
-    warnings.push(`Not classified for ${placement.name}.`);
+    warnings.push(t('Not classified for {{value0}}.', { value0: categoryName(placement) }));
   if (hasSeasonMismatch(hymn, season))
     warnings.push(
-      `Classified for ${seasonLabel(hymn)}; this Mass is ${seasonName ?? 'a different season'}.`,
+      t('Classified for {{value0}}; this Mass is {{value1}}.', {
+        value0: seasonLabel(hymn),
+        value1: seasonName || t('a different season'),
+      }),
     );
-  if (selected.includes(hymn.id)) warnings.push('Already selected in this program.');
+  if (selected.includes(hymn.id)) warnings.push(t('Already selected in this program.'));
   return warnings;
 }
 
@@ -83,6 +89,7 @@ export function HymnPicker({
   initialSearch?: string;
   initialCandidate?: Hymn | null;
 }) {
+  const locale = useLocale();
   const desktop = useDesktopResults();
   const [q, setQ] = useState(initialSearch);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -92,10 +99,18 @@ export function HymnPicker({
   const [language, setLanguage] = useState('');
   const [genre, setGenre] = useState('');
   const [ordering, setOrdering] = useState('title');
+  const previousLocale = useRef(locale);
+  useEffect(() => {
+    if (previousLocale.current === locale) return;
+    previousLocale.current = locale;
+    if (['language', 'genres', 'seasons', 'tags'].includes(ordering.replace(/^-/, ''))) setPage(1);
+  }, [locale, ordering]);
   const [allPlacements, setAllPlacements] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
   const choiceCancel = useRef<HTMLButtonElement>(null);
-  const seasonName = categories['liturgical-seasons'].find((row) => row.id === season)?.name;
+  const seasonName = categoryName(
+    categories['liturgical-seasons'].find((row) => row.id === season),
+  );
   useEffect(() => {
     if (!candidate && placement) searchInput.current?.focus();
   }, [candidate, placement]);
@@ -163,7 +178,7 @@ export function HymnPicker({
     return (
       <button
         className="button secondary icon-button"
-        aria-label={`Choose ${hymn.title}`}
+        aria-label={t('Choose {{value0}}', { value0: hymn.title })}
         onClick={() => {
           if (selectionWarnings(hymn, placement, season, seasonName, selected).length)
             setCandidate(hymn);
@@ -176,8 +191,8 @@ export function HymnPicker({
   }
   function extraMetadata(hymn: Hymn) {
     return [
-      hymn.sheet_music_pdf || hymn.sheet_music_url ? 'Sheet music' : null,
-      selected.includes(hymn.id) ? 'Already selected' : null,
+      hymn.sheet_music_pdf || hymn.sheet_music_url ? t('Sheet music') : null,
+      selected.includes(hymn.id) ? t('Already selected') : null,
     ]
       .filter(Boolean)
       .join(' · ');
@@ -195,7 +210,7 @@ export function HymnPicker({
     <section
       id={`picker-${placement?.id}`}
       className="inline-hymn-picker"
-      aria-label={`Add hymn to ${placement?.name}`}
+      aria-label={t('Add hymn to {{value0}}', { value0: categoryName(placement) })}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && !candidate) {
           event.stopPropagation();
@@ -203,9 +218,13 @@ export function HymnPicker({
         }
       }}
     >
-      <h3 className="sr-only">Add hymn to {placement?.name}</h3>
+      <h3 className="sr-only">
+        {t('Add hymn to')} {categoryName(placement)}
+      </h3>
       <p className="tiny picker-preference">
-        {seasonName ? `${seasonName} / neutral first` : 'Section matches first'}
+        {seasonName
+          ? t('{{value0}} / neutral first', { value0: seasonName })
+          : t('Section matches first')}
       </p>
       {candidate ? (
         <Dialog.Root
@@ -224,24 +243,26 @@ export function HymnPicker({
                 choiceCancel.current?.focus();
               }}
             >
-              <Dialog.Title>Selection warnings</Dialog.Title>
+              <Dialog.Title>{t('Selection warnings')}</Dialog.Title>
               <h3 dir="auto">{candidate.title}</h3>
               <ul>
                 {warnings.map((warning) => (
                   <li key={warning}>{warning}</li>
                 ))}
               </ul>
-              <p>You can still use this hymn. Add it to {placement?.name}?</p>
+              <p>
+                {t('You can still use this hymn. Add it to')} {categoryName(placement)}?
+              </p>
               <div className="form-actions">
                 <button
                   ref={choiceCancel}
                   className="button secondary"
                   onClick={() => setCandidate(null)}
                 >
-                  Cancel choice
+                  {t('Cancel choice')}
                 </button>
                 <button className="button primary" onClick={() => choose(candidate)}>
-                  Add anyway
+                  {t('Add anyway')}
                 </button>
               </div>
             </Dialog.Content>
@@ -251,10 +272,10 @@ export function HymnPicker({
         <>
           <div className="picker-toolbar">
             <label className="field">
-              <span className="sr-only">Search hymns</span>
+              <span className="sr-only">{t('Search hymns')}</span>
               <input
                 type="search"
-                placeholder="Search hymns"
+                placeholder={t('Search hymns')}
                 ref={searchInput}
                 value={q}
                 onChange={(event) => setQ(event.target.value)}
@@ -266,7 +287,7 @@ export function HymnPicker({
               aria-controls={`picker-filters-${placement?.id}`}
               onClick={() => setFiltersOpen(!filtersOpen)}
             >
-              Filters
+              {t('Filters')}
             </button>
           </div>
           {filtersOpen && (
@@ -281,10 +302,10 @@ export function HymnPicker({
                       setPage(1);
                     }}
                   />
-                  Search all placements
+                  {t('Search all placements')}
                 </label>
                 <label className="field">
-                  Language filter
+                  {t('Language filter')}
                   <select
                     value={language}
                     onChange={(event) => {
@@ -292,17 +313,17 @@ export function HymnPicker({
                       setPage(1);
                     }}
                   >
-                    <option value="">All languages</option>
+                    <option value="">{t('All languages')}</option>
                     {categories.languages.map((row) => (
                       <option key={row.id} value={row.id}>
-                        {row.name}
-                        {!row.is_active && ' (inactive)'}
+                        {categoryName(row)}
+                        {!row.is_active && t(' (inactive)')}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label className="field">
-                  Genre filter
+                  {t('Genre filter')}
                   <select
                     value={genre}
                     onChange={(event) => {
@@ -310,46 +331,48 @@ export function HymnPicker({
                       setPage(1);
                     }}
                   >
-                    <option value="">All genres</option>
+                    <option value="">{t('All genres')}</option>
                     {categories.genres.map((row) => (
                       <option key={row.id} value={row.id}>
-                        {row.name}
-                        {!row.is_active && ' (inactive)'}
+                        {categoryName(row)}
+                        {!row.is_active && t(' (inactive)')}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label className="field">
-                  Sort hymns
+                  {t('Sort hymns')}
                   <select value={ordering} onChange={(event) => changeOrdering(event.target.value)}>
                     {columns.flatMap(([value, label]) => [
                       <option key={value} value={value}>
-                        {label} ↑
+                        {message(label)} ↑
                       </option>,
                       <option key={`-${value}`} value={`-${value}`}>
-                        {label} ↓
+                        {message(label)} ↓
                       </option>,
                     ])}
-                    <option value="newest_added">Newest added</option>
+                    <option value="newest_added">{t('Newest added')}</option>
                   </select>
                 </label>
               </div>
             </div>
           )}
           <div role="status">
-            {(query.isFetching || q !== search) && 'Loading hymns…'}
-            {emptyResults && q === search && 'No active hymns match the current filters.'}
+            {(query.isFetching || q !== search) && t('Loading hymns…')}
+            {emptyResults && q === search && t('No active hymns match the current filters.')}
             {query.isSuccess && !query.isFetching && q === search && query.data.count > 0 && (
               <span className="sr-only">
-                {query.data.count === 1 ? '1 hymn found.' : `${query.data.count} hymns found.`}
+                {query.data.count === 1
+                  ? t('1 hymn found.')
+                  : t('{{value0}} hymns found.', { value0: query.data.count })}
               </span>
             )}
           </div>
           {query.error && (
             <p role="alert">
-              {query.error.message}{' '}
+              {message(query.error.message)}{' '}
               <button className="button secondary" onClick={() => void query.refetch()}>
-                Try again
+                {t('Try again')}
               </button>
             </p>
           )}
@@ -357,15 +380,15 @@ export function HymnPicker({
             <div className="form-actions picker-empty-actions">
               {create && libraryEmpty && (
                 <button className="button primary" onClick={() => create(search.trim())}>
-                  Hymn not found, add hymn?
+                  {t('Hymn not found, add hymn?')}
                 </button>
               )}
               {create && narrowed && library.isFetching && (
-                <span role="status">Checking all placements…</span>
+                <span role="status">{t('Checking all placements…')}</span>
               )}
               {create && narrowed && library.error && (
                 <button className="button secondary" onClick={() => void library.refetch()}>
-                  Retry library search
+                  {t('Retry library search')}
                 </button>
               )}
               {!allPlacements && (
@@ -373,7 +396,7 @@ export function HymnPicker({
                   className="button secondary"
                   onClick={(event) => refineSearch(event, () => setAllPlacements(true))}
                 >
-                  Search all placements
+                  {t('Search all placements')}
                 </button>
               )}
               {allPlacements && (language || genre) && (
@@ -386,7 +409,7 @@ export function HymnPicker({
                     })
                   }
                 >
-                  Clear language and genre filters
+                  {t('Clear language and genre filters')}
                 </button>
               )}
             </div>
@@ -396,12 +419,13 @@ export function HymnPicker({
               className="picker-table-scroll picker-result-scroll"
               tabIndex={0}
               role="region"
-              aria-label="Hymn choices"
+              aria-label={t('Hymn choices')}
             >
               <table className="picker-table">
                 <caption className="sr-only">
-                  Hymn suggestions. Season matches and any-season hymns come first, then the
-                  selected column order.
+                  {t(
+                    'Hymn suggestions. Season matches and any-season hymns come first, then the selected column order.',
+                  )}
                 </caption>
                 <colgroup>
                   {[
@@ -433,10 +457,10 @@ export function HymnPicker({
                         }
                       >
                         <button
-                          aria-label={`Sort by ${label}`}
+                          aria-label={t('Sort by {{value0}}', { value0: message(label) })}
                           onClick={() => changeOrdering(ordering === value ? `-${value}` : value)}
                         >
-                          {label}{' '}
+                          {message(label)}{' '}
                           <span aria-hidden="true">
                             {ordering === value ? '↑' : ordering === `-${value}` ? '↓' : '↕'}
                           </span>
@@ -444,7 +468,7 @@ export function HymnPicker({
                       </th>
                     ))}
                     <th scope="col">
-                      <span className="sr-only">Add hymn</span>
+                      <span className="sr-only">{t('Add hymn')}</span>
                     </th>
                   </tr>
                 </thead>
@@ -460,7 +484,7 @@ export function HymnPicker({
                         <p className="tiny">{categoryNames(hymn.placements)}</p>
                         {extraMetadata(hymn) && <p className="tiny">{extraMetadata(hymn)}</p>}
                       </td>
-                      <td title={hymn.language.name}>{hymn.language.name}</td>
+                      <td title={categoryName(hymn.language)}>{categoryName(hymn.language)}</td>
                       <td title={seasonLabel(hymn)}>{seasonLabel(hymn)}</td>
                       <td title={categoryNames(hymn.genres)}>{categoryNames(hymn.genres)}</td>
                       <td title={categoryNames(hymn.tags)}>{categoryNames(hymn.tags)}</td>
@@ -480,7 +504,7 @@ export function HymnPicker({
           ) : (
             <ul
               className="picker-results picker-result-scroll"
-              aria-label="Hymn choices"
+              aria-label={t('Hymn choices')}
               tabIndex={0}
             >
               {query.data?.results.map((hymn) => (
@@ -488,13 +512,14 @@ export function HymnPicker({
                   <div>
                     <strong dir="auto">{hymn.title}</strong>
                     <p className="tiny">
-                      {hymn.language.name} · {categoryNames(hymn.placements)} · {seasonLabel(hymn)}
+                      {categoryName(hymn.language)} · {categoryNames(hymn.placements)} ·{' '}
+                      {seasonLabel(hymn)}
                     </p>
                     <p className="tiny picker-metadata">
                       {[
-                        ...hymn.genres.map((row) => row.name),
-                        ...hymn.tags.map((row) => row.name),
-                        hymn.default_key ? `Key ${hymn.default_key}` : null,
+                        ...hymn.genres.map((row) => categoryName(row)),
+                        ...hymn.tags.map((row) => categoryName(row)),
+                        hymn.default_key ? t('Key {{value0}}', { value0: hymn.default_key }) : null,
                         hymn.estimated_duration_minutes
                           ? `${Number(hymn.estimated_duration_minutes)} min`
                           : null,
@@ -518,18 +543,20 @@ export function HymnPicker({
               disabled={!query.data?.previous}
               onClick={() => setPage((value) => value - 1)}
             >
-              Previous
+              {t('Previous')}
             </button>
-            <span>Page {page}</span>
+            <span>
+              {t('Page')} {page}
+            </span>
             <button
               className="button secondary"
               disabled={!query.data?.next}
               onClick={() => setPage((value) => value + 1)}
             >
-              Next
+              {t('Next')}
             </button>
             <button className="button secondary" onClick={closePicker}>
-              Close picker
+              {t('Close picker')}
             </button>
           </div>
         </>

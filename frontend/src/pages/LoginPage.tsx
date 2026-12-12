@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/useLocale';
+import { t, message } from '../i18n/core';
 /** Accessible credentials form: preserves input on failures and never logs passwords. */
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -12,6 +14,7 @@ import { AuthActions } from '../components/AuthActions';
 import { FloatingNotice } from '../components/FloatingNotice';
 import { PasswordInput } from '../components/PasswordInput';
 import { PublicLinks } from '../components/PublicLinks';
+import { LanguageSelector } from '../components/LanguageSelector';
 
 const credentialsSchema = z.object({
   username: z.string().trim().min(1),
@@ -20,6 +23,7 @@ const credentialsSchema = z.object({
 type Credentials = z.infer<typeof credentialsSchema>;
 
 export function LoginPage() {
+  useLocale();
   const session = useSession();
   const location = useLocation();
   const navigate = useNavigate();
@@ -65,14 +69,14 @@ export function LoginPage() {
       for (const issue of parsed.error.issues) {
         const field = issue.path[0];
         if (field === 'username' || field === 'password')
-          setError(field, { message: 'This field is required.' }, { shouldFocus: true });
+          setError(field, { message: t('This field is required.') }, { shouldFocus: true });
       }
       return;
     }
     try {
       session.acceptUser(await signIn(parsed.data.username, parsed.data.password));
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : 'Unable to sign in. Try again.');
+      setFailure(error instanceof Error ? error.message : t('Unable to sign in. Try again.'));
       if (error instanceof ApiError) {
         for (const field of ['username', 'password'] as const) {
           const messages = error.fields[field];
@@ -91,25 +95,27 @@ export function LoginPage() {
           <span className="mark" aria-hidden="true">
             ♪
           </span>{' '}
-          Choralation
+          {t('Choralation')}
         </div>
         <div className="welcome-copy">
-          <p className="eyebrow">For your church music team</p>
+          <p className="eyebrow">{t('For your church music team')}</p>
           <h1 id="welcome-title">
-            Make room for <br />
-            meaningful music.
+            {t('Make room for')}
+            <br />
+            {t('meaningful music.')}
           </h1>
-          <p>A shared home for the hymns you love and the Masses you prepare together.</p>
+          <p>{t('A shared home for the hymns you love and the Masses you prepare together.')}</p>
         </div>
-        <p className="panel-caption">Thoughtful choices. A familiar rhythm.</p>
+        <p className="panel-caption">{t('Thoughtful choices. A familiar rhythm.')}</p>
       </section>
       <section className="login-side" aria-labelledby="login-title">
         <div className="login-card">
-          <p className="eyebrow">Welcome back</p>
+          <LanguageSelector />
+          <p className="eyebrow">{t('Welcome back')}</p>
           <h2 id="login-title" ref={heading} tabIndex={-1}>
-            Sign in to your workspace
+            {t('Sign in to your workspace')}
           </h2>
-          <p className="muted">Sign in with your email or username.</p>
+          <p className="muted">{t('Sign in with your email or username.')}</p>
           {(passwordUpdated || expired) && (
             <FloatingNotice
               dismiss={() => {
@@ -120,12 +126,12 @@ export function LoginPage() {
               }}
             >
               {passwordUpdated
-                ? 'Password updated. Sign in with your new password.'
-                : 'Your session ended. Sign in again to continue.'}
+                ? t('Password updated. Sign in with your new password.')
+                : t('Your session ended. Sign in again to continue.')}
             </FloatingNotice>
           )}
           <form onSubmit={handleSubmit(submit)} noValidate>
-            <label htmlFor="username">Email or username</label>
+            <label htmlFor="username">{t('Email or username')}</label>
             <input
               id="username"
               autoComplete="username"
@@ -133,24 +139,24 @@ export function LoginPage() {
               spellCheck={false}
               aria-invalid={Boolean(errors.username)}
               aria-describedby={errors.username ? 'username-error' : undefined}
-              {...register('username', { required: 'Enter your username.' })}
+              {...register('username', { required: t('Enter your username.') })}
             />
             {errors.username && (
               <p id="username-error" className="field-error">
-                {errors.username.message}
+                {message(errors.username.message)}
               </p>
             )}
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">{t('Password')}</label>
             <PasswordInput
               id="password"
               autoComplete="current-password"
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? 'password-error' : undefined}
-              {...register('password', { required: 'Enter your password.' })}
+              {...register('password', { required: t('Enter your password.') })}
             />
             {errors.password && (
               <p id="password-error" className="field-error">
-                {errors.password.message}
+                {message(errors.password.message)}
               </p>
             )}
             {failure && (
@@ -166,9 +172,11 @@ export function LoginPage() {
           </form>
           <p className="account-help">
             {config.data?.password_reset_enabled ? (
-              <Link to="/forgot-password">Forgot password?</Link>
+              <Link to="/forgot-password">{t('Forgot password?')}</Link>
             ) : (
-              <a href="mailto:tofi.lattouf@gmail.com">Need help signing in? Contact support</a>
+              <a href="mailto:tofi.lattouf@gmail.com">
+                {t('Need help signing in? Contact support')}
+              </a>
             )}
           </p>
           <PublicLinks />

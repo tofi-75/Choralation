@@ -1,3 +1,6 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t } from '../../i18n/core';
+import { categoryName } from '../../i18n/categories';
 import type { Hymn } from '../../api/library';
 
 export function HymnMusicalSummary({
@@ -7,26 +10,27 @@ export function HymnMusicalSummary({
   hymn: Hymn;
   showLanguage?: boolean;
 }) {
+  useLocale();
   const voices = hymn.is_polyphonic ? hymn.voices.length || '-' : 1;
   return (
-    <span className="hymn-musical-summary" aria-label="Musical details">
-      {showLanguage && <bdi>{hymn.language.name}</bdi>}
+    <span className="hymn-musical-summary" aria-label={t('Musical details')}>
+      {showLanguage && <bdi>{categoryName(hymn.language)}</bdi>}
       <span>
-        Key{' '}
+        {t('Key')}{' '}
         <strong>
           <bdi>{hymn.default_key || '—'}</bdi>
         </strong>
       </span>
       <span>
-        Tempo{' '}
+        {t('Tempo')}{' '}
         <strong>
           <bdi>{hymn.tempo || '—'}</bdi>
         </strong>
       </span>
       <span>
-        Voices <strong>{voices}</strong>
+        {t('Voices')} <strong>{voices}</strong>
       </span>
-      {showLanguage && !hymn.is_active && <span>Inactive hymn retained</span>}
+      {showLanguage && !hymn.is_active && <span>{t('Inactive hymn retained')}</span>}
     </span>
   );
 }

@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/useLocale';
+import { t } from '../i18n/core';
 import { Link } from 'react-router';
 
 export function AuthActions({
@@ -9,9 +11,10 @@ export function AuthActions({
   pending?: boolean;
   registrationAvailable?: boolean;
 }) {
+  useLocale();
   const signingIn = mode === 'login';
-  const submitLabel = signingIn ? 'Sign in' : 'Create account';
-  const pendingLabel = signingIn ? 'Signing in…' : 'Creating…';
+  const submitLabel = signingIn ? t('Sign in') : t('Create account');
+  const pendingLabel = signingIn ? t('Signing in…') : 'Creating…';
   return (
     <div className="auth-actions">
       {(signingIn || registrationAvailable) && (
@@ -25,7 +28,7 @@ export function AuthActions({
           to={signingIn ? '/register' : '/login'}
           state={{ focusAuthHeading: true }}
         >
-          {signingIn ? 'Create account' : 'Sign in'}
+          {signingIn ? t('Create account') : t('Sign in')}
         </Link>
       )}
     </div>

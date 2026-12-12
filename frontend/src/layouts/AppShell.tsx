@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/useLocale';
+import { message, t } from '../i18n/core';
 /** Responsive protected shell exposes only implemented routes; mobile menu traps focus. */
 import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useRef, useState } from 'react';
@@ -21,6 +23,7 @@ const mainLinks = [
 ];
 
 export function AppShell() {
+  useLocale();
   const session = useSession();
   const confirm = useConfirmation();
   const choir = useChoir();
@@ -57,13 +60,13 @@ export function AppShell() {
         key={path}
         className={({ isActive }) => `nav-item ${isActive ? 'current' : ''}`}
         to={path}
-        aria-label={label}
-        title={collapsed ? label : undefined}
+        aria-label={message(label)}
+        title={collapsed ? message(label) : undefined}
       >
         <span className="sidebar-nav-icon" aria-hidden="true">
           {icon}
         </span>
-        <span className="sidebar-nav-label">{label}</span>
+        <span className="sidebar-nav-label">{message(label)}</span>
       </NavLink>
     );
   }
@@ -72,7 +75,7 @@ export function AppShell() {
     return (
       <Dialog.Close asChild key={path}>
         <NavLink className="nav-item" to={path}>
-          {label}
+          {message(label)}
         </NavLink>
       </Dialog.Close>
     );
@@ -91,7 +94,7 @@ export function AppShell() {
       }
       session.clearSession();
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : 'Unable to sign out. Try again.');
+      setFailure(error instanceof Error ? error.message : t('Unable to sign out. Try again.'));
     } finally {
       setSigningOut(false);
     }
@@ -100,14 +103,14 @@ export function AppShell() {
   return (
     <div className={`app-layout ${collapsed ? 'sidebar-collapsed' : ''}`}>
       <a className="skip-link" href="#main-content">
-        Skip to content
+        {t('Skip to content')}
       </a>
-      <aside className="sidebar" aria-label="Workspace navigation">
+      <aside className="sidebar" aria-label={t('Workspace navigation')}>
         <div className="sidebar-brand">
           <button
             className="mark sidebar-toggle"
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={collapsed ? t('Expand sidebar') : t('Collapse sidebar')}
+            title={collapsed ? t('Expand sidebar') : t('Collapse sidebar')}
             aria-expanded={!collapsed}
             aria-controls="desktop-navigation"
             onClick={() => setCollapsed(!collapsed)}
@@ -115,23 +118,23 @@ export function AppShell() {
             <span aria-hidden="true">{collapsed ? '›' : '♪'}</span>
           </button>
           <Link className="wordmark sidebar-brand-name" to="/dashboard">
-            Choralation
+            {t('Choralation')}
           </Link>
         </div>
-        <nav id="desktop-navigation" aria-label="Main">
+        <nav id="desktop-navigation" aria-label={t('Main')}>
           <div>{mainLinks.map(desktopLink)}</div>
           <div className="account-nav-group">{desktopLink(settingsLink)}</div>
         </nav>
         <div className="sidebar-footer">
-          <p>Music for every gathering.</p>
-          <span className="tiny">Shared by your team.</span>
+          <p>{t('Music for every gathering.')}</p>
+          <span className="tiny">{t('Shared by your team.')}</span>
         </div>
       </aside>
       <div className="app-body">
         <header className="topbar">
           <div className="mobile-navigation">
             <Dialog.Root>
-              <Dialog.Trigger className="button secondary icon-button" aria-label="Menu">
+              <Dialog.Trigger className="button secondary icon-button" aria-label={t('Menu')}>
                 <svg
                   aria-hidden="true"
                   width="22"
@@ -148,25 +151,27 @@ export function AppShell() {
               <Dialog.Portal>
                 <Dialog.Overlay className="dialog-overlay" />
                 <Dialog.Content className="dialog-content workspace-menu">
-                  <Dialog.Title>Your workspace</Dialog.Title>
-                  <Dialog.Description>Navigate your team's shared workspace.</Dialog.Description>
-                  <nav aria-label="Mobile">
+                  <Dialog.Title>{t('Your workspace')}</Dialog.Title>
+                  <Dialog.Description>
+                    {t("Navigate your team's shared workspace.")}
+                  </Dialog.Description>
+                  <nav aria-label={t('Mobile')}>
                     <div>{mainLinks.map(mobileLink)}</div>
                     <div className="account-nav-group">{mobileLink(settingsLink)}</div>
                   </nav>
-                  <Dialog.Close className="button secondary">Close menu</Dialog.Close>
+                  <Dialog.Close className="button secondary">{t('Close menu')}</Dialog.Close>
                 </Dialog.Content>
               </Dialog.Portal>
             </Dialog.Root>
           </div>
           <label className="choir-selector">
-            <span className="sr-only">Active choir</span>
+            <span className="sr-only">{t('Active choir')}</span>
             <select
-              aria-label="Active choir"
+              aria-label={t('Active choir')}
               value={choir.active?.id ?? ''}
               onChange={(e) => void choir.select(e.target.value ? Number(e.target.value) : null)}
             >
-              <option value="">Choose a choir</option>
+              <option value="">{t('Choose a choir')}</option>
               {choir.choirs.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -205,12 +210,12 @@ export function AppShell() {
               <span className="account-name" dir="auto">
                 {session.user?.username}
               </span>
-              <span className="role-badge">{role}</span>
-              <span className="sr-only">Account menu</span>
+              <span className="role-badge">{message(role)}</span>
+              <span className="sr-only">{t('Account menu')}</span>
             </summary>
             <div className="account-dropdown">
               <Link to="/settings?tab=account" onClick={() => closeAccountMenu()}>
-                Account settings
+                {t('Account settings')}
               </Link>
               <button
                 type="button"
@@ -220,7 +225,7 @@ export function AppShell() {
                 }}
                 disabled={signingOut}
               >
-                {signingOut ? 'Signing out…' : 'Sign out'}
+                {signingOut ? t('Signing out…') : t('Sign out')}
               </button>
             </div>
           </details>

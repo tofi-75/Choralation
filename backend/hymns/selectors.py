@@ -19,12 +19,14 @@ from django.db.models import (
 )
 from django.db.models.expressions import RawSQL
 from django.db.models.functions import Lower
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 
 from choirs.access import is_admin
 from choirs.models import Membership
+from hymns.localization import category_label_expression
 from hymns.models import CATEGORY_TYPES, Hymn
 from hymns.usage import finalized_occurrences, with_usage
 
@@ -56,16 +58,16 @@ def validate_query(params, allowed: set[str]) -> None:
     errors = {}
     for name in params:
         if name not in allowed:
-            errors[name] = ["Unknown query parameter."]
+            errors[name] = [_("Unknown query parameter.")]
         elif len(params.getlist(name)) != 1:
-            errors[name] = ["Supply this parameter only once."]
+            errors[name] = [_("Supply this parameter only once.")]
     if errors:
         raise ValidationError(errors)
 
 
 def active_filter(queryset, value: str):
     if value not in {"true", "false", "all"}:
-        raise ValidationError({"is_active": ["Use true, false, or all."]})
+        raise ValidationError({"is_active": [_("Use true, false, or all.")]})
     return queryset if value == "all" else queryset.filter(is_active=value == "true")
 
 
@@ -129,17 +131,17 @@ def library_queryset(params, choir_id=None) -> QuerySet:
         or params.get("ordering", "title")
         in {"recently_used", "least_recently_used", "most_used", "least_used"}
     ):
-        raise ValidationError({"choir": ["Choose a choir to view usage statistics."]})
+        raise ValidationError({"choir": [_("Choose a choir to view usage statistics.")]})
     rows = active_filter(hymn_queryset(choir_id), params.get("is_active", "true"))
     for name, model in FILTER_TYPES.items():
         if name not in params:
             continue
         value = params[name]
         if not re.fullmatch(r"[1-9]\d*(,[1-9]\d*)*", value):
-            raise ValidationError({name: ["Supply comma-separated positive category IDs."]})
+            raise ValidationError({name: [_("Supply comma-separated positive category IDs.")]})
         ids = {int(item) for item in value.split(",")}
         if model.objects.filter(id__in=ids).count() != len(ids):
-            raise ValidationError({name: ["Unknown category ID."]})
+            raise ValidationError({name: [_("Unknown category ID.")]})
         rows = rows.filter(**{"language_id__in" if name == "languages" else f"{name}__id__in": ids})
     text = params.get("q", "").strip()
     if text:
@@ -152,6 +154,8 @@ def library_queryset(params, choir_id=None) -> QuerySet:
             "composer",
             "source_or_hymnal",
             "tags__name",
+            "tags__name_en",
+            "tags__name_ar",
         ):
             search |= Q(**{f"{name}__icontains": text})
         rows = rows.filter(search)
@@ -167,7 +171,7 @@ def library_queryset(params, choir_id=None) -> QuerySet:
         and "used_before" in dates
         and dates["used_after"] > dates["used_before"]
     ):
-        raise ValidationError({"used_before": ["End date must be on or after start date."]})
+        raise ValidationError({"used_before": [_("End date must be on or after start date.")]})
     occurrences = finalized_occurrences(choir_id).filter(hymn_id=OuterRef("pk"))
     bounded = occurrences
     for key, lookup in (("used_after", "gte"), ("used_before", "lte")):
@@ -179,7 +183,7 @@ def library_queryset(params, choir_id=None) -> QuerySet:
         rows = rows.filter(~Exists(occurrences.filter(mass__date__gte=dates["not_used_since"])))
     if "never_used" in params:
         if params["never_used"] not in {"true", "false"}:
-            raise ValidationError({"never_used": ["Use true or false."]})
+            raise ValidationError({"never_used": [_("Use true or false.")]})
         rows = (
             rows.filter(usage_count=0)
             if params["never_used"] == "true"
@@ -196,7 +200,7 @@ def library_queryset(params, choir_id=None) -> QuerySet:
     }
     column_fields = {
         "title": Lower("title"),
-        "language": Lower("language__name"),
+        "language": Lower(category_label_expression(CATEGORY_TYPES["languages"], "language__")),
         "key": Lower("default_key"),
         "duration": F("estimated_duration_minutes"),
     }
@@ -225,9 +229,11 @@ def library_queryset(params, choir_id=None) -> QuerySet:
             .values("hymn_id")
             .annotate(
                 label=StringAgg(
-                    Lower(f"{linked}__name"),
+                    Lower(category_label_expression(relation.remote_field.model, f"{linked}__")),
                     delimiter=", ",
-                    order_by=Lower(f"{linked}__name"),
+                    order_by=Lower(
+                        category_label_expression(relation.remote_field.model, f"{linked}__")
+                    ),
                 )
             )
             .values("label")
@@ -235,7 +241,7 @@ def library_queryset(params, choir_id=None) -> QuerySet:
         expression = Subquery(labels, output_field=CharField())
         if column == "seasons":
             expression = Case(
-                When(is_season_neutral=True, then=Value("any season")),
+                When(is_season_neutral=True, then=Value(str(_("Any season")).lower())),
                 default=expression,
                 output_field=CharField(),
             )
@@ -251,7 +257,13 @@ def library_queryset(params, choir_id=None) -> QuerySet:
             "id",
         ]
     if ordering not in orders:
-        raise ValidationError({"ordering": [f"Choose one of: {', '.join(LIBRARY_ORDERINGS)}."]})
+        raise ValidationError(
+            {
+                "ordering": [
+                    _("Choose one of: %(value0)s.") % {"value0": ", ".join(LIBRARY_ORDERINGS)}
+                ]
+            }
+        )
     rows = rows.order_by(*orders[ordering])
     if "preferred_season" in params:
         value = params["preferred_season"]
@@ -259,7 +271,9 @@ def library_queryset(params, choir_id=None) -> QuerySet:
             not re.fullmatch(r"[1-9]\d*", value)
             or not CATEGORY_TYPES["liturgical-seasons"].objects.filter(pk=value).exists()
         ):
-            raise ValidationError({"preferred_season": ["Supply one existing positive season ID."]})
+            raise ValidationError(
+                {"preferred_season": [_("Supply one existing positive season ID.")]}
+            )
         # A subquery avoids multiplying rows for multi-season hymns. Preference
         # changes ordering only; literal season filtering above stays unchanged.
         matching_ids = Hymn.objects.filter(
@@ -282,7 +296,7 @@ class LibraryPagination(PageNumberPagination):
             if name in request.query_params and not re.fullmatch(
                 r"[1-9]\d*", request.query_params[name]
             ):
-                raise ValidationError({name: ["Use a positive integer."]})
+                raise ValidationError({name: [_("Use a positive integer.")]})
         if request.query_params.get("page_size", "25") not in {"25", "50", "100"}:
-            raise ValidationError({"page_size": ["Choose 25, 50, or 100."]})
+            raise ValidationError({"page_size": [_("Choose 25, 50, or 100.")]})
         return super().paginate_queryset(queryset, request, view)

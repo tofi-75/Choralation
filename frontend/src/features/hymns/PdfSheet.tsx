@@ -1,3 +1,5 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t, horizontalDirection } from '../../i18n/core';
 /** Same-origin private PDFs, one bounded canvas at a time; no document scripts. */
 import * as Dialog from '@radix-ui/react-dialog';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -41,6 +43,7 @@ export default function PdfSheet({
   onHymnSwipe?: (direction: -1 | 1) => void;
 }) {
   const iphoneHomeScreen = useIPhoneHomeScreen();
+  useLocale();
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [pdfDocument, setPdfDocument] = useState<PDFDocumentProxy | null>(null);
@@ -177,9 +180,11 @@ export default function PdfSheet({
           movePage(delta);
           revealControls();
         }}
-        aria-label={delta === -1 ? 'Previous PDF page' : 'Next PDF page'}
+        aria-label={delta === -1 ? t('Previous PDF page') : t('Next PDF page')}
       >
-        {delta === -1 ? '‹' : '›'}
+        <span dir="ltr" aria-hidden="true">
+          {horizontalDirection(delta) === -1 ? '‹' : '›'}
+        </span>
       </button>
     );
   }
@@ -289,22 +294,22 @@ export default function PdfSheet({
       <div
         className="pdf-toolbar"
         role="toolbar"
-        aria-label="PDF controls"
+        aria-label={t('PDF controls')}
         onPointerDown={revealControls}
       >
-        <div className="pdf-zoom" role="group" aria-label="PDF zoom">
+        <div className="pdf-zoom" role="group" aria-label={t('PDF zoom')}>
           <button
             className="button secondary"
-            aria-label="Zoom out"
+            aria-label={t('Zoom out')}
             disabled={zoom <= 0.5}
             onClick={() => changeZoom(-0.25)}
           >
             −
           </button>
-          <output aria-label="Zoom relative to fit">{Math.round(zoom * 100)}%</output>
+          <output aria-label={t('Zoom relative to fit')}>{Math.round(zoom * 100)}%</output>
           <button
             className="button secondary"
-            aria-label="Zoom in"
+            aria-label={t('Zoom in')}
             disabled={zoom >= 3}
             onClick={() => changeZoom(0.25)}
           >
@@ -312,8 +317,8 @@ export default function PdfSheet({
           </button>
           <button
             className="button secondary pdf-fit"
-            aria-label={fit === 'height' ? 'Fit to width' : 'Fit to height'}
-            title={fit === 'height' ? 'Fit to width' : 'Fit to length (whole page)'}
+            aria-label={fit === 'height' ? t('Fit to width') : t('Fit to height')}
+            title={fit === 'height' ? t('Fit to width') : t('Fit to length (whole page)')}
             onClick={() => {
               setFit(fit === 'height' ? 'width' : 'height');
               setZoom(1);
@@ -340,15 +345,15 @@ export default function PdfSheet({
         </div>
         {pdfDocument && (
           <span className="pdf-page-count" aria-live="polite" aria-atomic="true">
-            Page {page} / {pdfDocument.numPages}
+            {t('Page {{position}} / {{total}}', { position: page, total: pdfDocument.numPages })}
           </span>
         )}
         <a
           className="button secondary"
           href={url}
           download
-          aria-label="Download PDF"
-          title="Download PDF"
+          aria-label={t('Download PDF')}
+          title={t('Download PDF')}
         >
           ↓
         </a>
@@ -356,8 +361,8 @@ export default function PdfSheet({
           <Dialog.Close
             ref={closeButton}
             className="button secondary"
-            aria-label="Exit PDF fullscreen"
-            title="Exit fullscreen"
+            aria-label={t('Exit PDF fullscreen')}
+            title={t('Exit fullscreen')}
           >
             ✕
           </Dialog.Close>
@@ -365,8 +370,8 @@ export default function PdfSheet({
           <button
             className="button secondary"
             onClick={openFullscreen}
-            aria-label="Fullscreen"
-            title="Fullscreen"
+            aria-label={t('Fullscreen')}
+            title={t('Fullscreen')}
           >
             ⛶
           </button>
@@ -378,6 +383,11 @@ export default function PdfSheet({
           if (!sideNavigation || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
             return;
           if (
+            event.target instanceof Element &&
+            event.target.closest('input, select, textarea, [contenteditable="true"]')
+          )
+            return;
+          if (
             !expanded &&
             event.target !== container &&
             !(event.target instanceof Element && event.target.closest('.pdf-side-page'))
@@ -386,20 +396,21 @@ export default function PdfSheet({
           if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
             event.preventDefault();
             event.stopPropagation();
-            movePage(event.key === 'ArrowRight' ? 1 : -1);
+            movePage(horizontalDirection(event.key === 'ArrowRight' ? 1 : -1));
           }
         }}
       >
         {hasPages && pageButton(-1)}
         <div
           className="pdf-viewport"
+          dir="ltr"
           data-page-swipes={canSwipePages}
           data-zoomed={zoom > 1}
           ref={setContainer}
           aria-busy={rendering}
           tabIndex={0}
           role="region"
-          aria-label="Sheet music viewport"
+          aria-label={t('Sheet music viewport')}
           onPointerDown={(event) => {
             if (!canSwipePages || event.pointerType !== 'pen') return;
             if (!event.isPrimary) {
@@ -417,7 +428,7 @@ export default function PdfSheet({
             const dy = event.clientY - start.y;
             if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
               ignoreClickUntil.current = performance.now() + 500;
-              movePage(dx < 0 ? 1 : -1);
+              movePage(horizontalDirection(dx < 0 ? 1 : -1));
               revealControls();
             }
           }}
@@ -435,13 +446,13 @@ export default function PdfSheet({
             revealControls();
             const box = viewport.getBoundingClientRect();
             const position = (event.clientX - box.left) / box.width;
-            if (position < 1 / 3) movePage(-1);
-            else if (position > 2 / 3) movePage(1);
+            if (position < 1 / 3) movePage(horizontalDirection(-1));
+            else if (position > 2 / 3) movePage(horizontalDirection(1));
           }}
         >
           {rendering && (
             <p className="pdf-loading" role="status">
-              Loading sheet music…
+              {t('Loading sheet music…')}
             </p>
           )}
           <div className="pdf-page-frame">
@@ -449,19 +460,25 @@ export default function PdfSheet({
               <canvas
                 ref={setCanvas}
                 role="img"
-                aria-label={`${title}, sheet music page ${page}`}
+                aria-label={t('{{value0}}, sheet music page {{value1}}', {
+                  value0: title,
+                  value1: page,
+                })}
               />
             ) : (
               <button
                 className="pdf-preview"
                 ref={previewButton}
                 onClick={openFullscreen}
-                aria-label={`Open ${title} PDF fullscreen`}
+                aria-label={t('Open {{value0}} PDF fullscreen', { value0: title })}
               >
                 <canvas
                   ref={setCanvas}
                   role="img"
-                  aria-label={`${title}, sheet music page ${page}`}
+                  aria-label={t('{{value0}}, sheet music page {{value1}}', {
+                    value0: title,
+                    value1: page,
+                  })}
                 />
               </button>
             )}
@@ -510,13 +527,20 @@ export default function PdfSheet({
               onKeyDown={(event) => {
                 event.stopPropagation();
                 if (!pdfDocument || event.altKey || event.ctrlKey || event.metaKey) return;
+                if (
+                  event.target instanceof Element &&
+                  event.target.closest('input, select, textarea, [contenteditable="true"]')
+                )
+                  return;
                 if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
                   event.preventDefault();
-                  movePage(event.key === 'ArrowRight' ? 1 : -1);
+                  movePage(horizontalDirection(event.key === 'ArrowRight' ? 1 : -1));
                 }
               }}
             >
-              <Dialog.Title className="sr-only">{title} · PDF</Dialog.Title>
+              <Dialog.Title className="sr-only">
+                <bdi>{title}</bdi> {t('· PDF')}
+              </Dialog.Title>
               {iphoneHomeScreen ? (
                 <header className="iphone-pdf-header">
                   <ReaderDismissHandle onClose={closeFullscreen} />
