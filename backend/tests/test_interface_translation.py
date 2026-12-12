@@ -79,7 +79,13 @@ def test_language_preference_is_partial_strict_and_does_not_upgrade_access(setti
     assert APIClient().patch(path, {"ui_language": "ar"}, format="json").status_code == 403
 
 
-def test_public_language_and_cookie_do_not_override_a_tab_api_header():
+def test_public_language_and_cookie_do_not_override_a_tab_api_header(settings, tmp_path):
+    # Unit rendering must also work in a fresh checkout without collectstatic.
+    settings.STATIC_ROOT = tmp_path / "uncollected-static"
+    settings.STORAGES = {
+        **settings.STORAGES,
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
     client = Client()
     response = client.get("/about?ui_language=ar")
     assert response.status_code == 200
