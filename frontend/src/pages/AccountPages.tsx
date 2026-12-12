@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/useLocale';
+import { message, t } from '../i18n/core';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
@@ -21,6 +23,7 @@ import { PasswordInput } from '../components/PasswordInput';
 import { PublicLinks } from '../components/PublicLinks';
 import { PasswordStrength, passwordRequirements } from '../components/PasswordStrength';
 import { UsernameField } from '../components/UsernameField';
+import { LanguageSelector } from '../components/LanguageSelector';
 
 function accountError(error: unknown) {
   return error instanceof ApiError
@@ -32,7 +35,7 @@ function accountError(error: unknown) {
       ].join(' ')
     : error instanceof Error
       ? error.message
-      : 'Please try again.';
+      : t('Please try again.');
 }
 
 function PasswordField({
@@ -44,12 +47,13 @@ function PasswordField({
   label: string;
   confirmation?: boolean;
 }) {
+  useLocale();
   const id = useId();
   const [password, setPassword] = useState('');
   const newPassword = !confirmation && name !== 'current_password';
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{message(label)}</label>
       <PasswordInput
         id={id}
         name={name}
@@ -61,7 +65,9 @@ function PasswordField({
           setPassword(value);
           event.currentTarget.setCustomValidity(
             newPassword && !passwordRequirements(value).every((rule) => rule.met)
-              ? 'Use at least 8 characters, one uppercase letter (A–Z), one number and one symbol.'
+              ? t(
+                  'Use at least 8 characters, one uppercase letter (A–Z), one number and one symbol.',
+                )
               : '',
           );
         }}
@@ -80,9 +86,12 @@ function PasswordField({
 
 export function AccountPages({
   mode,
+  showLanguageSelector = true,
 }: {
   mode: 'register' | 'verify' | 'forgot' | 'reset' | 'account';
+  showLanguageSelector?: boolean;
 }) {
+  useLocale();
   const session = useSession();
   const location = useLocation();
   const navigate = useNavigate();
@@ -160,11 +169,11 @@ export function AccountPages({
       window.dispatchEvent(new Event('choralation:session-refresh'));
   }, [config.data?.email_verification_enabled, session.user?.verification_required]);
   const title = {
-    register: 'Create your account',
-    verify: 'Verify your email',
-    forgot: 'Forgot password',
-    reset: 'Choose a new password',
-    account: 'Account settings',
+    register: t('Create your account'),
+    verify: t('Verify your email'),
+    forgot: t('Forgot password'),
+    reset: t('Choose a new password'),
+    account: t('Account settings'),
   }[mode];
   const Container = mode === 'account' ? 'div' : 'main';
   const emailPage = mode === 'verify' || mode === 'forgot' || mode === 'reset';
@@ -176,30 +185,32 @@ export function AccountPages({
     return (
       <main className="account-page">
         <section className="form-section account-card">
-          <p className="eyebrow">Choralation</p>
-          <h1>{mode === 'verify' ? 'Email verification' : 'Account recovery'}</h1>
+          <p className="eyebrow">{t('Choralation')}</p>
+          <h1>{mode === 'verify' ? t('Email verification') : t('Account recovery')}</h1>
           {config.isPending ? (
-            <p role="status">Checking account options…</p>
+            <p role="status">{t('Checking account options…')}</p>
           ) : config.error ? (
             <>
-              <p role="alert">Unable to load account options.</p>
+              <p role="alert">{t('Unable to load account options.')}</p>
               <button className="button secondary" onClick={() => void config.refetch()}>
-                Retry
+                {t('Retry')}
               </button>
             </>
           ) : (
             <>
               <p>
                 {mode === 'verify'
-                  ? 'Email verification is not required right now. This link will not sign you in.'
-                  : 'Email password recovery is currently unavailable.'}
+                  ? t(
+                      'Email verification is not required right now. This link will not sign you in.',
+                    )
+                  : t('Email password recovery is currently unavailable.')}
               </p>
               <p>
-                For help accessing your account, contact{' '}
-                <a href="mailto:tofi.lattouf@gmail.com">tofi.lattouf@gmail.com</a>.
+                {t('For help accessing your account, contact')}{' '}
+                <a href="mailto:tofi.lattouf@gmail.com">{t('tofi.lattouf@gmail.com')}</a>.
               </p>
               <Link className="button primary" to={session.user ? '/dashboard' : '/login'}>
-                {session.user ? 'Go to Home' : 'Sign in'}
+                {session.user ? t('Go to Home') : t('Sign in')}
               </Link>
             </>
           )}
@@ -228,6 +239,7 @@ export function AccountPages({
   }
   return (
     <Container className={mode === 'account' ? 'account-settings' : 'account-page'}>
+      {showLanguageSelector && <LanguageSelector />}
       <section className="form-section account-card">
         {mode !== 'account' && mode !== 'register' && (
           <Link
@@ -235,37 +247,39 @@ export function AccountPages({
             to={session.user && !session.user.verification_required ? '/dashboard' : '/login'}
             state={verificationReturn}
           >
-            ← {session.user && !session.user.verification_required ? 'Home' : 'Sign in'}
+            ← {session.user && !session.user.verification_required ? t('Home') : t('Sign in')}
           </Link>
         )}
         {mode === 'account' ? (
-          <h2>{title}</h2>
+          <h2>{message(title)}</h2>
         ) : (
           <>
-            <p className="eyebrow">Choralation</p>
+            <p className="eyebrow">{t('Choralation')}</p>
             <h1 ref={heading} tabIndex={mode === 'register' ? -1 : undefined}>
-              {title}
+              {message(title)}
             </h1>
           </>
         )}
         {mode === 'account' && session.user?.role !== 'Admin' && <ManagerAccessPanel />}
         {error && !errorNoticeClosed && (
           <FloatingNotice error dismiss={() => setErrorNoticeClosed(true)}>
-            {error}
+            {message(error)}
           </FloatingNotice>
         )}
-        {notice && <FloatingNotice dismiss={() => setNotice('')}>{notice}</FloatingNotice>}
+        {notice && <FloatingNotice dismiss={() => setNotice('')}>{message(notice)}</FloatingNotice>}
         {mode === 'register' && (
           <>
-            {config.isPending && <p role="status">Checking registration…</p>}
+            {config.isPending && <p role="status">{t('Checking registration…')}</p>}
             {config.error && (
               <p role="alert">
-                {config.error.message}
-                <button onClick={() => void config.refetch()}>Retry</button>
+                {message(config.error.message)}
+                <button onClick={() => void config.refetch()}>{t('Retry')}</button>
               </p>
             )}
             {config.data && !config.data.registration_enabled && (
-              <p className="notice">Registration is not open yet. Please check back later.</p>
+              <p className="notice">
+                {t('Registration is not open yet. Please check back later.')}
+              </p>
             )}
             {config.data?.registration_enabled && (
               <form
@@ -286,15 +300,15 @@ export function AccountPages({
               >
                 <UsernameField />
                 <label className="field">
-                  Email
+                  {t('Email')}
                   <input name="email" type="email" required autoComplete="email" />
                 </label>
                 <PasswordField name="password" label="Password" />
                 <PasswordField name="confirmation" label="Confirm password" confirmation />
                 <p className="tiny muted">
-                  Choose a strong password.
+                  {t('Choose a strong password.')}
                   {config.data?.email_verification_enabled &&
-                    ' You’ll verify your email before accessing the app.'}
+                    t(' You’ll verify your email before accessing the app.')}
                 </p>
                 <AuthActions mode="register" pending={pending} />
               </form>
@@ -308,10 +322,12 @@ export function AccountPages({
           <>
             {token ? (
               <>
-                {pending && <p role="status">Verifying your email and signing you in…</p>}
+                {pending && <p role="status">{t('Verifying your email and signing you in…')}</p>}
                 {error && (
                   <>
-                    <p>This link could not be completed. You can retry or request a new link.</p>
+                    <p>
+                      {t('This link could not be completed. You can retry or request a new link.')}
+                    </p>
                     <button
                       className="button primary"
                       disabled={pending}
@@ -322,7 +338,7 @@ export function AccountPages({
                         })
                       }
                     >
-                      Retry verification
+                      {t('Retry verification')}
                     </button>
                     {session.user && (
                       <button
@@ -337,7 +353,7 @@ export function AccountPages({
                           })
                         }
                       >
-                        Sign out and verify this account
+                        {t('Sign out and verify this account')}
                       </button>
                     )}
                     <Link
@@ -348,24 +364,25 @@ export function AccountPages({
                         setError('');
                       }}
                     >
-                      Request a new verification link
+                      {t('Request a new verification link')}
                     </Link>
                   </>
                 )}
               </>
             ) : !session.user ? (
               <p>
-                Sign in to the account that requested this verification link.{' '}
+                {t('Sign in to the account that requested this verification link.')}{' '}
                 <Link to="/login" state={verificationReturn}>
-                  Sign in
+                  {t('Sign in')}
                 </Link>
               </p>
             ) : (
               <>
-                <p>Verify an email address to access your choirs and the hymn library.</p>
+                <p>{t('Verify an email address to access your choirs and the hymn library.')}</p>
                 {session.user.email_verified ? (
                   <p className="notice">
-                    Your email is verified. <Link to="/dashboard">Continue</Link>
+                    {t('Your email is verified.')}
+                    <Link to="/dashboard">{t('Continue')}</Link>
                   </p>
                 ) : (
                   <>
@@ -380,7 +397,7 @@ export function AccountPages({
                       }}
                     >
                       <label className="field">
-                        Email address
+                        {t('Email address')}
                         <input
                           name="email"
                           type="email"
@@ -390,11 +407,11 @@ export function AccountPages({
                         />
                       </label>
                       <button className="button secondary" disabled={pending}>
-                        Save email and send link
+                        {t('Save email and send link')}
                       </button>
                     </form>
                     <p className="tiny muted">
-                      Check your inbox and spam folder. Links expire after 24 hours.
+                      {t('Check your inbox and spam folder. Links expire after 24 hours.')}
                     </p>
                   </>
                 )}
@@ -409,7 +426,7 @@ export function AccountPages({
                     })
                   }
                 >
-                  Sign out
+                  {t('Sign out')}
                 </button>
               </>
             )}
@@ -423,13 +440,13 @@ export function AccountPages({
               void run(async () => setNotice((await requestReset(String(f.get('email')))).detail));
             }}
           >
-            <p>We’ll send a reset link if this address belongs to a verified account.</p>
+            <p>{t('We’ll send a reset link if this address belongs to a verified account.')}</p>
             <label className="field">
-              Email
+              {t('Email')}
               <input type="email" name="email" required autoComplete="email" />
             </label>
             <button className="button primary" disabled={pending}>
-              Send reset link
+              {t('Send reset link')}
             </button>
           </form>
         )}
@@ -440,7 +457,8 @@ export function AccountPages({
               const f = new FormData(e.currentTarget);
               void run(async () => {
                 const password = String(f.get('password'));
-                if (password !== f.get('confirmation')) throw new Error('Passwords do not match.');
+                if (password !== f.get('confirmation'))
+                  throw new Error(t('Passwords do not match.'));
                 if (mode === 'reset') await resetPassword(token, password);
                 else await changePassword(String(f.get('current_password')), password);
                 session.clearSession();
@@ -456,14 +474,15 @@ export function AccountPages({
             )}
             {mode === 'reset' && !token ? (
               <p className="notice">
-                Open the link from your email. <Link to="/forgot-password">Request a new link</Link>
+                {t('Open the link from your email.')}
+                <Link to="/forgot-password">{t('Request a new link')}</Link>
               </p>
             ) : (
               <>
                 <PasswordField name="password" label="New password" />
                 <PasswordField name="confirmation" label="Confirm new password" confirmation />
                 <button className="button primary" disabled={pending}>
-                  Update password
+                  {t('Update password')}
                 </button>
               </>
             )}

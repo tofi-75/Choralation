@@ -14,6 +14,8 @@ from hymns.uploads import pdf_upload_path, validate_pdf
 
 class Category(models.Model):
     name = models.CharField(max_length=150)
+    name_en = models.CharField(max_length=150, null=True, blank=True)
+    name_ar = models.CharField(max_length=150, null=True, blank=True)
     slug = models.SlugField(max_length=180, unique=True)
     description = models.TextField(null=True, blank=True)
     is_active = models.BooleanField(default=True)

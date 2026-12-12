@@ -1,3 +1,5 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t, message } from '../../i18n/core';
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -25,6 +27,7 @@ export const useChoir = () => useContext(Context);
 export const choirStorageKey = (userId?: number) => `choralation-choir-${userId}`;
 
 export function ChoirProvider({ children }: { children: ReactNode }) {
+  useLocale();
   const client = useQueryClient();
   const confirm = useConfirmation();
   const navigate = useNavigate();
@@ -96,13 +99,14 @@ export function ChoirProvider({ children }: { children: ReactNode }) {
   if (query.error)
     return (
       <section role="alert">
-        <p>{query.error.message}</p>
+        <p>{message(query.error.message)}</p>
         <button className="button secondary" onClick={() => void query.refetch()}>
-          Retry choirs
+          {t('Retry choirs')}
         </button>
       </section>
     );
-  if (query.isPending || switching || id === undefined) return <p role="status">Loading choirs…</p>;
+  if (query.isPending || switching || id === undefined)
+    return <p role="status">{t('Loading choirs…')}</p>;
   return (
     <Context.Provider value={{ active, choirs: query.data ?? [], select, refresh: query.refetch }}>
       <div key={id ?? 'no-choir'}>{children}</div>

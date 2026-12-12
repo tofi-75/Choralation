@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { currentUser } from '../../api/auth';
 import type { User } from '../../api/auth';
 import { ApiError, clearCsrfToken } from '../../api/client';
+import { acceptLocaleIdentity } from '../../i18n/core';
 
 const sessionKey = ['session'] as const;
 // Account capabilities are public; removing their active query can strand signup/reset.
@@ -31,11 +32,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [signedOut, setSignedOut] = useState(false);
   const query = useQuery({
     queryKey: sessionKey,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       try {
-        return await currentUser();
+        const user = await currentUser(signal);
+        // Cancellation must also stop locale side effects from a late response.
+        if (!signal.aborted) acceptLocaleIdentity(user.id, user.ui_language ?? 'auto');
+        return user;
       } catch (error) {
-        if (error instanceof ApiError && error.code === 'not_authenticated') return null;
+        if (error instanceof ApiError && error.code === 'not_authenticated') {
+          if (!signal.aborted) acceptLocaleIdentity(null);
+          return null;
+        }
         throw error;
       }
     },
@@ -61,6 +68,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (query.data === null) {
+      acceptLocaleIdentity(null);
       clearCsrfToken();
       client.removeQueries({ predicate: privateQuery });
     }
@@ -89,6 +97,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         error: query.error,
         retry: () => void query.refetch(),
         acceptUser: (user) => {
+          acceptLocaleIdentity(user.id, user.ui_language ?? 'auto', true);
           setSignedOut(false);
           // Cancel an older /me refetch before publishing the newly signed-in user.
           void client.cancelQueries({ queryKey: sessionKey });
@@ -96,6 +105,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           client.setQueryData(sessionKey, user);
         },
         clearSession: () => {
+          acceptLocaleIdentity(null);
           setSignedOut(true);
           // An in-flight identity response must not restore the signed-out shell.
           void client.cancelQueries({ queryKey: sessionKey });

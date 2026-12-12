@@ -1,3 +1,6 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t } from '../../i18n/core';
+import { categoryName } from '../../i18n/categories';
 import { useChoirQuery } from '../choirs/useChoirQuery';
 /** Expand one archived program on demand instead of loading every full program at once. */
 
@@ -5,6 +8,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { fetchMass } from '../../api/masses';
 export function ArchivedHymns({ id, count }: { id: number; count: number }) {
+  useLocale();
   const [open, setOpen] = useState(false);
   const program = useChoirQuery({
     queryKey: ['mass', String(id)],
@@ -13,15 +17,18 @@ export function ArchivedHymns({ id, count }: { id: number; count: number }) {
   });
   return (
     <details className="archived-program" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>Hymns ({count})</summary>
+      <summary>
+        {t('Hymns (')}
+        {count})
+      </summary>
       {open && (
         <>
-          {program.isPending && <p role="status">Loading hymns…</p>}
+          {program.isPending && <p role="status">{t('Loading hymns…')}</p>}
           {program.error && (
             <p role="alert">
-              Unable to load hymns.{' '}
+              {t('Unable to load hymns.')}{' '}
               <button className="text-button" onClick={() => void program.refetch()}>
-                Try again
+                {t('Try again')}
               </button>
             </p>
           )}
@@ -29,13 +36,13 @@ export function ArchivedHymns({ id, count }: { id: number; count: number }) {
             <ul className="archive-hymns">
               {program.data.program.map((row) => (
                 <li key={row.id}>
-                  <span className="muted">{row.placement.name}: </span>
+                  <span className="muted">{categoryName(row.placement)}: </span>
                   <Link to={`/hymns/${row.hymn.id}`} dir="auto">
                     {row.hymn.title}
                   </Link>
                 </li>
               ))}
-              {program.data.program.length === 0 && <li>Hymn not selected</li>}
+              {program.data.program.length === 0 && <li>{t('Hymn not selected')}</li>}
             </ul>
           )}
         </>

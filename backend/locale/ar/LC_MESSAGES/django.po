@@ -1,0 +1,702 @@
+# Draft Arabic: owner terminology/legal review required before release.
+msgid ""
+msgstr "Language: ar\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
+
+msgid "A Mass cannot be transferred between choirs."
+msgstr "لا يمكن نقل قداس بين الجوقات."
+
+msgid "A category with this name already exists."
+msgstr "يوجد تصنيف بهذا الاسم بالفعل."
+
+msgid "A changed placement set requires at least one active placement."
+msgstr "يجب أن تتضمّن مجموعة الأقسام المعدّلة قسماً نشطاً واحداً على الأقل."
+
+msgid "A shared home for the hymns you love and the Masses you prepare together."
+msgstr "مساحة مشتركة للتراتيل التي تحبّونها والقداديس التي تُعدّونها معاً."
+
+msgid "About"
+msgstr "حول التطبيق"
+
+msgid "About Choralation"
+msgstr "حول Choralation"
+
+msgid "Account not found."
+msgstr "لم يُعثر على الحساب."
+
+msgid "Accounts require email verification."
+msgstr "تتطلّب الحسابات التحقّق من البريد الإلكتروني."
+
+msgid "Advent & Christmas"
+msgstr "الميلاد"
+
+msgid "After ownership is confirmed, we can revoke access and remove personal account information. Shared choir programs and music may be retained without unnecessary account attribution. A last Choir Leader must arrange a replacement so that deleting an account does not leave a choir unmanaged. Private unpublished hymn copies and their files should be removed as part of an approved account-deletion request; shared approved hymns may be retained without unnecessary personal attribution. We will explain any retained information or limitation when responding."
+msgstr "بعد التأكّد من ملكية الحساب، يمكننا إلغاء الوصول وإزالة معلوماته الشخصية. قد نحتفظ ببرامج الجوقة والموسيقى المشتركة دون نسبة غير ضرورية إلى الحساب. يجب على آخر مدير للجوقة تعيين بديل كي لا تبقى الجوقة دون إدارة بعد حذف الحساب. ينبغي إزالة نسخ التراتيل الخاصة غير المنشورة وملفّاتها ضمن طلب حذف حساب مقبول؛ وقد نحتفظ بالتراتيل المشتركة المعتمدة دون نسبة شخصية غير ضرورية. سنوضّح في ردّنا أيّ معلومات نحتفظ بها أو أيّ قيود."
+
+msgid "Agnus Dei"
+msgstr "رفعة"
+
+msgid "An active hymn, active language and active placement are required before publication."
+msgstr "يجب أن تكون الترتيلة واللغة وأحد الأقسام نشطة قبل النشر."
+
+msgid "An app administrator must grant permission to create choirs."
+msgstr "يجب على مسؤول التطبيق منح صلاحية المدير العام."
+
+msgid "An unexpected error occurred."
+msgstr "حدث خطأ غير متوقّع."
+
+msgid "Another planner changed this Mass. Review the saved version before retrying."
+msgstr "غيّر مساعد آخر هذا القداس. راجع النسخة المحفوظة قبل المحاولة مجدداً."
+
+msgid "Any season"
+msgstr "أي زمن طقسي"
+
+msgid "Appoint another Choir Leader before removing the last leader."
+msgstr "عيّن مديرًا آخر للجوقة قبل إزالة آخر مدير."
+
+msgid "Arabic"
+msgstr "العربية"
+
+msgid "Authorized choir members and platform Admins can access that choir’s Mass programs. Choir Leaders manage membership requests and settings."
+msgstr "يمكن لأعضاء الجوقة المخوّلين ومسؤولي التطبيق الوصول إلى برامج قداديس تلك الجوقة. يتولّى مسؤولو الجوقة إدارة طلبات العضوية والإعدادات."
+
+msgid "Changes to this policy"
+msgstr "تغييرات هذه السياسة"
+
+msgid "Chant"
+msgstr "إنشاد"
+
+msgid "Choir creation permission updated. Existing choir roles are unchanged."
+msgstr "حُدّثت صلاحية المدير العام. لم تتغيّر الأدوار الحالية ضمن الجوقات."
+
+msgid "Choir not found."
+msgstr "لم يُعثر على الجوقة."
+
+msgid "Choirs and availability"
+msgstr "الجوقات وتوفّر الخدمة"
+
+msgid "Choirs keep their Masses, drafts and hymn usage separate. Membership requests are approved by a Choir Leader."
+msgstr "تحتفظ كل جوقة بقداديسها ومسوّداتها وإحصاءات استخدام تراتيلها بصورة منفصلة. يوافق مدير الجوقة على طلبات العضوية."
+
+msgid "Choose 25, 50, or 100."
+msgstr "اختر 25 أو 50 أو 100."
+
+msgid "Choose a PDF file (.pdf)."
+msgstr "اختر ملف PDF بامتداد .pdf."
+
+msgid "Choose a choir first."
+msgstr "اختر جوقة أولاً."
+
+msgid "Choose a choir to view usage statistics."
+msgstr "اختر جوقة لعرض إحصاءات الاستخدام."
+
+msgid "Choose a new password:\n%(url)s\n\nIf you did not request this, ignore this message. Never share this link."
+msgstr "اختر كلمة مرور جديدة:\n%(url)s\n\nإذا لم تطلب ذلك، فتجاهل هذه الرسالة. لا تشارك هذا الرابط مع أحد."
+
+msgid "Choose a nonempty PDF of at most 10 MB."
+msgstr "اختر ملف PDF غير فارغ بحجم لا يتجاوز 10 ميغابايت."
+
+msgid "Choose a preference to update."
+msgstr "اختر تفضيلاً لتحديثه."
+
+msgid "Choose a season or mark this hymn season-neutral."
+msgstr "اختر زمناً أو حدّد أن الترتيلة مناسبة لكل الأزمنة."
+
+msgid "Choose a valid IANA timezone."
+msgstr "اختر منطقة زمنية صالحة وفق IANA."
+
+msgid "Choose a valid choir."
+msgstr "اختر جوقة صالحة."
+
+msgid "Choose a valid, available username."
+msgstr "اختر اسم مستخدم صالحاً ومتاحاً."
+
+msgid "Choose an active language; an existing inactive language may be retained."
+msgstr "اختر لغة نشطة؛ يمكن الاحتفاظ باللغة غير النشطة المحفوظة سابقاً."
+
+msgid "Choose an active season or retain the saved season."
+msgstr "اختر زمناً نشطاً أو احتفظ بالزمن المحفوظ."
+
+msgid "Choose an active season."
+msgstr "اختر زمناً نشطاً."
+
+msgid "Choose an existing season."
+msgstr "اختر زمناً موجوداً."
+
+msgid "Choose another username."
+msgstr "اختر اسم مستخدم آخر."
+
+msgid "Choose approve or decline."
+msgstr "اختر approve أو decline."
+
+msgid "Choose at least one placement."
+msgstr "اختر قسماً واحداً على الأقل."
+
+msgid "Choose distinct active placements."
+msgstr "اختر أقساماً نشطة ومختلفة."
+
+msgid "Choose one of: %(value0)s."
+msgstr "اختر إحدى القيم التالية: %(value0)s."
+
+msgid "Choose replacement or removal, not both."
+msgstr "اختر الاستبدال أو الإزالة، ولا تختر كليهما."
+
+msgid "Choralation does not read inboxes, contacts or existing messages. It is an independent service and is not endorsed by Google."
+msgstr "لا يقرأ Choralation صناديق البريد أو جهات الاتصال أو الرسائل الموجودة. وهو خدمة مستقلة لا تحظى بتأييد Google."
+
+msgid "Choralation helps church music teams organize hymns, prepare Mass programs and collaborate within choirs."
+msgstr "يساعد Choralation فرق الموسيقى الكنسية على تنظيم التراتيل وإعداد برامج القداديس والتعاون ضمن الجوقات."
+
+msgid "Choralation is a church music planning app. Browse a shared hymn library, organize sheet music and lyrics, prepare Mass programs, and read the saved program in Focus mode."
+msgstr "Choralation تطبيق لتخطيط الموسيقى الكنسية. تصفّح مكتبة تراتيل مشتركة، ونظّم النوتات والنصوص، وأعدّ برامج القداديس، واقرأ البرنامج المحفوظ في وضع التركيز."
+
+msgid "Choralation is operated by Toufic Lattouf in Lebanon. For privacy, security, access, correction or deletion requests, email <a href=\"mailto:tofi.lattouf@gmail.com\">tofi.lattouf@gmail.com</a>. We aim to respond within 30 days after receiving a request and may need to verify that you own the account."
+msgstr "يدير توفيق لطّوف خدمة Choralation من لبنان. لطلبات الخصوصية أو الأمان أو الوصول أو التصحيح أو الحذف، راسل <a href=\"mailto:tofi.lattouf@gmail.com\">tofi.lattouf@gmail.com</a>. نسعى إلى الردّ خلال 30 يوماً من استلام الطلب، وقد نحتاج إلى التحقّق من ملكيتك للحساب."
+
+msgid "Choralation provides hymn organization and choir Mass planning. Keep your account details accurate and credentials private. Do not attempt to bypass permissions, impersonate others, send unsolicited messages through the service, or interfere with another user’s access."
+msgstr "يوفّر Choralation تنظيم التراتيل وتخطيط قداديس الجوقات. حافظ على دقّة بيانات حسابك وسرّية بيانات الدخول. لا تحاول تجاوز الصلاحيات أو انتحال هوية الآخرين أو إرسال رسائل غير مطلوبة عبر الخدمة أو عرقلة وصول مستخدم آخر."
+
+msgid "Closing"
+msgstr "الختام"
+
+msgid "Communion"
+msgstr "المناولة"
+
+msgid "Confirm this action first."
+msgstr "أكّد هذا الإجراء أولاً."
+
+msgid "Confirm your email:\n%(url)s\n\nIf you did not request this, ignore this message. Never share this link."
+msgstr "أكّد بريدك الإلكتروني:\n%(url)s\n\nإذا لم تطلب ذلك، فتجاهل هذه الرسالة. لا تشارك هذا الرابط مع أحد."
+
+msgid "Contact an administrator to change a verified email."
+msgstr "تواصل مع مسؤول التطبيق لتغيير بريد إلكتروني تمّ التحقّق منه."
+
+msgid "Contemporary"
+msgstr "معاصر"
+
+msgid "Cookies, security and your choices"
+msgstr "ملفّات تعريف الارتباط والأمان وخياراتك"
+
+msgid "Create an account"
+msgstr "إنشاء حساب"
+
+msgid "Create an account and sign in with your username or email and password. Email ownership is not verified in this release."
+msgstr "أنشئ حساباً وسجّل الدخول باسم المستخدم أو البريد الإلكتروني وكلمة المرور. لا يجري التحقّق من ملكية البريد الإلكتروني في هذا الإصدار."
+
+msgid "Each voice needs a distinct name."
+msgstr "يجب أن يكون لكل صوت اسم مختلف."
+
+msgid "Editing is temporarily paused for a backup or update. Your changes are still here; retry when editing resumes."
+msgstr "التعديل متوقف مؤقتاً لنسخ احتياطي أو تحديث. تغييراتك محفوظة؛ حاول مجدداً عند استئناف التعديل."
+
+msgid "Effective and last updated: 29 November 2026."
+msgstr "تاريخ السريان وآخر تحديث: 29 تشرين الثاني 2026."
+
+msgid "Email delivery is unavailable. Your account is safe; please try again later."
+msgstr "إرسال البريد غير متاح. حسابك آمن؛ حاول لاحقاً."
+
+msgid "Email verification and email password recovery are disabled for this release. We do not verify ownership of registration email addresses. Recovery is owner-assisted through the contact above; an unverified email alone does not prove account ownership."
+msgstr "التحقّق من البريد واستعادة كلمة المرور بالبريد معطّلان في هذا الإصدار. لا نتحقّق من ملكية عناوين بريد التسجيل. تتمّ الاستعادة بمساعدة مشغّل الخدمة عبر جهة الاتصال أعلاه؛ ولا يُثبت البريد غير المتحقّق منه وحده ملكية الحساب."
+
+msgid "Email verification and emailed password recovery are currently disabled. For account recovery, contact <a href=\"mailto:tofi.lattouf@gmail.com\">tofi.lattouf@gmail.com</a>."
+msgstr "التحقّق من البريد واستعادة كلمة المرور بالبريد معطّلان حالياً. لاستعادة الحساب، راسل <a href=\"mailto:tofi.lattouf@gmail.com\">tofi.lattouf@gmail.com</a>."
+
+msgid "Email-based verification and recovery are unavailable. Contact tofi.lattouf@gmail.com for help."
+msgstr "التحقّق واستعادة الحساب عبر البريد غير متاحين. للمساعدة، راسل tofi.lattouf@gmail.com."
+
+msgid "Enable polyphony or explicitly clear the voice list."
+msgstr "فعّل تعدّد الأصوات أو امسح قائمة الأصوات صراحةً."
+
+msgid "End date must be on or after start date."
+msgstr "يجب أن يكون تاريخ النهاية مساوياً لتاريخ البداية أو بعده."
+
+msgid "English"
+msgstr "الإنكليزية"
+
+msgid "Enter your email address first."
+msgstr "أدخل عنوان بريدك الإلكتروني أولاً."
+
+msgid "Epiphany"
+msgstr "الدنح"
+
+msgid "Eucharist"
+msgstr "الإفخارستيا"
+
+msgid "French"
+msgstr "الفرنسية"
+
+msgid "Glory"
+msgstr "المجد"
+
+msgid "Google Gmail API and account emails"
+msgstr "واجهة Gmail من Google ورسائل الحساب"
+
+msgid "Holy Cross"
+msgstr "الصليب"
+
+msgid "Hosted traffic uses HTTPS. Passwords are stored as hashes; verification and reset tokens are stored as hashes. Permissions, rate limits and private response caching controls help protect access. No system is perfectly secure. When enabled, a verification link can verify your email and sign you in automatically. Keep your password and account links private and contact us if you suspect unauthorized access."
+msgstr "تستخدم اتصالات الخدمة المستضافة HTTPS. تُخزّن كلمات المرور ورموز التحقّق وإعادة التعيين كبصمات تجزئة. تساعد الصلاحيات وحدود الطلبات وضوابط التخزين المؤقت للاستجابات الخاصة على حماية الوصول. لا يوجد نظام آمن تماماً. عند تفعيل التحقّق، يمكن لرابطه تأكيد بريدك وتسجيل دخولك تلقائياً. احتفظ بكلمة المرور وروابط الحساب بسرّية، وتواصل معنا إذا اشتبهت بوصول غير مصرّح به."
+
+msgid "How account emails work"
+msgstr "كيف تعمل رسائل الحساب"
+
+msgid "Hymn not found."
+msgstr "لم يُعثر على الترتيلة."
+
+msgid "Hymns, lyrics and uploaded PDFs are shared with other signed-in users. Choir programs are available only to authorized choir members and platform Admins. Read the <a href=\"/privacy\">privacy policy</a> and <a href=\"/terms\">terms of use</a> before adding content."
+msgstr "تُشارك التراتيل والنصوص وملفّات PDF المرفوعة مع المستخدمين الآخرين المسجّلين. تتاح برامج الجوقة لأعضائها المخوّلين ومسؤولي التطبيق فقط. اقرأ <a href=\"/privacy\">سياسة الخصوصية</a> و<a href=\"/terms\">شروط الاستخدام</a> قبل إضافة المحتوى."
+
+msgid "If a verified account matches, a reset link has been sent."
+msgstr "إذا وُجد حساب مطابق تمّ التحقّق منه، فقد أُرسل رابط لإعادة التعيين."
+
+msgid "If verification is needed, a link has been sent. Check your inbox and spam folder."
+msgstr "إذا كان التحقّق مطلوباً، فقد أُرسل رابط. تحقّق من بريدك الوارد ومجلّد الرسائل غير المرغوب فيها."
+
+msgid "Incense"
+msgstr "البخور"
+
+msgid "Include every category exactly once, including inactive records."
+msgstr "أدرج كل تصنيف مرة واحدة تماماً، بما في ذلك السجلّات غير النشطة."
+
+msgid "Information"
+msgstr "معلومات"
+
+msgid "Information we handle"
+msgstr "المعلومات التي نعالجها"
+
+msgid "Joining a choir requires Choir Leader approval. Permissions determine who can view or change choir programs. The service is under active development and may be interrupted or changed; keep independent copies of important materials. We do not guarantee uninterrupted or error-free availability."
+msgstr "يتطلّب الانضمام إلى جوقة موافقة مدير الجوقة. تحدّد الصلاحيات من يستطيع عرض برامج الجوقة أو تغييرها. الخدمة قيد التطوير المستمر وقد تنقطع أو تتغيّر؛ احتفظ بنسخ مستقلة من المواد المهمّة. لا نضمن توفّرها دون انقطاع أو أخطاء."
+
+msgid "Joy"
+msgstr "الفرح"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Last updated: 29 November 2026."
+msgstr "آخر تحديث: 29 تشرين الثاني 2026."
+
+msgid "Lent"
+msgstr "الصوم الكبير"
+
+msgid "Main"
+msgstr "التنقّل الرئيسي"
+
+msgid "Make room for meaningful music"
+msgstr "فسحة لموسيقى تحمل معنى"
+
+msgid "Manual selection"
+msgstr "اختيار يدوي"
+
+msgid "Marian"
+msgstr "مريمي"
+
+msgid "Mary"
+msgstr "مريم"
+
+msgid "Meditative"
+msgstr "تأملي"
+
+msgid "Members can view their choir roster using usernames. Outsiders do not see the roster, email addresses or Masses. Public directory and code previews show only the choir name, description and member count when enabled."
+msgstr "يمكن للأعضاء عرض قائمة أعضاء جوقتهم بأسماء المستخدمين. لا يستطيع غير الأعضاء رؤية القائمة أو عناوين البريد أو القداديس. يعرض الدليل العام ومعاينة الرمز اسم الجوقة ووصفها وعدد أعضائها فقط عند تفعيله."
+
+msgid "Membership not found."
+msgstr "لم يُعثر على العضوية."
+
+msgid "Music and other content"
+msgstr "الموسيقى والمحتوى الآخر"
+
+msgid "Music, thoughtfully organized"
+msgstr "موسيقى منظّمة بعناية"
+
+msgid "No choir matches this code."
+msgstr "لا توجد جوقة مطابقة لهذا الرمز."
+
+msgid "No sheet music PDF is attached to this hymn."
+msgstr "لا يوجد ملف PDF للنوتة الموسيقية مرفق بهذه الترتيلة."
+
+msgid "Offertory"
+msgstr "تقدمة القرابين"
+
+msgid "Only an Admin can change a hymn's active state."
+msgstr "يمكن لمسؤول التطبيق فقط تغيير حالة نشاط الترتيلة."
+
+msgid "Only this choir's leaders and planners can make this change."
+msgstr "يمكن لمديري هذه الجوقة ومساعديها فقط إجراء هذا التغيير."
+
+msgid "Only this choir's leaders can make this change."
+msgstr "يمكن لمديري هذه الجوقة فقط إجراء هذا التغيير."
+
+msgid "Open Choralation"
+msgstr "فتح Choralation"
+
+msgid "Opening"
+msgstr "الدخول"
+
+msgid "Operated by Toufic Lattouf · Lebanon"
+msgstr "بإدارة توفيق لطّوف · لبنان"
+
+msgid "Ordinary Time"
+msgstr "العادي"
+
+msgid "Our hosting configuration targets Frankfurt, but provider operations, email routing and support can involve other countries. The operator is in Lebanon. We do not promise that all information remains in a single country."
+msgstr "تستهدف إعدادات الاستضافة فرانكفورت، لكن عمليات المزوّدين وتوجيه البريد والدعم قد تشمل دولاً أخرى. مشغّل الخدمة موجود في لبنان. لا نعد ببقاء جميع المعلومات في دولة واحدة."
+
+msgid "Our use and transfer of information received from Google APIs adheres to the <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements. Google data is used only for the described account-email function, not advertising, resale or unrelated uses."
+msgstr "يلتزم استخدامنا ونقلنا للمعلومات الواردة من واجهات Google بـ<a href=\"https://developers.google.com/terms/api-services-user-data-policy\">سياسة بيانات مستخدمي خدمات واجهات Google</a>، بما فيها متطلّبات الاستخدام المحدود. تُستخدم بيانات Google فقط لوظيفة رسائل الحساب الموصوفة، ولا تُستخدم للإعلانات أو إعادة البيع أو أغراض غير ذات صلة."
+
+msgid "Passion"
+msgstr "أسبوع الآلام"
+
+msgid "Password updated. Sign in again."
+msgstr "حُدّثت كلمة المرور. سجّل الدخول مجدداً."
+
+msgid "Password updated. Sign in with your new password."
+msgstr "تم تحديث كلمة المرور. سجّل الدخول بكلمة المرور الجديدة."
+
+msgid "Password-reset responses use generic wording, but synchronous email delivery can make response times differ for registered addresses. Rate limits reduce abuse; this timing limitation has not been eliminated."
+msgstr "تستخدم استجابات إعادة تعيين كلمة المرور صياغة عامة، لكن الإرسال المتزامن للبريد قد يجعل أوقات الاستجابة مختلفة للعناوين المسجّلة. تقلّل حدود الطلبات إساءة الاستخدام؛ ولم تُعالج مشكلة التوقيت هذه بالكامل."
+
+msgid "Passwords do not match."
+msgstr "كلمتا المرور غير متطابقتين."
+
+msgid "Pax"
+msgstr "السلام"
+
+msgid "Peace"
+msgstr "السلام"
+
+msgid "Pending request not found."
+msgstr "لم يُعثر على طلب معلّق."
+
+msgid "Pending submission not found."
+msgstr "لم يُعثر على طلب نشر معلّق."
+
+msgid "Pentecost"
+msgstr "العنصرة"
+
+msgid "Positions must be distinct and contiguous from zero within each placement."
+msgstr "يجب أن تكون المواضع مختلفة ومتتالية بدءاً من الصفر ضمن كل قسم."
+
+msgid "Praise"
+msgstr "تسبيح"
+
+msgid "Prayer"
+msgstr "الصلاة"
+
+msgid "Privacy"
+msgstr "الخصوصية"
+
+msgid "Privacy and contact"
+msgstr "الخصوصية والتواصل"
+
+msgid "Privacy policy"
+msgstr "سياسة الخصوصية"
+
+msgid "Procession"
+msgstr "التطواف"
+
+msgid "Registration is not open yet. Please try again later."
+msgstr "التسجيل غير متاح بعد. حاول لاحقاً."
+
+msgid "Render hosts the application. Supabase stores the database and private PDF objects; PDF download access is controlled by the backend. Google handles outgoing Gmail delivery, and the recipient’s provider handles their mailbox. These providers process information needed to deliver their services, subject to their own terms and privacy policies."
+msgstr "تستضيف Render التطبيق. وتخزّن Supabase قاعدة البيانات وملفّات PDF الخاصة؛ ويتحكّم الخادم بالوصول إلى تنزيلها. تتولّى Google إرسال رسائل Gmail، ويتولّى مزوّد المستلم صندوق بريده. يعالج هؤلاء المزوّدون المعلومات اللازمة لتقديم خدماتهم وفق شروطهم وسياسات خصوصيتهم."
+
+msgid "Repentance"
+msgstr "التوبة"
+
+msgid "Request failed."
+msgstr "فشل الطلب."
+
+msgid "Reset your Choralation password"
+msgstr "إعادة تعيين كلمة مرور Choralation"
+
+msgid "Responsorial"
+msgstr "حساية"
+
+msgid "Resurrection"
+msgstr "القيامة"
+
+msgid "Retention and deletion"
+msgstr "الاحتفاظ والحذف"
+
+msgid "Sanctus"
+msgstr "قدّوس"
+
+msgid "Service providers and location"
+msgstr "مزوّدو الخدمة والموقع"
+
+msgid "Sheet music storage is temporarily unavailable. Please try again."
+msgstr "تخزين النوتات الموسيقية غير متاح مؤقتاً. حاول مجدداً."
+
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+msgid "Sign in before adding a hymn."
+msgstr "سجّل الدخول قبل إضافة ترتيلة."
+
+msgid "Sign in before continuing."
+msgstr "سجّل الدخول قبل المتابعة."
+
+msgid "Sign out of the other account before using this verification link."
+msgstr "سجّل الخروج من الحساب الآخر قبل استخدام رابط التحقّق هذا."
+
+msgid "Signed-in app users can browse the shared hymn library of approved metadata, lyrics and PDF sheet music. Member-created private hymns are visible to their author and platform Admins. When a member submits a hymn, the selected choir’s planners can review it. Approval publishes the material for all signed-in users and choirs; private review feedback and the submission choir are not included in the published library."
+msgstr "يمكن لمستخدمي التطبيق المسجّلين تصفّح مكتبة التراتيل المشتركة بما تتضمّنه من بيانات ونصوص ونوتات PDF معتمدة. تظهر التراتيل الخاصة التي ينشئها الأعضاء لمؤلّفها ومسؤولي التطبيق فقط. وعند تقديم ترتيلة للمراجعة، يستطيع مساعدو الجوقة المختارة مراجعتها. تنشر الموافقة المادة لجميع المستخدمين المسجّلين والجوقات؛ ولا تتضمّن المكتبة المنشورة ملاحظات المراجعة الخاصة أو الجوقة التي قُدّمت الترتيلة من خلالها."
+
+msgid "Skip to content"
+msgstr "الانتقال إلى المحتوى"
+
+msgid "Supply a positive integer revision header."
+msgstr "أرسل رقم مراجعة صحيحاً موجباً في ترويسة الطلب."
+
+msgid "Supply comma-separated positive category IDs."
+msgstr "أرسل معرّفات تصنيف موجبة مفصولة بفواصل."
+
+msgid "Supply data and at most one PDF file."
+msgstr "أرسل البيانات وملف PDF واحداً كحد أقصى."
+
+msgid "Supply hymn metadata as a JSON object."
+msgstr "أرسل بيانات الترتيلة الوصفية بصيغة كائن JSON."
+
+msgid "Supply one existing positive season ID."
+msgstr "أرسل معرّفاً موجباً واحداً لزمن موجود."
+
+msgid "Supply the saved Mass revision before making changes."
+msgstr "أرسل رقم مراجعة القداس المحفوظ قبل إجراء التغييرات."
+
+msgid "Supply this parameter only once."
+msgstr "أرسل هذا المعامل مرة واحدة فقط."
+
+msgid "Syriac"
+msgstr "السريانية"
+
+msgid "Terms"
+msgstr "الشروط"
+
+msgid "Terms of use"
+msgstr "شروط الاستخدام"
+
+msgid "Thanksgiving"
+msgstr "الشكر"
+
+msgid "The <a href=\"/privacy\">privacy policy</a> describes information handling and your request options. For support, privacy requests, security reports or content-rights concerns, contact Toufic Lattouf, Lebanon, at <a href=\"mailto:tofi.lattouf@gmail.com\">tofi.lattouf@gmail.com</a>. Nothing on this page represents Google endorsement or a guarantee of Google verification."
+msgstr "توضّح <a href=\"/privacy\">سياسة الخصوصية</a> كيفية معالجة المعلومات وخيارات تقديم الطلبات. للدعم أو طلبات الخصوصية أو بلاغات الأمان أو المسائل المتعلّقة بحقوق المحتوى، تواصل مع توفيق لطّوف في لبنان عبر <a href=\"mailto:tofi.lattouf@gmail.com\">tofi.lattouf@gmail.com</a>. لا يُمثّل أيّ شيء في هذه الصفحة تأييداً من Google أو ضماناً للتحقّق من Google."
+
+msgid "The current password is incorrect."
+msgstr "كلمة المرور الحالية غير صحيحة."
+
+msgid "The operator and authorized Admins can access information when needed to operate, support, secure or administer the service. We do not claim end-to-end encryption or that information is inaccessible to the operator."
+msgstr "يمكن للمشغّل ومسؤولي التطبيق المخوّلين الوصول إلى المعلومات عند الحاجة لتشغيل الخدمة أو دعمها أو تأمينها أو إدارتها. لا ندّعي وجود تشفير من طرف إلى طرف، أو تعذّر وصول المشغّل إلى المعلومات."
+
+msgid "The operator authorizes only <code>gmail.send</code> to send requested verification and recovery emails. We store the operator’s OAuth client credentials and refresh token privately on the backend. Short-lived access tokens are used in server memory. They are not given to app users or included in the frontend."
+msgstr "يمنح المشغّل صلاحية <code>gmail.send</code> فقط لإرسال رسائل التحقّق والاستعادة المطلوبة. نحتفظ ببيانات عميل OAuth ورمز التجديد الخاص بالمشغّل بسرّية على الخادم. تُستخدم رموز الوصول القصيرة الأجل في ذاكرة الخادم، ولا تُعطى لمستخدمي التطبيق ولا تُدرج في الواجهة."
+
+msgid "The operator can revoke the sending authorization in <a href=\"https://myaccount.google.com/permissions\">Google account connections</a> and remove its stored credentials; this stops email sending. Delivery messages and copies in the sender’s Sent folder or the recipient’s mailbox follow the respective email provider’s retention and deletion settings. Revoking access does not delete those existing messages."
+msgstr "يمكن للمشغّل إلغاء تفويض الإرسال من <a href=\"https://myaccount.google.com/permissions\">اتصالات حساب Google</a> وإزالة بياناته المحفوظة؛ ممّا يوقف إرسال البريد. تخضع رسائل التسليم والنسخ في مجلّد «المرسلة» أو صندوق المستلم لإعدادات الاحتفاظ والحذف لدى مزوّد البريد المعني. لا يؤدّي إلغاء الوصول إلى حذف تلك الرسائل الموجودة."
+
+msgid "The security token is missing or expired. Refresh and try again."
+msgstr "رمز الأمان مفقود أو منتهي الصلاحية. حدّث الصفحة وحاول مجدداً."
+
+msgid "The sheet music file is unavailable."
+msgstr "ملف النوتة الموسيقية غير متاح."
+
+msgid "The username, email or password is incorrect."
+msgstr "اسم المستخدم أو البريد الإلكتروني أو كلمة المرور غير صحيحة."
+
+msgid "These settings changed. Refresh before saving your changes."
+msgstr "تغيّرت هذه الإعدادات. حدّث الصفحة قبل حفظ تغييراتك."
+
+msgid "This Choirmaster request has already been reviewed."
+msgstr "تمّت مراجعة طلب صلاحية المدير العام هذا بالفعل."
+
+msgid "This Mass is finalized and cannot be edited."
+msgstr "هذا القداس نهائي ولا يمكن تعديله."
+
+msgid "This account is inactive."
+msgstr "هذا الحساب غير نشط."
+
+msgid "This account is not eligible to request Choirmaster access."
+msgstr "هذا الحساب غير مؤهّل لطلب صلاحية المدير العام."
+
+msgid "This address cannot be used. Recover your existing account or contact an administrator."
+msgstr "لا يمكن استخدام هذا العنوان. استعد حسابك الحالي أو تواصل مع مسؤول التطبيق."
+
+msgid "This choir is not available. Ask a Choir Leader for its current code."
+msgstr "هذه الجوقة غير متاحة. اطلب رمزها الحالي من مدير الجوقة."
+
+msgid "This file does not have valid PDF framing."
+msgstr "هذا الملف لا يتضمّن بنية PDF صالحة."
+
+msgid "This hymn changed. Refresh and review the latest version before continuing."
+msgstr "تغيّرت هذه الترتيلة. حدّث الصفحة وراجع أحدث نسخة قبل المتابعة."
+
+msgid "This hymn is already published."
+msgstr "هذه الترتيلة منشورة بالفعل."
+
+msgid "This link is invalid or expired. Request a new one."
+msgstr "هذا الرابط غير صالح أو منتهي الصلاحية. اطلب رابطاً جديداً."
+
+msgid "This link is no longer valid."
+msgstr "لم يعد هذا الرابط صالحاً."
+
+msgid "This record is referenced. Deactivate it to preserve existing links."
+msgstr "توجد روابط تشير إلى هذا السجلّ. عطّله للحفاظ عليها."
+
+msgid "This record no longer exists."
+msgstr "لم يعد هذا السجلّ موجوداً."
+
+msgid "This request is no longer pending."
+msgstr "لم يعد هذا الطلب معلّقاً."
+
+msgid "Too many attempts. Please try again later."
+msgstr "محاولات كثيرة. حاول لاحقاً."
+
+msgid "Traditional"
+msgstr "تقليدي"
+
+msgid "Unable to create this account with those details."
+msgstr "تعذّر إنشاء الحساب بهذه البيانات."
+
+msgid "Unable to create this account. Sign in or recover your account if you already registered."
+msgstr "تعذّر إنشاء هذا الحساب. سجّل الدخول أو استعد حسابك إذا كنت مسجّلاً بالفعل."
+
+msgid "Unable to generate a code. Please try again."
+msgstr "تعذّر إنشاء رمز. حاول مجدداً."
+
+msgid "Understand what you share"
+msgstr "تعرّف إلى ما تشاركه"
+
+msgid "Unknown account action."
+msgstr "إجراء حساب غير معروف."
+
+msgid "Unknown category ID."
+msgstr "معرّف تصنيف غير معروف."
+
+msgid "Unknown field."
+msgstr "حقل غير معروف."
+
+msgid "Unknown or newly inactive category selected."
+msgstr "تمّ اختيار تصنيف غير معروف أو عُطّل حديثاً."
+
+msgid "Unknown or newly inactive selection. Retain inactive rows by their saved identity."
+msgstr "اختيار غير معروف أو عُطّل حديثاً. احتفظ بالصفوف غير النشطة باستخدام معرّفاتها المحفوظة."
+
+msgid "Unknown query parameter."
+msgstr "معامل استعلام غير معروف."
+
+msgid "Unknown season ID."
+msgstr "معرّف زمن غير معروف."
+
+msgid "Use Choralation respectfully and share only material you have permission to share."
+msgstr "استخدم Choralation باحترام، ولا تشارك إلا المواد التي تملك إذناً بمشاركتها."
+
+msgid "Use a calendar date between 1900 and 2199."
+msgstr "استخدم تاريخ تقويم بين 1900 و2199."
+
+msgid "Use a date between 1900 and 2199."
+msgstr "استخدم تاريخاً بين 1900 و2199."
+
+msgid "Use a positive integer."
+msgstr "استخدم عدداً صحيحاً موجباً."
+
+msgid "Use a username without @; your email is a separate sign-in option."
+msgstr "استخدم اسم مستخدم لا يتضمّن @؛ البريد الإلكتروني خيار منفصل لتسجيل الدخول."
+
+msgid "Use at least 8 characters, one uppercase letter (A–Z), one number and one symbol."
+msgstr "استخدم 8 أحرف على الأقل، بينها حرف لاتيني كبير (A–Z) ورقم ورمز."
+
+msgid "Use draft or finalized."
+msgstr "استخدم draft أو finalized."
+
+msgid "Use each selection ID from this Mass at most once."
+msgstr "استخدم كل معرّف اختيار من هذا القداس مرة واحدة كحد أقصى."
+
+msgid "Use true or false."
+msgstr "استخدم true أو false."
+
+msgid "Use true, false, or all."
+msgstr "استخدم true أو false أو all."
+
+msgid "Username is available."
+msgstr "اسم المستخدم متاح."
+
+msgid "Using Choralation"
+msgstr "استخدام Choralation"
+
+msgid "Validation failed."
+msgstr "تعذّر التحقّق من صحة البيانات."
+
+msgid "Verification links expire after 24 hours; recovery links expire after one hour and are single-use. Expired security records are removed by an operator-run cleanup procedure after their retention window; this is not a continuously running deletion service. Technical logs follow provider retention and operational needs. Backups may retain earlier copies until their retention period ends; mailbox copies must be managed with the respective provider. We do not promise immediate deletion from every backup or mailbox."
+msgstr "تنتهي صلاحية روابط التحقّق بعد 24 ساعة، وروابط الاستعادة بعد ساعة واحدة، وتُستخدم مرة واحدة. تُزال سجلّات الأمان المنتهية بإجراء تنظيف يشغّله المشغّل بعد فترة الاحتفاظ؛ وهذه ليست خدمة حذف مستمرة. تتبع السجلّات التقنية سياسات المزوّد واحتياجات التشغيل. قد تحتفظ النسخ الاحتياطية بنسخ سابقة حتى انتهاء مدة الاحتفاظ؛ ويجب إدارة نسخ البريد مع مزوّدها المعني. لا نعد بالحذف الفوري من كل نسخة احتياطية أو صندوق بريد."
+
+msgid "Verify your Choralation email"
+msgstr "تحقّق من بريدك الإلكتروني في Choralation"
+
+msgid "Verify your email before continuing."
+msgstr "تحقّق من بريدك الإلكتروني قبل المتابعة."
+
+msgid "Verify your email before resetting your password."
+msgstr "تحقّق من بريدك الإلكتروني قبل إعادة تعيين كلمة المرور."
+
+msgid "Verify your email first."
+msgstr "تحقّق من بريدك الإلكتروني أولاً."
+
+msgid "We do not sell personal data, run targeted advertising, or use account, choir or Google user data to train AI models. We do not use advertising trackers or analytics cookies."
+msgstr "لا نبيع البيانات الشخصية، ولا نعرض إعلانات موجّهة، ولا نستخدم بيانات الحسابات أو الجوقات أو مستخدمي Google لتدريب نماذج الذكاء الاصطناعي. ولا نستخدم أدوات تتبّع إعلانية أو ملفّات ارتباط للتحليلات."
+
+msgid "We retain active account information and service content while needed to provide Choralation, maintain shared choir records, handle requests and protect the service. Leaving a choir does not automatically delete shared Mass programs or hymn materials. Requests can be made through the contact email above."
+msgstr "نحتفظ بمعلومات الحسابات النشطة ومحتوى الخدمة ما دام ذلك ضرورياً لتقديم Choralation وحفظ سجلّات الجوقات المشتركة ومعالجة الطلبات وحماية الخدمة. لا تؤدّي مغادرة الجوقة تلقائياً إلى حذف برامج القداديس المشتركة أو مواد التراتيل. يمكن تقديم الطلبات عبر البريد المذكور أعلاه."
+
+msgid "We send the recipient address and the necessary email subject, text and account-action link to Google for delivery. We do not request permission to read any user’s Gmail inbox, existing messages, contacts or calendar. Users do not authorize Google access to use Choralation."
+msgstr "نرسل عنوان المستلم وعنوان الرسالة ونصّها ورابط إجراء الحساب اللازم إلى Google للتسليم. لا نطلب صلاحية قراءة بريد Gmail لأيّ مستخدم أو رسائله الموجودة أو جهات اتصاله أو تقويمه. ولا يمنح المستخدمون تفويض وصول إلى Google لاستخدام Choralation."
+
+msgid "We store your username, email address, password hash, verification state, account permissions and interface-language preference. We also store choir memberships and requests, choir settings, Mass dates and programs, hymn selections, and the hymn metadata, lyrics and PDFs that users provide. Choir participation and programs can reveal religious activity; add only information you are comfortable sharing with the audiences described below."
+msgstr "نخزّن اسم المستخدم وعنوان البريد وبصمة تجزئة كلمة المرور وحالة التحقّق وصلاحيات الحساب وتفضيل لغة الواجهة. كما نخزّن عضويات الجوقات وطلباتها وإعداداتها وتواريخ القداديس وبرامجها واختيارات التراتيل، وبيانات التراتيل ونصوصها وملفّات PDF التي يقدّمها المستخدمون. قد تكشف المشاركة في الجوقات وبرامجها عن نشاط ديني؛ أضف فقط المعلومات التي تقبل مشاركتها مع الفئات الموصوفة أدناه."
+
+msgid "We update this page when our practices change and change the date above. Material changes to Google data use will be disclosed before that new use is introduced."
+msgstr "نحدّث هذه الصفحة والتاريخ أعلاه عند تغيّر ممارساتنا. وسنعلن عن التغييرات الجوهرية في استخدام بيانات Google قبل بدء الاستخدام الجديد."
+
+msgid "We use account-link token hashes, expiration and use records, session information, and hashed rate-limit identifiers for security. Infrastructure providers may process IP addresses, request paths, timestamps and diagnostic logs to operate the service. We do not intentionally log passwords, authorization credentials, verification/reset links or email message bodies."
+msgstr "نستخدم بصمات رموز روابط الحساب وسجلّات انتهائها واستخدامها ومعلومات الجلسات ومعرّفات حدود الطلبات المجزّأة لأغراض الأمان. قد يعالج مزوّدو البنية التحتية عناوين IP ومسارات الطلبات والطوابع الزمنية وسجلّات التشخيص لتشغيل الخدمة. لا نسجّل عمداً كلمات المرور أو بيانات التفويض أو روابط التحقّق وإعادة التعيين أو نصوص الرسائل."
+
+msgid "We use essential session, CSRF and interface-language cookies. The selected choir can be remembered in browser session storage. A signed-out language choice can be saved in browser local storage; a signed-in account language preference is stored with the account. You can clear browser data, but doing so can sign you out and reset preferences. No advertising-cookie consent is required for these essential functions."
+msgstr "نستخدم ملفّات ارتباط ضرورية للجلسة وللحماية من تزوير الطلبات (CSRF) ولغة الواجهة. يمكن تذكّر الجوقة المختارة في تخزين جلسة المتصفّح. وقد يُحفظ اختيار اللغة عند تسجيل الخروج في التخزين المحلي للمتصفّح؛ ويُحفظ تفضيل اللغة للمستخدم المسجّل ضمن حسابه. يمكنك مسح بيانات المتصفّح، لكن ذلك قد يسجّل خروجك ويعيد ضبط التفضيلات. لا تتطلّب هذه الوظائف الضرورية موافقة على ملفّات ارتباط إعلانية."
+
+msgid "We use this information to provide sign-in and recovery, verify email ownership, manage approved choir membership, store music and Mass programs, calculate choir-specific usage, prevent abuse, respond to support requests and maintain the service."
+msgstr "نستخدم هذه المعلومات لتوفير تسجيل الدخول والاستعادة والتحقّق من ملكية البريد وإدارة عضويات الجوقات المعتمدة وتخزين الموسيقى وبرامج القداديس وحساب استخدام كل جوقة ومنع إساءة الاستخدام والردّ على طلبات الدعم وصيانة الخدمة."
+
+msgid "What Choralation uses, what others can see, and how to contact us about your data."
+msgstr "ما يستخدمه Choralation، وما يستطيع الآخرون رؤيته، وكيفية التواصل معنا بشأن بياناتك."
+
+msgid "When email features are enabled, Choralation sends requested verification and password-reset messages from its operator’s Gmail account using Google’s send-only Gmail API permission. Only the operator connects that sending account. You do not connect your Google account, and you can register with an address from any email provider."
+msgstr "عند تفعيل ميزات البريد، يرسل Choralation رسائل التحقّق وإعادة تعيين كلمة المرور المطلوبة من حساب Gmail الخاص بالمشغّل باستخدام صلاحية الإرسال فقط. المشغّل وحده يربط حساب الإرسال هذا. لست مطالباً بربط حساب Google الخاص بك، ويمكنك التسجيل بعنوان من أيّ مزوّد بريد."
+
+msgid "Who can see content"
+msgstr "من يستطيع رؤية المحتوى"
+
+msgid "Who operates the service"
+msgstr "من يدير الخدمة"
+
+msgid "Why we use information"
+msgstr "لماذا نستخدم المعلومات"
+
+msgid "Worship"
+msgstr "عبادة"
+
+msgid "You already belong to this choir."
+msgstr "أنت عضو في هذه الجوقة بالفعل."
+
+msgid "You already have Choirmaster access."
+msgstr "لديك صلاحية المدير العام بالفعل."
+
+msgid "You already have a pending Choirmaster request."
+msgstr "لديك طلب معلّق لصلاحية المدير العام بالفعل."
+
+msgid "You remain responsible for the material you contribute and for having the rights or permissions needed to upload and share it. Approved hymns, lyrics and uploaded PDFs are shared with signed-in users. Regular members can first save private hymns and request approval from a choir’s planners; submitting requests permission to publish that material to the shared library. Do not upload confidential personal documents. The operator may restrict content or accounts when necessary for security, rights complaints or service administration."
+msgstr "تبقى مسؤولاً عن المواد التي تضيفها وعن امتلاك الحقوق أو الأذونات اللازمة لرفعها ومشاركتها. تُشارك التراتيل المعتمدة والنصوص وملفّات PDF المرفوعة مع المستخدمين المسجّلين. يستطيع الأعضاء العاديون حفظ تراتيل خاصة أولاً وطلب موافقة مساعدي الجوقة؛ ويُعدّ تقديمها طلباً للإذن بنشرها في المكتبة المشتركة. لا ترفع وثائق شخصية سرّية. قد يقيّد المشغّل المحتوى أو الحسابات عند الضرورة للأمان أو معالجة شكاوى الحقوق أو إدارة الخدمة."
+
+msgid "Your account cannot make this change."
+msgstr "لا يملك حسابك صلاحية إجراء هذا التغيير."
+
+msgid "Youth"
+msgstr "الشبيبة"

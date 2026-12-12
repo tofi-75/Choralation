@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/useLocale';
+import { t, message } from '../i18n/core';
 import * as Dialog from '@radix-ui/react-dialog';
 import { createContext, useContext, useCallback, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -19,6 +21,7 @@ type Request = {
 };
 
 export function ConfirmationProvider({ children }: { children: ReactNode }) {
+  useLocale();
   const [request, setRequest] = useState<Request | null>(null);
   const pending = useRef<Request | null>(null);
   const cancel = useRef<HTMLButtonElement>(null);
@@ -68,8 +71,8 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
                 request.trigger?.focus();
               }}
             >
-              <Dialog.Title>Confirm action</Dialog.Title>
-              <Dialog.Description>{request.message}</Dialog.Description>
+              <Dialog.Title>{t('Confirm action')}</Dialog.Title>
+              <Dialog.Description>{message(request.message)}</Dialog.Description>
               <div className="form-actions">
                 <button
                   ref={cancel}
@@ -77,10 +80,10 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
                   className="button secondary"
                   onClick={() => settle(false)}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </button>
                 <button type="button" className="button primary" onClick={() => settle(true)}>
-                  {request.action}
+                  {message(request.action)}
                 </button>
               </div>
             </Dialog.Content>

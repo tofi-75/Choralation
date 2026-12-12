@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model, login, logout
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.csrf import csrf_protect
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import Throttled, ValidationError
@@ -65,7 +66,9 @@ class UsernameAvailabilityView(APIView):
         return Response(
             {
                 "available": available,
-                "detail": "Username is available." if available else "Choose another username.",
+                "detail": _("Username is available.")
+                if available
+                else _("Choose another username."),
             }
         )
 
@@ -161,7 +164,9 @@ class ResendView(APIView):
             services.issue_link(request.user, "verify")
         return Response(
             {
-                "detail": "If verification is needed, a link has been sent. Check your inbox and spam folder."
+                "detail": _(
+                    "If verification is needed, a link has been sent. Check your inbox and spam folder."
+                )
             }
         )
 
@@ -193,7 +198,7 @@ class ResetRequestView(APIView):
                 services.issue_link(user, "reset")
             except (services.EmailUnavailable, Throttled):
                 pass  # Same response for existing/missing addresses and delivery errors.
-        return Response({"detail": "If a verified account matches, a reset link has been sent."})
+        return Response({"detail": _("If a verified account matches, a reset link has been sent.")})
 
 
 @method_decorator(csrf_protect, name="dispatch")
@@ -211,7 +216,7 @@ class ResetView(APIView):
             data.validated_data["token"], "reset", password=data.validated_data["password"]
         )
         logout(request)
-        return Response({"detail": "Password updated. Sign in with your new password."})
+        return Response({"detail": _("Password updated. Sign in with your new password.")})
 
 
 class PasswordView(APIView):
@@ -223,12 +228,12 @@ class PasswordView(APIView):
         data.is_valid(raise_exception=True)
         limit("password-change", request.user.pk)
         if not request.user.check_password(data.validated_data["current_password"]):
-            raise ValidationError({"current_password": ["The current password is incorrect."]})
+            raise ValidationError({"current_password": [_("The current password is incorrect.")]})
         services.check_password(data.validated_data["password"], request.user)
         request.user.set_password(data.validated_data["password"])
         request.user.save(update_fields=["password"])
         logout(request)
-        return Response({"detail": "Password updated. Sign in again."})
+        return Response({"detail": _("Password updated. Sign in again.")})
 
 
 class ChoirCreationPermissionView(APIView):
@@ -242,7 +247,7 @@ class ChoirCreationPermissionView(APIView):
             request.user, data.validated_data["username"], data.validated_data["can_create_choirs"]
         )
         return Response(
-            {"detail": "Choir creation permission updated. Existing choir roles are unchanged."}
+            {"detail": _("Choir creation permission updated. Existing choir roles are unchanged.")}
         )
 
 

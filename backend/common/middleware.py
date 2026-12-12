@@ -4,6 +4,7 @@ import psycopg
 from django.db import DatabaseError
 from django.http import JsonResponse
 from django.utils.cache import patch_vary_headers
+from django.utils.translation import gettext_lazy as _
 
 from common.operations import ReadOnlyError, mutation_guard
 
@@ -30,7 +31,9 @@ class MaintenanceMiddleware:
         except (ReadOnlyError, psycopg.Error, DatabaseError):
             response = JsonResponse(
                 {
-                    "detail": "Editing is temporarily paused for a backup or update. Your changes are still here; retry when editing resumes.",
+                    "detail": _(
+                        "Editing is temporarily paused for a backup or update. Your changes are still here; retry when editing resumes."
+                    ),
                     "code": "maintenance_read_only",
                     "errors": {},
                 },

@@ -1,3 +1,6 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t, message } from '../../i18n/core';
+import { categoryName } from '../../i18n/categories';
 import { useChoirQuery } from '../choirs/useChoirQuery';
 /** Every finalized occurrence remains visible, including repeats and inactive sections. */
 
@@ -8,6 +11,7 @@ import { HistoryControls, HistoryPages } from '../masses/HistoryControls';
 import { useChoir } from '../choirs/ChoirProvider';
 
 export function HymnUsage({ id }: { id: number }) {
+  useLocale();
   const { active } = useChoir();
   const [params, setParams] = useState(new URLSearchParams());
   const encoded = params.toString();
@@ -25,30 +29,33 @@ export function HymnUsage({ id }: { id: number }) {
   };
   if (!active) return null;
   return (
-    <section className="detail-section" aria-label="Hymn usage history">
-      <h2>Usage in {active.name}</h2>
+    <section className="detail-section" aria-label={t('Hymn usage history')}>
+      <h2>
+        {t('Usage in')} {active.name}
+      </h2>
       <p className="tiny muted">
-        Finalized selections only, including scheduled programs. Repeated selections appear
-        separately.
+        {t(
+          'Finalized selections only, including scheduled programs. Repeated selections appear separately.',
+        )}
       </p>
       <HistoryControls params={params} change={change} />
       {params.size > 0 && (
         <button className="text-button" onClick={() => setParams(new URLSearchParams())}>
-          Reset usage filters
+          {t('Reset usage filters')}
         </button>
       )}
-      {history.isPending && <p role="status">Loading usage…</p>}
+      {history.isPending && <p role="status">{t('Loading usage…')}</p>}
       {history.error && (
         <p role="alert">
-          {history.error.message}{' '}
+          {message(history.error.message)}{' '}
           <button className="button secondary" onClick={() => void history.refetch()}>
-            Retry usage
+            {t('Retry usage')}
           </button>
         </p>
       )}
       {history.data && (
         <>
-          {history.data.count === 0 && <p>No finalized selections match these filters.</p>}
+          {history.data.count === 0 && <p>{t('No finalized selections match these filters.')}</p>}
           <ol className="usage-history">
             {history.data.results.map((row) => (
               <li key={row.selection_id}>
@@ -56,8 +63,8 @@ export function HymnUsage({ id }: { id: number }) {
                   {row.mass.title}
                 </Link>
                 <p className="tiny muted">
-                  {row.mass.date} · {row.placement.name}
-                  {!row.placement.is_active && ' (inactive)'} · Hymn {row.position + 1}
+                  {row.mass.date} · {categoryName(row.placement)}
+                  {!row.placement.is_active && t(' (inactive)')} {t('· Hymn')} {row.position + 1}
                 </p>
                 {row.notes && (
                   <p className="tiny preserve-lines" dir="auto">

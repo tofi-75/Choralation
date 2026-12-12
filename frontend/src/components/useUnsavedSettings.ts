@@ -1,3 +1,4 @@
+import { t } from '../i18n/core';
 import { useEffect } from 'react';
 import { useBeforeUnload, useBlocker } from 'react-router';
 import { useConfirmation } from './ConfirmationProvider';
@@ -12,7 +13,7 @@ export function useUnsavedSettings(dirty: boolean) {
   useEffect(() => {
     if (blocker.state !== 'blocked') return;
     let active = true;
-    void confirm(warning, 'Discard changes').then((discard) => {
+    void confirm(warning, t('Discard changes')).then((discard) => {
       if (!active) return;
       if (discard) blocker.proceed();
       else blocker.reset();

@@ -1,9 +1,12 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t, message } from '../../i18n/core';
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchMyManagerRequest, submitManagerRequest } from '../../api/managerRequests';
 import { useSession } from './SessionProvider';
 
 export function ManagerAccessPanel() {
+  useLocale();
   const { user } = useSession();
   const client = useQueryClient();
   const queryKey = ['my-manager-request', user?.id] as const;
@@ -25,28 +28,29 @@ export function ManagerAccessPanel() {
   return (
     <section className="form-section" aria-labelledby="manager-access-heading">
       <div className="section-heading">
-        <h2 id="manager-access-heading">Choirmaster access</h2>
+        <h2 id="manager-access-heading">{t('Choirmaster access')}</h2>
         <button
           className="text-button"
           disabled={access.isFetching || submission.isPending}
           onClick={() => void access.refetch()}
         >
-          Refresh status
+          {t('Refresh status')}
         </button>
       </div>
       <p>
-        Choirmasters can create choirs. You become Choir Leader of each choir you create. Roles in
-        other choirs are assigned separately.
+        {t(
+          'Choirmasters can create choirs. You become Choir Leader of each choir you create. Roles in other choirs are assigned separately.',
+        )}
       </p>
-      {access.isPending && <p role="status">Checking Choirmaster access…</p>}
-      {access.error && <p role="alert">{access.error.message}</p>}
-      {submission.error && <p role="alert">{submission.error.message}</p>}
-      {canCreate && <p role="status">You have Choirmaster access.</p>}
+      {access.isPending && <p role="status">{t('Checking Choirmaster access…')}</p>}
+      {access.error && <p role="alert">{message(access.error.message)}</p>}
+      {submission.error && <p role="alert">{message(submission.error.message)}</p>}
+      {canCreate && <p role="status">{t('You have Choirmaster access.')}</p>}
       {!canCreate && status === 'pending' && (
-        <p role="status">Your request is pending Admin review.</p>
+        <p role="status">{t('Your request is pending Admin review.')}</p>
       )}
       {!canCreate && status === 'declined' && (
-        <p role="status">Your previous request was declined.</p>
+        <p role="status">{t('Your previous request was declined.')}</p>
       )}
       {canRequest && (
         <button
@@ -54,7 +58,7 @@ export function ManagerAccessPanel() {
           disabled={submission.isPending || access.isFetching}
           onClick={() => submission.mutate()}
         >
-          {submission.isPending ? 'Submitting…' : 'Request Choirmaster access'}
+          {submission.isPending ? t('Submitting…') : t('Request Choirmaster access')}
         </button>
       )}
     </section>

@@ -3,6 +3,7 @@
 import re
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
 
 
 class CompositionValidator:
@@ -16,4 +17,6 @@ class CompositionValidator:
             raise ValidationError(self.get_help_text(), code="password_composition")
 
     def get_help_text(self):
-        return "Use at least 8 characters, one uppercase letter (A–Z), one number and one symbol."
+        return _(
+            "Use at least 8 characters, one uppercase letter (A–Z), one number and one symbol."
+        )

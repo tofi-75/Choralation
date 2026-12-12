@@ -5,6 +5,7 @@ from io import BytesIO
 
 from botocore.exceptions import BotoCoreError, ClientError
 from django.http import FileResponse
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema, extend_schema_view
 from rest_framework import viewsets
 from rest_framework.decorators import action
@@ -175,7 +176,7 @@ class HymnViewSet(viewsets.GenericViewSet):
                 or len(choir_id) > 18
                 or int(choir_id) < 1
             ):
-                raise ValidationError({"choir_id": ["Choose a valid choir."]})
+                raise ValidationError({"choir_id": [_("Choose a valid choir.")]})
             require_choir(request.user, int(choir_id), planner=True)
             rows = rows.filter(submitted_to_id=int(choir_id))
         page = self.paginate_queryset(rows)
@@ -234,16 +235,16 @@ class HymnViewSet(viewsets.GenericViewSet):
                 for name in data
             ):
                 raise ValidationError(
-                    {"non_field_errors": ["Supply data and at most one PDF file."]}
+                    {"non_field_errors": [_("Supply data and at most one PDF file.")]}
                 )
             try:
                 data = json.loads(request.data.get("data", ""))
             except (ValueError, TypeError) as error:
                 raise ValidationError(
-                    {"data": ["Supply hymn metadata as a JSON object."]}
+                    {"data": [_("Supply hymn metadata as a JSON object.")]}
                 ) from error
             if not isinstance(data, dict):
-                raise ValidationError({"data": ["Supply hymn metadata as a JSON object."]})
+                raise ValidationError({"data": [_("Supply hymn metadata as a JSON object.")]})
             if "sheet_music_pdf" in request.data:
                 data["sheet_music_pdf"] = request.data["sheet_music_pdf"]
         serializer = HymnWriteSerializer(data=data, partial=pk is not None)
@@ -265,11 +266,11 @@ class HymnViewSet(viewsets.GenericViewSet):
         """Authenticated attachment download; storage paths are never exposed."""
         hymn = self.get_object()
         if not hymn.sheet_music_pdf:
-            raise NotFound("No sheet music PDF is attached to this hymn.")
+            raise NotFound(_("No sheet music PDF is attached to this hymn."))
         try:
             stored, original = read_pdf(hymn)
         except FileNotFoundError as error:
-            raise NotFound("The sheet music file is unavailable.") from error
+            raise NotFound(_("The sheet music file is unavailable.")) from error
         except (BotoCoreError, ClientError, OSError) as error:
             raise StorageUnavailable() from error
         encoded = hymn.sheet_music_pdf_encoding == "gzip" and accepts_gzip(

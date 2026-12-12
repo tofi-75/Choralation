@@ -3,6 +3,7 @@
 from decimal import Decimal
 
 from django.core.validators import URLValidator
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -25,6 +26,8 @@ class OptionalText(serializers.CharField):
 class CategoryWriteSerializer(StrictSerializer):
     expected_updated_at = serializers.DateTimeField(required=False)
     name = serializers.CharField(max_length=150)
+    name_en = OptionalText(max_length=150)
+    name_ar = OptionalText(max_length=150)
     description = OptionalText()
     display_order = serializers.IntegerField(min_value=0, required=False)
     is_active = serializers.BooleanField(required=False)
@@ -33,12 +36,20 @@ class CategoryWriteSerializer(StrictSerializer):
 class CategoryReadSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
+    name_en = serializers.CharField(allow_null=True)
+    name_ar = serializers.CharField(allow_null=True)
+    display_name = serializers.SerializerMethodField()
     slug = serializers.CharField()
     description = serializers.CharField(allow_null=True)
     is_active = serializers.BooleanField()
     display_order = serializers.IntegerField()
     created_at = serializers.DateTimeField()
     updated_at = serializers.DateTimeField()
+
+    def get_display_name(self, instance) -> str:
+        from hymns.localization import category_label
+
+        return category_label(instance)
 
 
 class CategoryDetailSerializer(CategoryReadSerializer):
@@ -103,7 +114,7 @@ class HymnWriteSerializer(StrictSerializer):
 
     def validate_voices(self, names):
         if len({name.casefold() for name in names}) != len(names):
-            raise serializers.ValidationError("Each voice needs a distinct name.")
+            raise serializers.ValidationError(_("Each voice needs a distinct name."))
         return names
 
     def validate(self, attrs):
@@ -113,7 +124,7 @@ class HymnWriteSerializer(StrictSerializer):
                 attrs[field] = sorted(set(attrs[field]))
         if attrs.get("remove_sheet_music_pdf") and "sheet_music_pdf" in attrs:
             raise serializers.ValidationError(
-                {"sheet_music_pdf": ["Choose replacement or removal, not both."]}
+                {"sheet_music_pdf": [_("Choose replacement or removal, not both.")]}
             )
         return attrs
 

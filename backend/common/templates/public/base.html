@@ -1,28 +1,31 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
 <!doctype html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}" dir="{{ LANGUAGE_BIDI|yesno:'rtl,ltr' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Choralation helps church music teams organize hymns, prepare Mass programs and collaborate within choirs.">
+  <meta name="description" content="{% translate 'Choralation helps church music teams organize hymns, prepare Mass programs and collaborate within choirs.' %}">
   <title>{{ title }} · Choralation</title>
   <link rel="stylesheet" href="{% static 'public.css' %}">
 </head>
 <body>
-  <a class="skip-link" href="#content">Skip to content</a>
+  <a class="skip-link" href="#content">{% translate "Skip to content" %}</a>
   <header class="site-header">
     <a class="brand" href="/about"><span aria-hidden="true">♪</span> Choralation</a>
-    <nav aria-label="Main"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a class="button" href="/login">Sign in</a></nav>
+    <nav aria-label="{% translate 'Main' %}"><a href="/about">{% translate "About" %}</a><a href="/privacy">{% translate "Privacy" %}</a><a href="/terms">{% translate "Terms" %}</a><a class="button" href="/login">{% translate "Sign in" %}</a></nav>
   </header>
+  <nav class="language-links" aria-label="{% translate 'Language' %}"><a href="?ui_language=en" lang="en">English</a><a href="?ui_language=ar" lang="ar">العربية</a></nav>
   <main id="content" tabindex="-1">
-    <p class="eyebrow">Music, thoughtfully organized</p>
+    <p class="eyebrow">{% blocktranslate %}Music, thoughtfully organized{% endblocktranslate %}</p>
     <h1>{{ title }}</h1>
     {% block content %}{% endblock %}
   </main>
   <footer>
-    <p>Operated by Toufic Lattouf · Lebanon</p>
+    <p>{% blocktranslate %}Operated by Toufic Lattouf · Lebanon{% endblocktranslate %}</p>
     <p><a href="mailto:tofi.lattouf@gmail.com">tofi.lattouf@gmail.com</a></p>
-    <nav aria-label="Information"><a href="/about">About</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a></nav>
+    <nav aria-label="{% translate 'Information' %}"><a href="/about">{% translate "About" %}</a><a href="/privacy">{% translate "Privacy policy" %}</a><a href="/terms">{% translate "Terms of use" %}</a></nav>
   </footer>
 </body>
 </html>

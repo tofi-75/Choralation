@@ -1,3 +1,6 @@
+import { useLocale } from '../i18n/useLocale';
+import { t, message } from '../i18n/core';
+import { categoryName } from '../i18n/categories';
 import { useChoirQuery } from '../features/choirs/useChoirQuery';
 /** Mounted working copy survives refresh errors; revision conflicts require review. */
 import * as Dialog from '@radix-ui/react-dialog';
@@ -44,6 +47,7 @@ function validationMessages(value: unknown): string[] {
 }
 
 export function MassPlannerPage() {
+  useLocale();
   const choir = useChoir();
   const { id } = useParams();
   const location = useLocation();
@@ -60,14 +64,14 @@ export function MassPlannerPage() {
   // A new editor must start from a fresh read, rather than freeze an old cached
   // program while its mount-time request is still pending. Later refreshes keep it mounted.
   if (mass.isPending || categories.isPending || (mass.isFetching && !mass.isFetchedAfterMount))
-    return <p role="status">Loading Mass plan…</p>;
+    return <p role="status">{t('Loading Mass plan…')}</p>;
   if (!mass.data || !categories.data)
     return (
       <section role="alert">
-        <h1>Unable to open Mass plan</h1>
+        <h1>{t('Unable to open Mass plan')}</h1>
         <p>{mass.error?.message ?? categories.error?.message}</p>
         {returnedWithHymn && (
-          <p>Your new hymn is saved in the library. The Mass must be available to add it.</p>
+          <p>{t('Your new hymn is saved in the library. The Mass must be available to add it.')}</p>
         )}
         <button
           className="button secondary"
@@ -76,9 +80,9 @@ export function MassPlannerPage() {
             void categories.refetch();
           }}
         >
-          Try again
+          {t('Try again')}
         </button>
-        <Link to="/masses">Return to Mass plans</Link>
+        <Link to="/masses">{t('Return to Mass plans')}</Link>
       </section>
     );
   if (
@@ -93,7 +97,7 @@ export function MassPlannerPage() {
         replace
         state={
           returnedWithHymn
-            ? { hymnSavedOutsideProgram: 'You no longer have permission to edit this Mass.' }
+            ? { hymnSavedOutsideProgram: t('You no longer have permission to edit this Mass.') }
             : undefined
         }
       />
@@ -101,12 +105,12 @@ export function MassPlannerPage() {
   if (choir.active?.id !== mass.data.choir_id)
     return (
       <section className="form-section">
-        <p>This Mass belongs to another choir you can access.</p>
+        <p>{t('This Mass belongs to another choir you can access.')}</p>
         <button
           className="button primary"
           onClick={() => void choir.select(mass.data.choir_id, `/masses/${id}/edit`)}
         >
-          Open this choir
+          {t('Open this choir')}
         </button>
       </section>
     );
@@ -114,7 +118,7 @@ export function MassPlannerPage() {
     <>
       {(mass.error || categories.error) && (
         <p className="notice error" role="alert">
-          Unable to refresh this plan. Your edits are kept.{' '}
+          {t('Unable to refresh this plan. Your edits are kept.')}{' '}
           <button
             className="button secondary"
             onClick={() => {
@@ -122,7 +126,7 @@ export function MassPlannerPage() {
               void categories.refetch();
             }}
           >
-            Try again
+            {t('Try again')}
           </button>
         </p>
       )}
@@ -141,6 +145,7 @@ export function MassPlannerPage() {
 
 /** Decide access on entry only. A background finalize must not unmount local edits. */
 function DraftEntry(props: Parameters<typeof Planner>[0]) {
+  useLocale();
   const location = useLocation();
   const [enteredDraft] = useState(() => props.initial.status === 'draft');
   return enteredDraft ? (
@@ -151,7 +156,7 @@ function DraftEntry(props: Parameters<typeof Planner>[0]) {
       replace
       state={
         massHymnContext(location.state)?.hymnId
-          ? { hymnSavedOutsideProgram: 'This Mass has already been finalized.' }
+          ? { hymnSavedOutsideProgram: t('This Mass has already been finalized.') }
           : undefined
       }
     />
@@ -167,6 +172,7 @@ function Planner({
   categories: Categories;
   reload: (saved: Mass) => void;
 }) {
+  useLocale();
   const choirContext = useChoir();
   const confirm = useConfirmation();
   const [saver] = useState(() => new DraftSaver(initial));
@@ -246,13 +252,15 @@ function Planner({
       (hymn.publication_status ?? 'published') !== 'published'
     ) {
       setActionError(
-        'The hymn was saved to the library. It could not be added to this Mass section.',
+        t('The hymn was saved to the library. It could not be added to this Mass section.'),
       );
       return;
     }
     const latest = saver.state.draft;
     const season = latest.metadata.liturgical_season_id;
-    const seasonName = categories['liturgical-seasons'].find((row) => row.id === season)?.name;
+    const seasonName = categoryName(
+      categories['liturgical-seasons'].find((row) => row.id === season),
+    );
     if (
       selectionWarnings(
         hymn,
@@ -306,7 +314,10 @@ function Planner({
       void client.invalidateQueries({ queryKey: ['mass', String(initial.id)] });
     }
   }, [state.status, state.revision, initial.id, client]);
-  useWorkspaceExitWarning(dirty, 'Leave with unsaved Mass edits? Your local edits will be lost.');
+  useWorkspaceExitWarning(
+    dirty,
+    t('Leave with unsaved Mass edits? Your local edits will be lost.'),
+  );
   const draft = state.draft;
   const programWarnings = saver.programWarnings;
   const placements = categories['mass-placements'].filter(
@@ -354,27 +365,32 @@ function Planner({
         try {
           setServer(await fetchMass(String(initial.id), choirContext.active?.id));
         } catch (error) {
-          setActionError(error instanceof Error ? error.message : 'Unable to load saved version.');
+          setActionError(
+            error instanceof Error ? error.message : t('Unable to load saved version.'),
+          );
         }
       }}
     >
-      {conflicts ? 'Review saved version' : 'Retry save'}
+      {conflicts ? t('Review saved version') : t('Retry save')}
     </button>
   );
   return (
     <MaintenanceEditor>
       <div className="mass-planner">
         <Link className="text-button" to="/masses">
-          ← Mass plans
+          {t('← Mass plans')}
         </Link>
         <div className="page-heading">
           <div>
-            <p className="eyebrow">{initial.status} Mass program</p>
+            <p className="eyebrow">
+              {message(initial.status)} {t('Mass program')}
+            </p>
             <h1 className="page-title" dir="auto">
               {draft.metadata.title || initial.title}
             </h1>
             <p className="muted">
-              {filled} of {activePlacements.length} placements filled · {draft.rows.length} hymns
+              {filled} {t('of')} {activePlacements.length} {t('placements filled ·')}{' '}
+              {t('{{count}} hymns', { count: draft.rows.length })}
             </p>
           </div>
           <span
@@ -382,13 +398,13 @@ function Planner({
             role="status"
             aria-live="polite"
           >
-            {calendarPending ? 'Selecting season…' : state.status}
+            {calendarPending ? t('Selecting season…') : message(state.status)}
           </span>
         </div>
         {initial.status === 'finalized' && (
           <p className="notice" role="alert">
-            This Mass was finalized in another session. Your local version remains below.{' '}
-            <Link to={`/masses/${initial.id}`}>Open finalized program</Link>
+            {t('This Mass was finalized in another session. Your local version remains below.')}{' '}
+            <Link to={`/masses/${initial.id}`}>{t('Open finalized program')}</Link>
           </p>
         )}
         {saveError ? (
@@ -397,7 +413,9 @@ function Planner({
             dismiss={() => setDismissedSaveError(saveError)}
             actions={recoverSave}
           >
-            <p>{saveError.message} Your local edits have been kept.</p>
+            <p>
+              {message(saveError.message)} {t('Your local edits have been kept.')}
+            </p>
             {saveError instanceof ApiError && validationMessages(saveError.fields).length > 0 && (
               <ul>
                 {[...new Set(validationMessages(saveError.fields))].map((message) => (
@@ -415,28 +433,34 @@ function Planner({
           </FloatingNotice>
         )}
         {server && (
-          <section className="form-section" aria-label="Saved version">
-            <h2>Saved version · revision {server.revision}</h2>
+          <section className="form-section" aria-label={t('Saved version')}>
+            <h2>
+              {t('Saved version · revision')} {server.revision}
+            </h2>
             <p dir="auto">
               {server.title} · {server.date} ·{' '}
-              {server.liturgical_season?.name ?? 'No season selected'}
+              {categoryName(server.liturgical_season) || t('No season selected')}
             </p>
             <p dir="auto">{server.notes}</p>
             <ul>
               {server.program.map((row) => (
                 <li key={row.id} dir="auto">
-                  {row.placement.name}: {row.hymn.title} — {row.notes}
+                  {categoryName(row.placement)}: {row.hymn.title} — {row.notes}
                 </li>
               ))}
             </ul>
-            <p>Your local version remains below. Reloading replaces it with this saved version.</p>
+            <p>
+              {t(
+                'Your local version remains below. Reloading replaces it with this saved version.',
+              )}
+            </p>
             <button
               className="button secondary"
               onClick={async () => {
                 if (
                   await confirm(
-                    'Discard local edits and load the latest saved version?',
-                    'Load saved version',
+                    t('Discard local edits and load the latest saved version?'),
+                    t('Load saved version'),
                   )
                 ) {
                   try {
@@ -447,25 +471,28 @@ function Planner({
                     );
                     reload(latest);
                   } catch (error) {
-                    setActionError(error instanceof Error ? error.message : 'Unable to reload.');
+                    setActionError(error instanceof Error ? error.message : t('Unable to reload.'));
                   }
                 }
               }}
             >
-              Discard local edits and reload
+              {t('Discard local edits and reload')}
             </button>
           </section>
         )}
         <p className="flow-step">
-          Step {detailsStep ? '1 of 2 · Mass details' : '2 of 2 · Hymns and order'}
+          {t('Step')}
+          {detailsStep ? t('1 of 2 · Mass details') : t('2 of 2 · Hymns and order')}
         </p>
         {!detailsStep && (
-          <section className="mass-details-summary" aria-label="Confirmed Mass details">
+          <section className="mass-details-summary" aria-label={t('Confirmed Mass details')}>
             <p>
               {draft.metadata.date} ·{' '}
-              {categories['liturgical-seasons'].find(
-                (row) => row.id === draft.metadata.liturgical_season_id,
-              )?.name ?? 'No season selected'}
+              {categoryName(
+                categories['liturgical-seasons'].find(
+                  (row) => row.id === draft.metadata.liturgical_season_id,
+                ),
+              ) || t('No season selected')}
             </p>
             {draft.metadata.notes && (
               <p className="tiny preserve-lines" dir="auto">
@@ -480,14 +507,14 @@ function Planner({
                 setDetailsStep(true);
               }}
             >
-              ← Back to Mass details
+              {t('← Back to Mass details')}
             </button>
           </section>
         )}
         {detailsStep && (
           <>
             <fieldset className="form-section form-grid" disabled={readOnly}>
-              <legend>Mass details</legend>
+              <legend>{t('Mass details')}</legend>
               <MassDateFields
                 date={draft.metadata.date}
                 season={draft.metadata.liturgical_season_id}
@@ -496,10 +523,10 @@ function Planner({
                 onPending={setCalendarPending}
               />
               <details className="optional-details planner-details">
-                <summary>Title and Mass notes</summary>
+                <summary>{t('Title and Mass notes')}</summary>
                 <div className="form-grid mass-notes-grid">
                   <label className="field">
-                    Title
+                    {t('Title')}
                     <input
                       maxLength={255}
                       dir="auto"
@@ -513,7 +540,7 @@ function Planner({
                     />
                   </label>
                   <label className="field">
-                    Mass notes
+                    {t('Mass notes')}
                     <textarea
                       dir="auto"
                       value={draft.metadata.notes ?? ''}
@@ -536,32 +563,34 @@ function Planner({
                 }
                 onClick={() => setDetailsStep(false)}
               >
-                Next
+                {t('Next')}
               </button>
             </div>
           </>
         )}
         {!detailsStep && (
-          <section className="planner-sections" aria-label="Hymn program">
+          <section className="planner-sections" aria-label={t('Hymn program')}>
             {placements.map((placement) => {
               const rows = draft.rows.filter((row) => row.placement_id === placement.id);
               return (
                 <section
                   className="placement-section"
                   id={`mass-placement-${placement.id}`}
-                  aria-label={placement.name}
+                  aria-label={categoryName(placement)}
                   key={placement.id}
                 >
                   <div className="section-heading">
                     <h2 dir="auto">
-                      {placement.name}
-                      {!placement.is_active && ' (inactive)'}
+                      {categoryName(placement)}
+                      {!placement.is_active && t(' (inactive)')}
                     </h2>
                     {!readOnly && placement.is_active && (
                       <button
                         className="button secondary icon-button"
-                        aria-label={`Add hymn to ${placement.name}`}
-                        title={`Add hymn to ${placement.name}`}
+                        aria-label={t('Add hymn to {{value0}}', {
+                          value0: categoryName(placement),
+                        })}
+                        title={t('Add hymn to {{value0}}', { value0: categoryName(placement) })}
                         aria-expanded={picker?.id === placement.id}
                         aria-controls={`picker-${placement.id}`}
                         onClick={(event) => {
@@ -639,8 +668,8 @@ function Planner({
                             {row.hymn.title}
                           </Link>
                           <p className="tiny">
-                            {row.hymn.language.name}
-                            {!row.hymn.is_active && ' · Inactive hymn retained'}
+                            {categoryName(row.hymn.language)}
+                            {!row.hymn.is_active && t(' · Inactive hymn retained')}
                           </p>
                           {row.notes && editing !== row.key && (
                             <p className="tiny preserve-lines">{row.notes}</p>
@@ -650,8 +679,8 @@ function Planner({
                           <div className="row-actions">
                             <button
                               className="button secondary icon-button"
-                              aria-label={`Edit ${row.hymn.title}`}
-                              title="Edit this selection"
+                              aria-label={t('Edit {{value0}}', { value0: row.hymn.title })}
+                              title={t('Edit this selection')}
                               aria-expanded={editing === row.key}
                               aria-controls={`edit-${row.key}`}
                               onClick={() => setEditing(editing === row.key ? null : row.key)}
@@ -660,8 +689,8 @@ function Planner({
                             </button>
                             <button
                               className="button secondary icon-button"
-                              aria-label={`Remove ${row.hymn.title}`}
-                              title="Remove from this Mass"
+                              aria-label={t('Remove {{value0}}', { value0: row.hymn.title })}
+                              title={t('Remove from this Mass')}
                               onClick={() =>
                                 update({
                                   ...draft,
@@ -676,9 +705,11 @@ function Planner({
                         {editing === row.key && !readOnly && (
                           <div className="selection-editor" id={`edit-${row.key}`}>
                             <label className="field">
-                              Notes (optional)
+                              {t('Notes (optional)')}
                               <textarea
-                                aria-label={`Selection notes for ${row.hymn.title}`}
+                                aria-label={t('Selection notes for {{value0}}', {
+                                  value0: row.hymn.title,
+                                })}
                                 dir="auto"
                                 disabled={readOnly}
                                 value={row.notes}
@@ -706,14 +737,14 @@ function Planner({
                                     setPicker(placement);
                                   }}
                                 >
-                                  Change hymn
+                                  {t('Change hymn')}
                                 </button>
                               )}
                               <Link className="text-button" to={`/hymns/${row.hymn.id}/edit`}>
-                                Edit library details
+                                {t('Edit library details')}
                               </Link>
                               <button className="button secondary" onClick={() => setEditing(null)}>
-                                Done
+                                {t('Done')}
                               </button>
                             </div>
                           </div>
@@ -737,25 +768,35 @@ function Planner({
           </section>
         )}
         {programWarnings.length > 0 && (
-          <section className="notice" aria-label="Program warnings">
-            <h2>Program notes</h2>
+          <section className="notice" aria-label={t('Program warnings')}>
+            <h2>{t('Program notes')}</h2>
             <ul>
               {programWarnings.map((warning, index) => {
                 const hymn = draft.rows.find((row) => row.hymn.id === warning.hymn_id)?.hymn.title;
-                const placement = placements.find((row) => row.id === warning.placement_id)?.name;
-                const season = categories['liturgical-seasons'].find(
-                  (row) => row.id === draft.metadata.liturgical_season_id,
-                )?.name;
+                const placement = categoryName(
+                  placements.find((row) => row.id === warning.placement_id),
+                );
+                const season = categoryName(
+                  categories['liturgical-seasons'].find(
+                    (row) => row.id === draft.metadata.liturgical_season_id,
+                  ),
+                );
                 return (
                   <li key={index}>
-                    <strong dir="auto">{hymn ?? 'Selected hymn'}</strong>
+                    <strong dir="auto">{hymn ?? t('Selected hymn')}</strong>
                     {warning.code === 'duplicate_hymn'
-                      ? ' appears more than once in this program.'
+                      ? t(' appears more than once in this program.')
                       : warning.code === 'season_mismatch'
-                        ? ` is not classified for ${season ?? 'this season'}.`
+                        ? t(' is not classified for {{value0}}.', {
+                            value0: season || t('this season'),
+                          })
                         : warning.code === 'placement_mismatch'
-                          ? ` is not classified for ${placement ?? 'its placement'}.`
-                          : ` is retained in ${placement ?? 'its placement'} with an inactive hymn or placement.`}
+                          ? t(' is not classified for {{value0}}.', {
+                              value0: placement || t('its placement'),
+                            })
+                          : t(' is retained in {{value0}} with an inactive hymn or placement.', {
+                              value0: placement || t('its placement'),
+                            })}
                   </li>
                 );
               })}
@@ -789,7 +830,7 @@ function Planner({
                   setActionError(
                     error instanceof Error
                       ? error.message
-                      : 'Unable to finalize this Mass. Try again.',
+                      : t('Unable to finalize this Mass. Try again.'),
                   );
                   if (
                     error instanceof ApiError &&
@@ -807,7 +848,7 @@ function Planner({
                 }
               }}
             >
-              {finishing ? 'Saving Mass…' : 'Save Mass'}
+              {finishing ? t('Saving Mass…') : t('Save Mass')}
             </button>
             {(user?.role === 'Admin' ||
               choirContext.choirs.some(
@@ -819,7 +860,7 @@ function Planner({
                 disabled={dirty || readOnly || randomPending}
                 onClick={() => setDeleting(true)}
               >
-                Delete draft
+                {t('Delete draft')}
               </button>
             )}
           </div>
@@ -833,9 +874,9 @@ function Planner({
           <Dialog.Portal>
             <Dialog.Overlay className="dialog-overlay" />
             <Dialog.Content className="dialog-content">
-              <Dialog.Title>Leave unsaved draft?</Dialog.Title>
+              <Dialog.Title>{t('Leave unsaved draft?')}</Dialog.Title>
               <Dialog.Description>
-                Your latest edits have not been confirmed as saved.
+                {t('Your latest edits have not been confirmed as saved.')}
               </Dialog.Description>
               <div className="form-actions">
                 <button
@@ -845,7 +886,7 @@ function Planner({
                     if (blocker.state === 'blocked') blocker.reset();
                   }}
                 >
-                  Stay here
+                  {t('Stay here')}
                 </button>
                 <button
                   className="button primary"
@@ -853,7 +894,7 @@ function Planner({
                     if (blocker.state === 'blocked') blocker.proceed();
                   }}
                 >
-                  Leave page
+                  {t('Leave page')}
                 </button>
               </div>
             </Dialog.Content>
@@ -873,9 +914,9 @@ function Planner({
                 deleteTrigger.current?.focus();
               }}
             >
-              <Dialog.Title>Delete this draft?</Dialog.Title>
+              <Dialog.Title>{t('Delete this draft?')}</Dialog.Title>
               <Dialog.Description>
-                This removes the Mass and its program. Hymns remain in the library.
+                {t('This removes the Mass and its program. Hymns remain in the library.')}
               </Dialog.Description>
               <div className="form-actions">
                 <button
@@ -884,7 +925,7 @@ function Planner({
                   disabled={busy}
                   onClick={() => setDeleting(false)}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </button>
                 <button
                   className="button primary"
@@ -896,14 +937,16 @@ function Planner({
                       void client.invalidateQueries({ queryKey: ['masses'] });
                       navigate('/masses', { replace: true });
                     } catch (error) {
-                      setActionError(error instanceof Error ? error.message : 'Unable to delete.');
+                      setActionError(
+                        error instanceof Error ? error.message : t('Unable to delete.'),
+                      );
                       setDeleting(false);
                     } finally {
                       setBusy(false);
                     }
                   }}
                 >
-                  Confirm deletion
+                  {t('Confirm deletion')}
                 </button>
               </div>
             </Dialog.Content>

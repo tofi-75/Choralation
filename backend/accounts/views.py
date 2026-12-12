@@ -10,6 +10,7 @@ from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -46,6 +47,7 @@ def public_user(user) -> dict:
         "can_edit_hymns": can_edit_shared_hymns(user),
         "can_add_hymns": has_access,
         "default_choir_id": profile.default_choir_id,
+        "ui_language": profile.ui_language,
     }
 
 
@@ -79,7 +81,7 @@ class LoginView(APIView):
         if user is None:
             return Response(
                 {
-                    "detail": "The username, email or password is incorrect.",
+                    "detail": _("The username, email or password is incorrect."),
                     "code": "invalid_credentials",
                     "errors": {},
                 },
@@ -101,10 +103,16 @@ class MeView(APIView):
     def patch(self, request):
         serializer = ChoirPreferenceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        choir_id = serializer.validated_data["default_choir_id"]
         profile = profile_for(request.user)
-        profile.default_choir = require_choir(request.user, choir_id) if choir_id else None
-        profile.save(update_fields=["default_choir"])
+        changed = []
+        if "default_choir_id" in serializer.validated_data:
+            choir_id = serializer.validated_data["default_choir_id"]
+            profile.default_choir = require_choir(request.user, choir_id) if choir_id else None
+            changed.append("default_choir")
+        if "ui_language" in serializer.validated_data:
+            profile.ui_language = serializer.validated_data["ui_language"]
+            changed.append("ui_language")
+        profile.save(update_fields=changed)
         return Response(public_user(request.user))
 
 

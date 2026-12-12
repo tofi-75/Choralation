@@ -3,6 +3,7 @@
 import secrets
 
 from django.db import IntegrityError, transaction
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.permissions import verified_access
@@ -14,7 +15,7 @@ ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 
 def new_code(choir):
-    for _ in range(20):
+    for _attempt in range(20):
         try:
             with transaction.atomic():
                 return JoinCode.objects.create(
@@ -22,13 +23,13 @@ def new_code(choir):
                 )
         except IntegrityError:
             continue
-    raise ValidationError("Unable to generate a code. Please try again.")
+    raise ValidationError(_("Unable to generate a code. Please try again."))
 
 
 @transaction.atomic
 def create_choir(user, data):
     if not verified_access(user) or not (is_admin(user) or profile_for(user).can_create_choirs):
-        raise PermissionDenied("An app administrator must grant permission to create choirs.")
+        raise PermissionDenied(_("An app administrator must grant permission to create choirs."))
     choir = Choir.objects.create(**data)
     Membership.objects.create(choir=choir, user=user, role="Leader")
     new_code(choir)
@@ -45,18 +46,18 @@ def regenerate(user, pk):
 @transaction.atomic
 def request_join(user, pk, code=None):
     if not verified_access(user):
-        raise PermissionDenied("Verify your email first.")
+        raise PermissionDenied(_("Verify your email first."))
     choir = Choir.objects.select_for_update().filter(pk=pk).first()
     if choir is None or (
         not choir.is_public
         and not JoinCode.objects.filter(choir=choir, code=code, is_active=True).exists()
     ):
         raise ValidationError(
-            "This choir is not available. Ask a Choir Leader for its current code."
+            _("This choir is not available. Ask a Choir Leader for its current code.")
         )
     if Membership.objects.filter(choir=choir, user=user).exists():
-        raise ValidationError("You already belong to this choir.")
-    item, _ = JoinRequest.objects.get_or_create(choir=choir, user=user)
+        raise ValidationError(_("You already belong to this choir."))
+    item, created = JoinRequest.objects.get_or_create(choir=choir, user=user)
     if item.status != "pending":
         item.status = "pending"
         item.save()
@@ -68,7 +69,7 @@ def decide(user, choir_id, request_id, decision):
     choir = require_choir(user, choir_id, leader=True, lock=True)
     item = JoinRequest.objects.select_for_update().filter(choir=choir, pk=request_id).first()
     if item is None or item.status != "pending":
-        raise ValidationError("This request is no longer pending.")
+        raise ValidationError(_("This request is no longer pending."))
     if decision == "approved":
         Membership.objects.get_or_create(choir=choir, user=item.user)
     item.status = decision
@@ -80,7 +81,7 @@ def change_member(user, choir_id, member_id, role=None):
     choir = require_choir(user, choir_id, lock=True)
     item = Membership.objects.filter(choir=choir, pk=member_id).first()
     if item is None:
-        raise ValidationError("Membership not found.")
+        raise ValidationError(_("Membership not found."))
     if role is not None or item.user_id != user.pk:
         require_choir(user, choir_id, leader=True)
     if (
@@ -88,7 +89,7 @@ def change_member(user, choir_id, member_id, role=None):
         and role != "Leader"
         and not Membership.objects.filter(choir=choir, role="Leader").exclude(pk=item.pk).exists()
     ):
-        raise ValidationError("Appoint another Choir Leader before removing the last leader.")
+        raise ValidationError(_("Appoint another Choir Leader before removing the last leader."))
     if role is None:
         item.delete()
     else:

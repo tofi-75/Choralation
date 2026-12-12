@@ -27,6 +27,8 @@ CSRF_TRUSTED_ORIGINS = csv("CSRF_TRUSTED_ORIGINS")
 TIME_ZONE = os.environ.get("APP_TIME_ZONE", "Asia/Beirut")
 USE_TZ = True
 LANGUAGE_CODE = "en-us"
+LANGUAGES = [("en", "English"), ("ar", "Arabic")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 MARONITE_FEED_ENABLED = boolean("MARONITE_FEED_ENABLED", True)
 ALLOW_HOSTED_DEMO_DATA = boolean("ALLOW_HOSTED_DEMO_DATA")
 ACCOUNT_REGISTRATION_ENABLED = boolean("ACCOUNT_REGISTRATION_ENABLED")
@@ -106,6 +108,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "common.interface_locale.InterfaceLocaleMiddleware",
     "common.middleware.MaintenanceMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -125,6 +128,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ]

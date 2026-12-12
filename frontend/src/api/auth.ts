@@ -14,6 +14,7 @@ export const userSchema = z.object({
   can_edit_hymns: z.boolean().optional(),
   can_add_hymns: z.boolean().optional(),
   default_choir_id: z.number().int().positive().nullable().optional(),
+  ui_language: z.enum(['auto', 'en', 'ar']).optional(),
 });
 export type User = z.infer<typeof userSchema>;
 export const checkUsername = (username: string, signal?: AbortSignal) =>
@@ -88,8 +89,11 @@ export const setDefaultChoir = (default_choir_id: number | null) =>
     body: JSON.stringify({ default_choir_id }),
   });
 
-export function currentUser(): Promise<User> {
-  return request('/auth/me/', userSchema);
+export const setUiLanguage = (ui_language: 'auto' | 'en' | 'ar') =>
+  request('/auth/me/', userSchema, { method: 'PATCH', body: JSON.stringify({ ui_language }) });
+
+export function currentUser(signal?: AbortSignal): Promise<User> {
+  return request('/auth/me/', userSchema, { signal });
 }
 
 /** The next unsafe action bootstraps again after Django rotates login's cookie. */

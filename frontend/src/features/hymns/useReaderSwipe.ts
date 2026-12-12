@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent } from 'react';
 import type { RefObject } from 'react';
+import { horizontalDirection, t } from '../../i18n/core';
 
 type Direction = -1 | 1;
 type SwipeStart = {
@@ -60,6 +61,7 @@ export function useReaderSwipe(
       surface.style.removeProperty('--reader-pull');
       delete surface.dataset.readerPulling;
       delete surface.dataset.readerReady;
+      delete surface.dataset.readerDismissLabel;
     };
 
     function cancelMultiTouch(event: TouchEvent) {
@@ -135,6 +137,9 @@ export function useReaderSwipe(
           surface.style.setProperty('--reader-pull', `${Math.min(dy * 0.25, 32)}px`);
           surface.dataset.readerPulling = 'true';
           surface.dataset.readerReady = String(dy >= start.dismissDistance);
+          surface.dataset.readerDismissLabel = t(
+            dy >= start.dismissDistance ? 'Release to close' : 'Pull down to close',
+          );
         }
       }
     }
@@ -173,7 +178,7 @@ export function useReaderSwipe(
       ignoreClickUntil = performance.now() + 500;
       if (exit) close();
       else if (vertical) page(dy < 0 ? 1 : -1);
-      else horizontal(dx < 0 ? 1 : -1, origin.target);
+      else horizontal(horizontalDirection(dx < 0 ? 1 : -1), origin.target);
     }
 
     function onClick(event: MouseEvent) {

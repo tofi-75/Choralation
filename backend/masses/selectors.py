@@ -5,6 +5,7 @@ from collections import defaultdict
 from django.db.models import BooleanField, Case, Count, DateField, F, Prefetch, Q, QuerySet, When
 from django.http import QueryDict
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
@@ -39,17 +40,17 @@ def mass_list(params: QueryDict, choir_id=None) -> QuerySet[Mass]:
         if key in params:
             dates[key] = serializers.DateField().run_validation(params[key])
     if "from" in dates and "to" in dates and dates["from"] > dates["to"]:
-        raise ValidationError({"to": ["End date must be on or after start date."]})
+        raise ValidationError({"to": [_("End date must be on or after start date.")]})
     for key, value in dates.items():
         rows = rows.filter(**{f"date__{'gte' if key == 'from' else 'lte'}": value})
     if "status" in params:
         if params["status"] not in {"draft", "finalized"}:
-            raise ValidationError({"status": ["Use draft or finalized."]})
+            raise ValidationError({"status": [_("Use draft or finalized.")]})
         rows = rows.filter(status=params["status"])
     if "season" in params:
         pk = serializers.IntegerField(min_value=1).run_validation(params["season"])
         if not LiturgicalSeason.objects.filter(pk=pk).exists():
-            raise ValidationError({"season": ["Unknown season ID."]})
+            raise ValidationError({"season": [_("Unknown season ID.")]})
         rows = rows.filter(liturgical_season_id=pk)
     text = params.get("q", "").strip()
     if text:
@@ -59,7 +60,7 @@ def mass_list(params: QueryDict, choir_id=None) -> QuerySet[Mass]:
     today = timezone.localdate(timezone=choir_zone(choir_id))
     if "archived" in params:
         if params["archived"] not in {"true", "false"}:
-            raise ValidationError({"archived": ["Use true or false."]})
+            raise ValidationError({"archived": [_("Use true or false.")]})
         rows = (
             rows.filter(date__lt=today)
             if params["archived"] == "true"

@@ -101,3 +101,13 @@ WhiteNoise 6.12.0 and django-storages[s3] 1.14.6 were verified against PyPI and 
 ## October 20 PDF viewer addition
 
 Added exact `pdfjs-dist@6.4.299` (Node >=22.13 or >=24; project Node 24 satisfies it). [Mozilla's PDF.js examples](https://mozilla.github.io/pdf.js/examples/) supply the document/page/viewport/canvas pattern. Worker, fonts, CMaps and WASM ship locally; no CDN/viewer service is used. `npm install` completed without bypassed peer requirements and reported no dependency vulnerabilities. The PDF viewer is a lazy chunk; generated support assets remain ignored and regenerate during dev/build/browser-test hooks.
+
+## November 29 interface translation addition (local)
+
+Added exact `i18next@27.2.10` and `react-i18next@18.0.3`, after checking registry
+peer requirements against the existing React 19.3/TypeScript 6 installation.
+Both catalogues ship with the app; switching language needs no translation-service
+request. Existing locks retain their other pins. Django uses its existing gettext
+runtime with a checked-in compiled app catalogue and portable deterministic compiler.
+See [translation implementation](interface-translation.md) and the
+[official plural reference](https://www.i18next.com/translation-function/plurals).

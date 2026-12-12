@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/useLocale';
+import { t } from '../i18n/core';
 /** Step one creates a draft only after its details and duplicate-date check.
  * A failed check retains the form and prevents creation; multiple services on a
  * date remain allowed after explicit confirmation. Step two owns hymn autosave.
@@ -16,6 +18,7 @@ import { MassDateFields } from '../features/masses/MassDateFields';
 import { MaintenanceEditor } from '../components/Maintenance';
 
 export function NewMassPage() {
+  useLocale();
   const categories = useCategories();
   const confirm = useConfirmation();
   const { active } = useChoir();
@@ -35,9 +38,9 @@ export function NewMassPage() {
   return (
     <div className="mass-creation">
       <Link className="text-button" to="/masses">
-        ← Mass plans
+        {t('← Mass plans')}
       </Link>
-      <h1 className="page-title">Create a Mass</h1>
+      <h1 className="page-title">{t('Create a Mass')}</h1>
       <MaintenanceEditor>
         <form
           id="create-mass"
@@ -56,8 +59,14 @@ export function NewMassPage() {
               if (
                 existing.count &&
                 !(await confirm(
-                  `${existing.count} Mass plan${existing.count === 1 ? ' already exists' : 's already exist'} for ${newDate}. Create another Mass for this date?`,
-                  'Create another Mass',
+                  t(
+                    'Existing Mass plans for {{date}}: {{count}}. Create another Mass for this date?',
+                    {
+                      count: existing.count,
+                      date: newDate,
+                    },
+                  ),
+                  t('Create another Mass'),
                 ))
               )
                 return;
@@ -73,15 +82,15 @@ export function NewMassPage() {
               void client.invalidateQueries({ queryKey: ['masses'] });
               navigate(`/masses/${saved.id}/edit`);
             } catch (error) {
-              setFailure(error instanceof Error ? error.message : 'Unable to create Mass.');
+              setFailure(error instanceof Error ? error.message : t('Unable to create Mass.'));
             } finally {
               setPending(false);
             }
           }}
         >
-          <p className="flow-step">Step 1 of 2 · Mass details</p>
+          <p className="flow-step">{t('Step 1 of 2 · Mass details')}</p>
           <fieldset disabled={pending} className="form-grid">
-            <legend className="sr-only">Mass details</legend>
+            <legend className="sr-only">{t('Mass details')}</legend>
             <MassDateFields
               date={newDate}
               season={newSeason}
@@ -91,19 +100,19 @@ export function NewMassPage() {
               onPending={setCalendarPending}
             />
             <details className="optional-details planner-details">
-              <summary>Title and notes (optional)</summary>
+              <summary>{t('Title and notes (optional)')}</summary>
               <div className="form-grid mass-notes-grid">
                 <label className="field">
-                  Title
+                  {t('Title')}
                   <input
                     name="title"
                     maxLength={255}
-                    placeholder="Leave blank for a date-based title"
+                    placeholder={t('Leave blank for a date-based title')}
                     dir="auto"
                   />
                 </label>
                 <label className="field">
-                  Notes
+                  {t('Notes')}
                   <textarea name="notes" dir="auto" />
                 </label>
               </div>
@@ -111,17 +120,17 @@ export function NewMassPage() {
           </fieldset>
           {categories.error && (
             <p className="notice error" role="alert">
-              Season choices could not refresh. You can add a season later.
+              {t('Season choices could not refresh. You can add a season later.')}
             </p>
           )}
           {failure && (
             <FloatingNotice error dismiss={() => setFailure(null)}>
-              {failure} Your input has been kept.
+              {failure} {t('Your input has been kept.')}
             </FloatingNotice>
           )}
           <div className="form-actions">
             <button className="button primary" disabled={pending || calendarPending}>
-              {pending ? 'Creating…' : 'Next'}
+              {pending ? t('Creating…') : t('Next')}
             </button>
             <button
               type="button"
@@ -129,7 +138,7 @@ export function NewMassPage() {
               disabled={pending}
               onClick={() => navigate('/masses')}
             >
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </form>

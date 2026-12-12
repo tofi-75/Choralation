@@ -1,3 +1,6 @@
+import { useLocale } from '../i18n/useLocale';
+import { t, message } from '../i18n/core';
+import { categoryName } from '../i18n/categories';
 import { useChoirQuery } from '../features/choirs/useChoirQuery';
 /** Ready programs by default; URL-backed draft/search filters apply before pagination. */
 
@@ -12,6 +15,7 @@ import { useChoir } from '../features/choirs/ChoirProvider';
 import { ChoirRequired } from '../features/choirs/ChoirRequired';
 
 export function MassesPage() {
+  useLocale();
   const { active } = useChoir();
   const [params, setParams] = useSearchParams();
   // Drafts autosave while editing. An explicit Save Mass makes
@@ -62,16 +66,20 @@ export function MassesPage() {
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">Weekly planning</p>
+          <p className="eyebrow">{t('Weekly planning')}</p>
           <h1 className="page-title">
-            {status === 'draft' ? 'Draft Masses' : archived ? 'Archived Masses' : 'Saved Masses'}
+            {status === 'draft'
+              ? t('Draft Masses')
+              : archived
+                ? t('Archived Masses')
+                : t('Saved Masses')}
           </h1>
           <p className="muted">
             {status === 'draft'
-              ? 'Continue preparing your saved drafts.'
+              ? t('Continue preparing your saved drafts.')
               : archived
-                ? 'Past Masses and the hymns prepared for them.'
-                : 'Today and upcoming Masses, in date order.'}
+                ? t('Past Masses and the hymns prepared for them.')
+                : t('Today and upcoming Masses, in date order.')}
           </p>
         </div>
         <div className="form-actions mass-page-actions">
@@ -79,30 +87,30 @@ export function MassesPage() {
             className="button secondary"
             to={status === 'draft' || archived ? '/masses' : '/masses?status=draft'}
           >
-            {status === 'draft' || archived ? 'Saved Masses' : 'Drafts'}
+            {status === 'draft' || archived ? t('Saved Masses') : t('Drafts')}
           </Link>
           {status !== 'draft' && (
             <Link
               className="button secondary"
               to={archived ? '/masses?status=draft' : '/masses?archived=true'}
             >
-              {archived ? 'Drafts' : 'Archived Masses'}
+              {archived ? t('Drafts') : t('Archived Masses')}
             </Link>
           )}
           {['Leader', 'Planner'].includes(active.role ?? '') && (
             <Link ref={createButton} className="button primary new-mass-action" to="/masses/new">
-              New Mass
+              {t('New Mass')}
             </Link>
           )}
         </div>
       </div>
-      <section className="mass-list-controls" aria-label="Mass filters">
+      <section className="mass-list-controls" aria-label={t('Mass filters')}>
         <div className="mass-search-toolbar">
           <label className="field">
-            <span className="sr-only">Search Mass plans</span>
+            <span className="sr-only">{t('Search Mass plans')}</span>
             <input
               type="search"
-              placeholder="Search titles or notes"
+              placeholder={t('Search titles or notes')}
               aria-describedby="mass-search-help"
               value={params.get('q') ?? ''}
               onChange={(event) => filter('q', event.target.value)}
@@ -110,7 +118,7 @@ export function MassesPage() {
           </label>
           <button
             className="button secondary mass-filter-toggle"
-            aria-label="Filters"
+            aria-label={t('Filters')}
             aria-expanded={filtersOpen}
             aria-controls="mass-list-filters"
             onClick={() => setFiltersOpen((open) => !open)}
@@ -129,12 +137,12 @@ export function MassesPage() {
           </button>
         </div>
         <p id="mass-search-help" className="sr-only">
-          Search titles or notes in the selected list. Open Filters for dates or season.
+          {t('Search titles or notes in the selected list. Open Filters for dates or season.')}
         </p>
         <div id="mass-list-filters" className="mass-list-filter-panel" hidden={!filtersOpen}>
           <div className="form-grid">
             <label className="field">
-              From date
+              {t('From date')}
               <input
                 className="mass-date-control"
                 type="date"
@@ -143,7 +151,7 @@ export function MassesPage() {
               />
             </label>
             <label className="field">
-              To date
+              {t('To date')}
               <input
                 className="mass-date-control"
                 type="date"
@@ -152,18 +160,18 @@ export function MassesPage() {
               />
             </label>
             <label className="field">
-              Season filter
+              {t('Season filter')}
               <select
                 value={params.get('season') ?? ''}
                 onChange={(event) => filter('season', event.target.value)}
               >
-                <option value="">All seasons</option>
+                <option value="">{t('All seasons')}</option>
                 {categories.data?.['liturgical-seasons']
                   .filter((row) => row.is_active || String(row.id) === params.get('season'))
                   .map((row) => (
                     <option key={row.id} value={row.id}>
-                      {row.name}
-                      {!row.is_active && ' (inactive)'}
+                      {categoryName(row)}
+                      {!row.is_active && t(' (inactive)')}
                     </option>
                   ))}
               </select>
@@ -180,16 +188,16 @@ export function MassesPage() {
               )
             }
           >
-            Clear filters
+            {t('Clear filters')}
           </button>
         )}
       </section>
-      {query.isPending && <p role="status">Loading Mass plans…</p>}
+      {query.isPending && <p role="status">{t('Loading Mass plans…')}</p>}
       {query.error && (
         <p role="alert">
-          {query.error.message}{' '}
+          {message(query.error.message)}{' '}
           <button className="button secondary" onClick={() => void query.refetch()}>
-            Try again
+            {t('Try again')}
           </button>
         </p>
       )}
@@ -197,10 +205,14 @@ export function MassesPage() {
         <>
           <p className="muted">
             {query.data.count}{' '}
-            {status === 'draft' ? 'pending drafts' : archived ? 'archived Masses' : 'saved Masses'}
+            {status === 'draft'
+              ? t('pending drafts')
+              : archived
+                ? t('archived Masses')
+                : t('saved Masses')}
           </p>
           {[
-            { label: 'Today and upcoming', archived: false },
+            { label: t('Today and upcoming'), archived: false },
             { label: 'Archived', archived: true },
           ].map((group) => {
             // Keep the server's global ordering/pagination and date grouping;
@@ -209,12 +221,12 @@ export function MassesPage() {
             if (!masses.length) return null;
             return (
               <section className="mass-group" aria-label={group.label} key={group.label}>
-                <h2 className="mass-group-heading">{group.label}</h2>
+                <h2 className="mass-group-heading">{message(group.label)}</h2>
                 <div className="mass-list">
                   {masses.map((mass) => (
                     <article className="mass-card" key={mass.id}>
                       <span className="eyebrow">
-                        {mass.date} · {mass.status}
+                        {mass.date} · {message(mass.status)}
                       </span>
                       <h3>
                         <Link to={`/masses/${mass.id}`} dir="auto">
@@ -222,8 +234,8 @@ export function MassesPage() {
                         </Link>
                       </h3>
                       <p>
-                        {mass.liturgical_season?.name ?? 'No season selected'} ·{' '}
-                        {mass.selection_count} hymns
+                        {categoryName(mass.liturgical_season) || t('No season selected')} ·{' '}
+                        {t('{{count}} hymns', { count: mass.selection_count })}
                       </p>
                       {archived && <ArchivedHymns id={mass.id} count={mass.selection_count} />}
                     </article>
@@ -235,17 +247,17 @@ export function MassesPage() {
           {!query.data.count && (
             <p className="notice">
               {filtered
-                ? 'No Mass plans match these filters. Try another search or clear the filters.'
+                ? t('No Mass plans match these filters. Try another search or clear the filters.')
                 : status === 'draft'
-                  ? 'No pending drafts. New drafts appear here while you prepare them.'
+                  ? t('No pending drafts. New drafts appear here while you prepare them.')
                   : archived
-                    ? 'No archived Masses yet.'
-                    : 'No upcoming saved Masses. Save a draft Mass to make it ready.'}
+                    ? t('No archived Masses yet.')
+                    : t('No upcoming saved Masses. Save a draft Mass to make it ready.')}
             </p>
           )}
           {!query.data.next && query.data.count > 0 && (
             <p className="list-end" role="status">
-              {filtered ? 'End of matching Mass plans' : 'End of Mass plans'}
+              {filtered ? t('End of matching Mass plans') : t('End of Mass plans')}
             </p>
           )}
           {(query.data.previous || query.data.next) && (
@@ -255,15 +267,17 @@ export function MassesPage() {
                 disabled={!query.data.previous}
                 onClick={() => filter('page', String(Number(params.get('page') ?? 1) - 1))}
               >
-                Previous
+                {t('Previous')}
               </button>
-              <span>Page {params.get('page') ?? 1}</span>
+              <span>
+                {t('Page')} {params.get('page') ?? 1}
+              </span>
               <button
                 className="button secondary"
                 disabled={!query.data.next}
                 onClick={() => filter('page', String(Number(params.get('page') ?? 1) + 1))}
               >
-                Next
+                {t('Next')}
               </button>
             </div>
           )}
@@ -272,7 +286,7 @@ export function MassesPage() {
       {showTop && (
         <button
           className="button primary scroll-to-top"
-          aria-label="Scroll to top"
+          aria-label={t('Scroll to top')}
           onClick={() => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
             createButton.current?.focus({ preventScroll: true });

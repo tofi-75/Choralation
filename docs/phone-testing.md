@@ -1,5 +1,26 @@
 # Physical-phone testing
 
+## English/Arabic translation acceptance (local)
+
+The [translation feature](interface-translation.md) is local and awaits owner wording
+review and physical-device acceptance. Automated Chromium widths are not a substitute
+for physical iPhone Safari and Android Chrome checks.
+
+- [ ] Choose English, Arabic and Follow device in Settings → Account; verify the
+  selected choir and password/form values stay unchanged. Language selection stays
+  usable during an editing pause, and an unsuccessful account save offers retry.
+- [ ] Arabic mirrors the menu/drawer and horizontal hymn/PDF controls. Previous is
+  on the right, Next on the left; the glyphs point the corresponding way. Check short
+  horizontal swipes and ArrowLeft/Right without changing logical hymn/page order.
+- [ ] Vertical up/down turns, zoom-first PDF panning, pinch cancellation and long
+  downward exit keep their existing meanings. Rotation and lyric-size changes retain
+  the current passage; PDFs and authored mixed-script text are not mirrored.
+- [ ] Check Arabic labels on auth, Library, My hymns, choir roles, categories,
+  calendar, Mass planning/history, Focus and Admin operations. Gregorian dates and
+  Western digits remain readable; long labels/filenames do not overflow.
+- [ ] Keep a second tab open, change the account language in the first, and confirm
+  the second stays stable until reload. Review 200% zoom, keyboard focus and screen readers.
+
 > **Local implementation, November 21:** [Choir roles, Mass reading and lossless PDFs](roles-reader-pdf-update.md) describes the current checkout and staged rollout. These changes are not part of the live `91a8c56` release.
 
 **Current status, November 20.** The local app uses 5173/8000 and PostgreSQL 55432. Phone testing needs the LAN launcher below and the current Wi-Fi address. Prior requests from the work PC timed out before reaching the server. Keep the owner’s firewall preference unchanged. The October Cloudflare session is historical and was removed.

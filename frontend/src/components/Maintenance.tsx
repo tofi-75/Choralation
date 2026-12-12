@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/useLocale';
+import { t, message } from '../i18n/core';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -15,6 +17,7 @@ export function useOperations() {
 }
 
 export function MaintenanceBanner() {
+  useLocale();
   const query = useOperations();
   const paused = useEditingPaused();
   const wasPaused = useRef(false);
@@ -34,8 +37,10 @@ export function MaintenanceBanner() {
     <aside className="notice maintenance-banner" role="status" aria-live="polite">
       <p>
         {paused
-          ? 'Editing is temporarily paused for a backup or update. You can keep reading. Your unsaved changes stay on this page.'
-          : 'Editing is available again. Retry any unsaved changes when you are ready.'}
+          ? t(
+              'Editing is temporarily paused for a backup or update. You can keep reading. Your unsaved changes stay on this page.',
+            )
+          : t('Editing is available again. Retry any unsaved changes when you are ready.')}
       </p>
       <button
         type="button"
@@ -45,7 +50,7 @@ export function MaintenanceBanner() {
           else setResumed(false);
         }}
       >
-        {paused ? 'Check again' : 'Close message'}
+        {paused ? t('Check again') : t('Close message')}
       </button>
     </aside>
   );
@@ -53,6 +58,7 @@ export function MaintenanceBanner() {
 
 /** Disabled fieldsets retain controlled values and avoid remounting working copies. */
 export function MaintenanceEditor({ children }: { children: ReactNode }) {
+  useLocale();
   const paused = useEditingPaused();
   return (
     <fieldset className="maintenance-editor" disabled={paused}>
@@ -62,55 +68,76 @@ export function MaintenanceEditor({ children }: { children: ReactNode }) {
 }
 
 export function OperationsPanel() {
+  useLocale();
   const query = useOperations();
   const admin = query.data?.admin;
   return (
-    <section className="form-section" aria-label="Backup and deployment status">
-      <h2>Backups and deployments</h2>
-      {query.isPending && <p role="status">Checking operations…</p>}
-      {query.error && <p role="alert">Unable to check status. {query.error.message}</p>}
+    <section className="form-section" aria-label={t('Backup and deployment status')}>
+      <h2>{t('Backups and deployments')}</h2>
+      {query.isPending && <p role="status">{t('Checking operations…')}</p>}
+      {query.error && (
+        <p role="alert">
+          {t('Unable to check status.')} {message(query.error.message)}
+        </p>
+      )}
       {query.data && (
         <>
           <p>
             {query.data.enabled
               ? query.data.read_only
-                ? 'Editing is paused.'
-                : 'Editing is available.'
-              : 'Backup write protection has not been enabled. Complete the attended setup before enabling automatic deployments.'}
+                ? t('Editing is paused.')
+                : t('Editing is available.')
+              : t(
+                  'Backup write protection has not been enabled. Complete the attended setup before enabling automatic deployments.',
+                )}
           </p>
           {admin && (
             <>
-              <p>Operation: {admin.phase}</p>
+              <p>
+                {t('Operation:')} {message(admin.phase)}
+              </p>
               {admin.operation_id && (
                 <p>
-                  Recovery reference: <code>{admin.operation_id}</code>
+                  {t('Recovery reference:')}
+                  <code>{admin.operation_id}</code>
                 </p>
               )}
               <p className={admin.backup_stale ? 'notice error' : undefined}>
                 {admin.backup_age_seconds === null
-                  ? 'No verified backup recorded.'
-                  : `Last verified backup: ${Math.floor(admin.backup_age_seconds / 3600)} hours ago.${admin.backup_stale ? ' Backup is overdue.' : ''}`}
+                  ? t('No verified backup recorded.')
+                  : t('Last verified backup: {{value0}} hours ago.{{value1}}', {
+                      value0: Math.floor(admin.backup_age_seconds / 3600),
+                      value1: admin.backup_stale ? ' ' + t('Backup is overdue.') : '',
+                    })}
               </p>
               {(['last_backup', 'last_release', 'last_restore'] as const).map((key) => (
                 <div key={key}>
                   <h3>
                     {key === 'last_backup'
-                      ? 'Backup'
+                      ? t('Backup')
                       : key === 'last_release'
-                        ? 'Release'
-                        : 'Restore test'}
+                        ? t('Release')
+                        : t('Restore test')}
                   </h3>
                   {Object.keys(admin[key]).length ? (
                     <dl>
                       {Object.entries(admin[key]).map(([label, value]) => (
                         <div key={label}>
-                          <dt>{label.replaceAll('_', ' ')}</dt>
-                          <dd>{String(value)}</dd>
+                          <dt>{message(label.replaceAll('_', ' '))}</dt>
+                          <dd>
+                            <bdi>
+                              {typeof value === 'boolean'
+                                ? value
+                                  ? t('Yes')
+                                  : t('No')
+                                : message(String(value))}
+                            </bdi>
+                          </dd>
                         </div>
                       ))}
                     </dl>
                   ) : (
-                    <p>No result recorded.</p>
+                    <p>{t('No result recorded.')}</p>
                   )}
                 </div>
               ))}
@@ -119,7 +146,7 @@ export function OperationsPanel() {
         </>
       )}
       <button className="button secondary" onClick={() => void query.refetch()}>
-        Refresh status
+        {t('Refresh status')}
       </button>
     </section>
   );

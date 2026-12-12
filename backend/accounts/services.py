@@ -10,7 +10,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import APIException, ValidationError
 
 from accounts.models import AccountProfile, AccountToken
@@ -21,7 +22,9 @@ from config.account_email import public_origin
 class EmailUnavailable(APIException):
     status_code = 503
     default_code = "email_unavailable"
-    default_detail = "Email delivery is unavailable. Your account is safe; please try again later."
+    default_detail = _(
+        "Email delivery is unavailable. Your account is safe; please try again later."
+    )
 
 
 def profile_for(user):
@@ -36,7 +39,9 @@ def require_email_feature(purpose):
     )
     if not enabled:
         raise EmailUnavailable(
-            "Email-based verification and recovery are unavailable. Contact tofi.lattouf@gmail.com for help."
+            _(
+                "Email-based verification and recovery are unavailable. Contact tofi.lattouf@gmail.com for help."
+            )
         )
 
 
@@ -47,9 +52,29 @@ def check_password(value, user):
         raise ValidationError({"password": error.messages}) from error
 
 
+def account_email(purpose, url, language):
+    """Freeze text in the recipient's saved locale before the sending backend runs."""
+    with translation.override(language):
+        subject = str(
+            _("Verify your Choralation email")
+            if purpose == "verify"
+            else _("Reset your Choralation password")
+        )
+        body = str(
+            _(
+                "Confirm your email:\n%(url)s\n\nIf you did not request this, ignore this message. Never share this link."
+            )
+            if purpose == "verify"
+            else _(
+                "Choose a new password:\n%(url)s\n\nIf you did not request this, ignore this message. Never share this link."
+            )
+        ) % {"url": url}
+    return subject, body
+
+
 def issue_link(user, purpose):
     if purpose not in {"verify", "reset"}:
-        raise ValidationError({"purpose": ["Unknown account action."]})
+        raise ValidationError({"purpose": [_("Unknown account action.")]})
     require_email_feature(purpose)
     try:
         origin = public_origin(
@@ -61,7 +86,7 @@ def issue_link(user, purpose):
         raise EmailUnavailable() from None
     profile = profile_for(user)
     if not profile.email:
-        raise ValidationError({"email": ["Enter your email address first."]})
+        raise ValidationError({"email": [_("Enter your email address first.")]})
     limit("email-user", user.pk, 3, 3600)
     limit("email-total", "deployment", settings.ACCOUNT_EMAIL_DAILY_LIMIT, 86400)
     raw = secrets.token_urlsafe(32)
@@ -78,13 +103,15 @@ def issue_link(user, purpose):
         )
         route = "verify-email" if purpose == "verify" else "reset-password"
         url = f"{origin}/{route}#token={raw}"
+        subject, body = account_email(
+            purpose,
+            url,
+            profile.ui_language if profile.ui_language != "auto" else translation.get_language(),
+        )
         try:
             sent = send_mail(
-                "Verify your Choralation email"
-                if purpose == "verify"
-                else "Reset your Choralation password",
-                f"{'Confirm your email' if purpose == 'verify' else 'Choose a new password'}:\n{url}\n\n"
-                "If you did not request this, ignore this message. Never share this link.",
+                subject,
+                body,
                 settings.DEFAULT_FROM_EMAIL,
                 [profile.email],
                 fail_silently=False,
@@ -101,19 +128,19 @@ def issue_link(user, purpose):
 
 def register_account(data):
     if not settings.ACCOUNT_REGISTRATION_ENABLED:
-        raise EmailUnavailable("Registration is not open yet. Please try again later.")
+        raise EmailUnavailable(_("Registration is not open yet. Please try again later."))
     User = get_user_model()
     username = User.normalize_username(data["username"].strip())
     email = data["email"].strip().lower()
     if "@" in username:
         raise ValidationError(
-            {"username": ["Use a username without @; your email is a separate sign-in option."]}
+            {"username": [_("Use a username without @; your email is a separate sign-in option.")]}
         )
     user = User(username=username, email=email)
     try:
         user.full_clean(exclude=["password"])
     except DjangoValidationError as error:
-        raise ValidationError({"username": ["Choose a valid, available username."]}) from error
+        raise ValidationError({"username": [_("Choose a valid, available username.")]}) from error
     check_password(data["password"], user)
     if (
         User.objects.filter(username__iexact=username).exists()
@@ -123,7 +150,9 @@ def register_account(data):
         raise ValidationError(
             {
                 "account": [
-                    "Unable to create this account. Sign in or recover your account if you already registered."
+                    _(
+                        "Unable to create this account. Sign in or recover your account if you already registered."
+                    )
                 ]
             }
         )
@@ -139,7 +168,7 @@ def register_account(data):
             )
     except IntegrityError as error:
         raise ValidationError(
-            {"account": ["Unable to create this account with those details."]}
+            {"account": [_("Unable to create this account with those details.")]}
         ) from error
     return user
 
@@ -153,13 +182,15 @@ def set_email(user, email):
             return
         if profile.verified_at:
             raise ValidationError(
-                {"email": ["Contact an administrator to change a verified email."]}
+                {"email": [_("Contact an administrator to change a verified email.")]}
             )
         if get_user_model().objects.filter(email__iexact=email).exclude(pk=user.pk).exists():
             raise ValidationError(
                 {
                     "email": [
-                        "This address cannot be used. Recover your existing account or contact an administrator."
+                        _(
+                            "This address cannot be used. Recover your existing account or contact an administrator."
+                        )
                     ]
                 }
             )
@@ -171,7 +202,9 @@ def set_email(user, email):
             raise ValidationError(
                 {
                     "email": [
-                        "This address cannot be used. Recover your existing account or contact an administrator."
+                        _(
+                            "This address cannot be used. Recover your existing account or contact an administrator."
+                        )
                     ]
                 }
             ) from error
@@ -188,7 +221,7 @@ def consume_link(raw, purpose, *, actor=None, password=None, email_sign_in=False
         digest=digest, purpose=purpose, consumed_at=None, expires_at__gt=timezone.now()
     ).first()
     if candidate is None:
-        raise ValidationError({"token": ["This link is invalid or expired. Request a new one."]})
+        raise ValidationError({"token": [_("This link is invalid or expired. Request a new one.")]})
     # Match issuance/email-change lock order: profile before token/user.
     profile = AccountProfile.objects.select_for_update().get(user_id=candidate.user_id)
     item = (
@@ -197,20 +230,22 @@ def consume_link(raw, purpose, *, actor=None, password=None, email_sign_in=False
         .first()
     )
     if item is None:
-        raise ValidationError({"token": ["This link is invalid or expired. Request a new one."]})
+        raise ValidationError({"token": [_("This link is invalid or expired. Request a new one.")]})
     user = get_user_model().objects.select_for_update().get(pk=item.user_id)
     if not user.is_active or profile.email != item.email:
-        raise ValidationError({"token": ["This link is no longer valid."]})
+        raise ValidationError({"token": [_("This link is no longer valid.")]})
     if purpose == "verify":
         if (actor is None and not email_sign_in) or (actor is not None and actor.pk != user.pk):
             raise ValidationError(
-                {"token": ["Sign out of the other account before using this verification link."]}
+                {"token": [_("Sign out of the other account before using this verification link.")]}
             )
         profile.verified_at = timezone.now()
         profile.save(update_fields=["verified_at"])
     else:
         if not profile.verified_at:
-            raise ValidationError({"token": ["Verify your email before resetting your password."]})
+            raise ValidationError(
+                {"token": [_("Verify your email before resetting your password.")]}
+            )
         check_password(password, user)
         user.set_password(password)
         user.save(update_fields=["password"])

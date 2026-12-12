@@ -1,3 +1,4 @@
+import { t } from '../../i18n/core';
 /** Own the working copy and serialize metadata/program writes with a shared revision.
  * New-row acknowledgements attach IDs by local identity, never replace newer edits.
  * Failures stop automatic writes until retry; conflicts require explicit reload/review.
@@ -257,7 +258,8 @@ export class DraftSaver {
     } catch (error) {
       this.publish({
         status: 'Unable to save',
-        error: error instanceof Error ? error : new Error('Unable to save. Your edits are kept.'),
+        error:
+          error instanceof Error ? error : new Error(t('Unable to save. Your edits are kept.')),
       });
     }
   }

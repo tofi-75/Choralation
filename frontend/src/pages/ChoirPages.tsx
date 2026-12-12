@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/useLocale';
+import { t, message } from '../i18n/core';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -25,19 +27,21 @@ import { HymnReviewQueue } from '../features/hymns/HymnReviewQueue';
 import { ChoirJoinRequests } from '../features/choirs/ChoirJoinRequests';
 
 function ChoirFields({ choir }: { choir?: Choir }) {
+  useLocale();
   return (
     <>
       <label className="field">
-        Choir name <span className="required-marker">*</span>
+        {t('Choir name')}
+        <span className="required-marker">*</span>
         <input name="name" required maxLength={150} defaultValue={choir?.name} />
       </label>
       <label className="field">
-        Description
+        {t('Description')}
         <textarea name="description" maxLength={2000} rows={3} defaultValue={choir?.description} />
       </label>
       <label className="checkbox-choice">
         <input name="is_public" type="checkbox" defaultChecked={choir?.is_public ?? false} />
-        List this choir in the public directory
+        {t('List this choir in the public directory')}
       </label>
       <label className="checkbox-choice">
         <input
@@ -45,7 +49,7 @@ function ChoirFields({ choir }: { choir?: Choir }) {
           type="checkbox"
           defaultChecked={choir?.show_member_count ?? true}
         />
-        Show member count to people outside this choir
+        {t('Show member count to people outside this choir')}
       </label>
     </>
   );
@@ -60,6 +64,7 @@ function choirValues(form: HTMLFormElement): ChoirInput {
   };
 }
 export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' }) {
+  useLocale();
   const { id } = useParams();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
@@ -113,7 +118,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
       client.invalidateQueries({ queryKey: ['session'] }),
     ]);
   }
-  async function run(action: () => Promise<unknown>, message = 'Changes saved.') {
+  async function run(action: () => Promise<unknown>, message = t('Changes saved.')) {
     if (pending) return;
     setPending(true);
     setError('');
@@ -134,7 +139,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
             ].join(' ')
           : e instanceof Error
             ? e.message
-            : 'Please try again.',
+            : t('Please try again.'),
       );
     } finally {
       setPending(false);
@@ -143,7 +148,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
   function requestJoin(choir: Choir, privateCode?: string) {
     void run(
       () => joinChoir(choir.id, privateCode),
-      'Request sent. A Choir Leader will review it.',
+      t('Request sent. A Choir Leader will review it.'),
     );
   }
   function card(choir: Choir, canJoin = false, privateCode?: string) {
@@ -158,7 +163,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
       >
         <div>
           {!canJoin && context.active?.id === choir.id && (
-            <span className="choir-badge">Active choir</span>
+            <span className="choir-badge">{t('Active choir')}</span>
           )}
           <h2 dir="auto">
             {canJoin ? choir.name : <Link to={`/choirs/${choir.id}`}>{choir.name}</Link>}
@@ -167,10 +172,11 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
             {choir.description}
           </p>
           <p className="tiny">
-            {choir.is_public ? 'Public' : 'Private'}
-            {choir.member_count !== null &&
-              ` · ${choir.member_count} ${choir.member_count === 1 ? 'member' : 'members'}`}
-            {!canJoin && ` · ${choir.role === 'Leader' ? 'Choir Leader' : choir.role}`}
+            {choir.is_public ? t('Public') : t('Private')}
+            {choir.member_count !== null && (
+              <> · {t('{{count}} members', { count: choir.member_count })}</>
+            )}
+            {!canJoin && <> · {message(choir.role === 'Leader' ? 'Choir Leader' : choir.role)}</>}
           </p>
         </div>
         {canJoin ? (
@@ -179,19 +185,19 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
             disabled={pending || Boolean(application) || joined}
             onClick={() => requestJoin(choir, privateCode)}
           >
-            {joined ? 'Joined' : application ? 'Request pending' : 'Request to join'}
+            {joined ? t('Joined') : application ? t('Request pending') : t('Request to join')}
           </button>
         ) : (
           <div className="form-actions">
             <Link className="button primary" to={`/choirs/${choir.id}`}>
-              Open choir
+              {t('Open choir')}
             </Link>
             <button
               className="button secondary"
               disabled={context.active?.id === choir.id}
               onClick={() => void context.select(choir.id)}
             >
-              {context.active?.id === choir.id ? 'Active' : 'Switch to choir'}
+              {context.active?.id === choir.id ? t('Active') : t('Switch to choir')}
             </button>
           </div>
         )}
@@ -256,14 +262,14 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">Your music community</p>
+          <p className="eyebrow">{t('Your music community')}</p>
           <h1 className="page-title">
             {
               {
-                list: 'Choirs',
-                join: 'Join a choir',
-                new: 'Create a choir',
-                detail: saved?.name ?? 'Choir',
+                list: t('Choirs'),
+                join: t('Join a choir'),
+                new: t('Create a choir'),
+                detail: saved?.name ?? t('Choir'),
               }[mode]
             }
           </h1>
@@ -271,29 +277,29 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
         <div className="form-actions">
           {mode === 'detail' && saved && (
             <Link className="button secondary" to={`/choirs/${saved.id}/calendar`}>
-              Choir calendar
+              {t('Choir calendar')}
             </Link>
           )}
           {mode === 'list' ? (
             <>
               <Link className="button secondary" to="/choirs/join">
-                Join choir
+                {t('Join choir')}
               </Link>
               {user?.can_create_choirs ? (
                 <Link className="button primary" to="/choirs/new">
-                  Create choir
+                  {t('Create choir')}
                 </Link>
               ) : null}
             </>
           ) : (
             <Link className="button secondary" to="/choirs">
-              My choirs
+              {t('My choirs')}
             </Link>
           )}
         </div>
       </div>
       {(mode === 'list' || (mode === 'detail' && saved)) && (
-        <nav className="choir-tabs" aria-label="Choir sections">
+        <nav className="choir-tabs" aria-label={t('Choir sections')}>
           {views.map(([key, label]) => (
             <button
               key={key}
@@ -301,7 +307,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
               aria-pressed={view === key}
               onClick={() => selectView(key)}
             >
-              {label}
+              {message(label)}
               {key === 'requests' && requestCount > 0 && (
                 <span className="choir-badge">{requestCount}</span>
               )}
@@ -316,32 +322,33 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
           }
         >
           {hymnReview === 'approved'
-            ? 'Hymn approved and published.'
-            : 'Changes requested. The hymn remains private.'}
+            ? t('Hymn approved and published.')
+            : t('Changes requested. The hymn remains private.')}
         </FloatingNotice>
       )}
       {error && (
         <FloatingNotice error dismiss={() => setError('')}>
-          {error}
+          {message(error)}
         </FloatingNotice>
       )}
-      {notice && <FloatingNotice dismiss={() => setNotice('')}>{notice}</FloatingNotice>}
+      {notice && <FloatingNotice dismiss={() => setNotice('')}>{message(notice)}</FloatingNotice>}
       {mode === 'list' && (
         <>
-          <section hidden={view !== 'overview'} aria-label="My choirs">
+          <section hidden={view !== 'overview'} aria-label={t('My choirs')}>
             {context.choirs.length === 0 && (
               <section className="form-section">
-                <h2>Find your choir</h2>
+                <h2>{t('Find your choir')}</h2>
                 <p>
-                  Join a public choir or ask a Choir Leader for a private choir’s eight-character
-                  code. Your request needs Choir Leader approval.
+                  {t(
+                    'Join a public choir or ask a Choir Leader for a private choir’s eight-character code. Your request needs Choir Leader approval.',
+                  )}
                 </p>
                 <div className="form-actions">
                   <Link className="button primary" to="/choirs/join#private-code">
-                    Join with code
+                    {t('Join with code')}
                   </Link>
                   <Link className="button secondary" to="/choirs/join#public-directory">
-                    Browse public choirs
+                    {t('Browse public choirs')}
                   </Link>
                 </div>
               </section>
@@ -356,8 +363,8 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
             </ul>
             {!user?.can_create_choirs && (
               <p className="muted tiny">
-                Need to start a choir?{' '}
-                <Link to="/settings?tab=account">Request Choirmaster access</Link>
+                {t('Need to start a choir?')}{' '}
+                <Link to="/settings?tab=account">{t('Request Choirmaster access')}</Link>
               </p>
             )}
           </section>
@@ -379,17 +386,17 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
               <HymnReviewQueue />
             )}
             <section className="detail-section">
-              <h2>My join requests</h2>
-              {applications.isPending && <p role="status">Loading applications…</p>}
-              {applications.error && <p role="alert">{applications.error.message}</p>}
-              {!applications.data?.length && <p className="muted">No applications yet.</p>}
+              <h2>{t('My join requests')}</h2>
+              {applications.isPending && <p role="status">{t('Loading applications…')}</p>}
+              {applications.error && <p role="alert">{message(applications.error.message)}</p>}
+              {!applications.data?.length && <p className="muted">{t('No applications yet.')}</p>}
               <ul className="choir-list">
                 {applications.data
                   ?.filter((a) => a.status === 'pending')
                   .map((a) => (
                     <li className="member-row" key={a.id}>
                       <span>
-                        {a.choir_name} <small className="muted">· {a.status}</small>
+                        {a.choir_name} <small className="muted">· {message(a.status)}</small>
                       </span>
                       {a.status === 'pending' && (
                         <button
@@ -399,7 +406,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                             void run(() => cancelApplication(a.id), 'Request cancelled.')
                           }
                         >
-                          Cancel request
+                          {t('Cancel request')}
                         </button>
                       )}
                     </li>
@@ -407,14 +414,14 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
               </ul>
               {Boolean(applications.data?.some((a) => a.status !== 'pending')) && (
                 <details className="earlier-applications">
-                  <summary>Earlier requests</summary>
+                  <summary>{t('Earlier requests')}</summary>
                   <ul className="choir-list">
                     {applications.data
                       ?.filter((a) => a.status !== 'pending')
                       .map((a) => (
                         <li className="member-row" key={a.id}>
                           <span>{a.choir_name}</span>
-                          <span className="choir-badge">{a.status}</span>
+                          <span className="choir-badge">{message(a.status)}</span>
                         </li>
                       ))}
                   </ul>
@@ -427,7 +434,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
       {mode === 'join' && (
         <>
           <section className="form-section">
-            <h2 id="private-code">Have a private choir code?</h2>
+            <h2 id="private-code">{t('Have a private choir code?')}</h2>
             <form
               className="choir-code-form"
               onSubmit={(e) => {
@@ -439,7 +446,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
               }}
             >
               <label className="field">
-                Choir code
+                {t('Choir code')}
                 <input
                   name="code"
                   required
@@ -452,19 +459,19 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                   autoCapitalize="characters"
                   autoComplete="off"
                   spellCheck={false}
-                  placeholder="ABCDEFGH"
+                  placeholder={t('ABCDEFGH')}
                 />
               </label>
               <button className="button secondary" disabled={pending}>
-                Find choir
+                {t('Find choir')}
               </button>
             </form>
             {found && <ul className="choir-list">{card(found, true, code)}</ul>}
           </section>
           <section className="home-section">
-            <h2 id="public-directory">Public choirs</h2>
+            <h2 id="public-directory">{t('Public choirs')}</h2>
             <label className="field">
-              Search choirs
+              {t('Search choirs')}
               <input
                 type="search"
                 value={search}
@@ -472,12 +479,12 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                   setSearch(e.target.value);
                   setDirectoryPage(1);
                 }}
-                placeholder="Choir name"
+                placeholder={t('Choir name')}
               />
             </label>
-            {directory.isPending && <p role="status">Loading public choirs…</p>}
-            {directory.error && <p role="alert">{directory.error.message}</p>}
-            {directory.data?.count === 0 && <p>No public choirs match.</p>}
+            {directory.isPending && <p role="status">{t('Loading public choirs…')}</p>}
+            {directory.error && <p role="alert">{message(directory.error.message)}</p>}
+            {directory.data?.count === 0 && <p>{t('No public choirs match.')}</p>}
             <ul className="choir-list">{directory.data?.results.map((c) => card(c, true))}</ul>
             <div className="form-actions">
               <button
@@ -485,15 +492,17 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                 disabled={!directory.data?.previous}
                 onClick={() => setDirectoryPage((p) => p - 1)}
               >
-                Previous
+                {t('Previous')}
               </button>
-              <span>Page {directoryPage}</span>
+              <span>
+                {t('Page')} {directoryPage}
+              </span>
               <button
                 className="button secondary"
                 disabled={!directory.data?.next}
                 onClick={() => setDirectoryPage((p) => p + 1)}
               >
-                Next
+                {t('Next')}
               </button>
             </div>
           </section>
@@ -510,26 +519,26 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                 const created = await saveChoir(data);
                 await context.refresh();
                 navigate(`/choirs/${created.id}`);
-              }, 'Choir created.');
+              }, t('Choir created.'));
             }}
           >
             <ChoirFields />
             <button className="button primary" disabled={pending}>
-              Create choir
+              {t('Create choir')}
             </button>
           </form>
         ) : (
           <p className="notice">
-            An Admin must approve Choirmaster access before you can create a choir.{' '}
-            <Link to="/settings?tab=account">Request Choirmaster access</Link>
+            {t('An Admin must approve Choirmaster access before you can create a choir.')}{' '}
+            <Link to="/settings?tab=account">{t('Request Choirmaster access')}</Link>
           </p>
         ))}
       {mode === 'detail' && (
         <>
-          {detail.isPending && <p role="status">Loading choir…</p>}
+          {detail.isPending && <p role="status">{t('Loading choir…')}</p>}
           {detail.error && (
             <p className="notice error" role="alert">
-              {detail.error.message}
+              {message(detail.error.message)}
             </p>
           )}
           {saved && (
@@ -537,7 +546,9 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
               <section className="choir-overview" hidden={view !== 'overview'}>
                 <div className="choir-overview-heading">
                   <span className="choir-badge">
-                    {saved.role === 'Leader' ? 'Choir Leader' : (saved.role ?? 'Administrator')}
+                    {message(
+                      saved.role === 'Leader' ? 'Choir Leader' : (saved.role ?? 'Administrator'),
+                    )}
                   </span>
                   <button
                     className="button secondary"
@@ -546,24 +557,25 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                       void run(() => context.select(saved.id), 'Active choir changed.')
                     }
                   >
-                    {context.active?.id === saved.id ? 'Active choir' : 'Switch to choir'}
+                    {context.active?.id === saved.id ? t('Active choir') : t('Switch to choir')}
                   </button>
                 </div>
                 <p className="muted" dir="auto">
                   {saved.description}
                 </p>
                 <p className="tiny">
-                  {saved.is_public ? 'Public' : 'Private'} · {saved.members.length} members
+                  {saved.is_public ? t('Public') : t('Private')} ·{' '}
+                  {t('{{count}} members', { count: saved.members.length })}
                 </p>
                 <div className="choir-shortcuts">
                   <button className="button primary" onClick={() => void openMassPlans(saved)}>
-                    Mass plans
+                    {t('Mass plans')}
                   </button>
                   <Link className="button secondary" to={`/choirs/${saved.id}/calendar`}>
-                    Choir calendar
+                    {t('Choir calendar')}
                   </Link>
                   <button className="button secondary" onClick={() => selectView('members')}>
-                    View members
+                    {t('View members')}
                   </button>
                 </div>
               </section>
@@ -575,8 +587,10 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                   <>
                     {' '}
                     <section className="detail-section">
-                      <h2>Join requests</h2>
-                      {!saved.requests?.length && <p className="muted">No pending requests.</p>}
+                      <h2>{t('Join requests')}</h2>
+                      {!saved.requests?.length && (
+                        <p className="muted">{t('No pending requests.')}</p>
+                      )}
                       <ul className="choir-list">
                         {saved.requests?.map((a) => (
                           <li className="member-row" key={a.id}>
@@ -592,7 +606,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                                   )
                                 }
                               >
-                                Approve
+                                {t('Approve')}
                               </button>
                               <button
                                 className="button secondary"
@@ -604,7 +618,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                                   )
                                 }
                               >
-                                Decline
+                                {t('Decline')}
                               </button>
                             </div>
                           </li>
@@ -617,7 +631,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
               {saved.role === 'Leader' && (
                 <section hidden={view !== 'settings'} className="choir-settings">
                   <section className="form-section">
-                    <h2>Choir settings</h2>
+                    <h2>{t('Choir settings')}</h2>
                     <form
                       key={`${saved.id}-${saved.name}-${saved.is_public}-${saved.show_member_count}`}
                       className="choir-editor"
@@ -629,12 +643,12 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                     >
                       <ChoirFields choir={saved} />
                       <button className="button primary" disabled={pending}>
-                        Save settings
+                        {t('Save settings')}
                       </button>
                     </form>
                   </section>
                   <section className="detail-section">
-                    <h2>Join code</h2>
+                    <h2>{t('Join code')}</h2>
                     <div className="form-actions">
                       <code className="choir-code">{saved.code}</code>
                       <button
@@ -642,25 +656,26 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                         onClick={() =>
                           void run(
                             () => navigator.clipboard.writeText(saved.code ?? ''),
-                            'Code copied.',
+                            t('Code copied.'),
                           )
                         }
                       >
-                        Copy code
+                        {t('Copy code')}
                       </button>
                       <button
                         className="text-button"
                         disabled={pending}
                         onClick={() =>
                           setConfirmation({
-                            title: 'Generate a new code?',
-                            description:
+                            title: t('Generate a new code?'),
+                            description: t(
                               'The current code will stop working immediately. Existing memberships and pending requests will stay unchanged.',
+                            ),
                             action: () => regenerateCode(saved.id),
                           })
                         }
                       >
-                        Generate new code
+                        {t('Generate new code')}
                       </button>
                     </div>
                   </section>
@@ -668,29 +683,29 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
               )}
               <section className="detail-section" hidden={view !== 'members'}>
                 <div className="section-heading">
-                  <h2>Members</h2>
+                  <h2>{t('Members')}</h2>
                   <span className="choir-badge">{saved.members.length}</span>
                 </div>
                 <label className="field">
-                  Search members
+                  {t('Search members')}
                   <input
                     type="search"
                     value={memberSearch}
                     onChange={(event) => setMemberSearch(event.target.value)}
-                    placeholder="Name or role"
+                    placeholder={t('Name or role')}
                   />
                 </label>
                 {saved.members.every(
                   (m) =>
-                    ![m.username, m.role]
+                    ![m.username, m.role, message(m.role === 'Leader' ? 'Choir Leader' : m.role)]
                       .join(' ')
                       .toLocaleLowerCase()
                       .includes(memberSearch.toLocaleLowerCase()),
-                ) && <p className="muted">No members match.</p>}
+                ) && <p className="muted">{t('No members match.')}</p>}
                 <ul className="choir-list">
                   {saved.members
                     .filter((m) =>
-                      [m.username, m.role]
+                      [m.username, m.role, message(m.role === 'Leader' ? 'Choir Leader' : m.role)]
                         .join(' ')
                         .toLocaleLowerCase()
                         .includes(memberSearch.toLocaleLowerCase()),
@@ -701,13 +716,13 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                           <strong>{m.username}</strong>
                           <small className="muted">
                             {' '}
-                            · {m.role === 'Leader' ? 'Choir Leader' : m.role}
+                            · {message(m.role === 'Leader' ? 'Choir Leader' : m.role)}
                           </small>
                         </span>
                         {saved.role === 'Leader' && (
                           <details className="member-actions">
                             <summary className="button secondary">
-                              Manage <span className="sr-only">{m.username}</span>
+                              {t('Manage')} <span className="sr-only">{m.username}</span>
                             </summary>
                             <div className="member-action-menu">
                               {saved.role === 'Leader' &&
@@ -720,13 +735,26 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                                       disabled={pending}
                                       onClick={() =>
                                         setConfirmation({
-                                          title: 'Change choir role?',
-                                          description: `Change ${m.username} to ${role === 'Leader' ? 'Choir Leader' : role} in this choir?`,
+                                          title: t('Change choir role?'),
+                                          description: t(
+                                            'Change {{value0}} to {{value1}} in this choir?',
+                                            {
+                                              value0: m.username,
+                                              value1: message(
+                                                role === 'Leader' ? 'Choir Leader' : role,
+                                              ),
+                                            },
+                                          ),
                                           action: () => changeMember(saved.id, m.id, role),
                                         })
                                       }
                                     >
-                                      Make {role === 'Leader' ? 'Choir Leader' : role.toLowerCase()}
+                                      {t('Make {{role}}', {
+                                        role:
+                                          role === 'Leader'
+                                            ? t('Choir Leader')
+                                            : message(role).toLocaleLowerCase(),
+                                      })}
                                     </button>
                                   ))}
                               {saved.role === 'Leader' && m.user_id !== user?.id && (
@@ -737,10 +765,11 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                                     setConfirmation({
                                       title:
                                         m.user_id === user?.id
-                                          ? 'Leave this choir?'
-                                          : 'Remove member?',
-                                      description:
+                                          ? t('Leave this choir?')
+                                          : t('Remove member?'),
+                                      description: t(
                                         'This removes access to the choir’s Masses. The last Choir Leader must appoint a replacement first.',
+                                      ),
                                       action: async () => {
                                         await changeMember(saved.id, m.id);
                                         if (m.user_id === user?.id) navigate('/choirs');
@@ -748,7 +777,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                                     })
                                   }
                                 >
-                                  {m.user_id === user?.id ? 'Leave choir' : 'Remove'}
+                                  {m.user_id === user?.id ? t('Leave choir') : t('Remove')}
                                 </button>
                               )}
                             </div>
@@ -760,16 +789,16 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
               </section>
               {saved.members.some((m) => m.user_id === user?.id) && (
                 <section className="choir-membership detail-section" hidden={view !== 'overview'}>
-                  <h2>Your membership</h2>
-                  <p className="muted">Leaving removes access to this choir’s Mass plans.</p>
+                  <h2>{t('Your membership')}</h2>
+                  <p className="muted">{t('Leaving removes access to this choir’s Mass plans.')}</p>
                   <button
                     className="text-button"
                     disabled={pending}
                     onClick={() => {
                       const membership = saved.members.find((m) => m.user_id === user?.id)!;
                       setConfirmation({
-                        title: 'Leave this choir?',
-                        description: 'The last Choir Leader must appoint a replacement first.',
+                        title: t('Leave this choir?'),
+                        description: t('The last Choir Leader must appoint a replacement first.'),
                         action: async () => {
                           await changeMember(saved.id, membership.id);
                           navigate('/choirs');
@@ -777,7 +806,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                       });
                     }}
                   >
-                    Leave choir
+                    {t('Leave choir')}
                   </button>
                 </section>
               )}
@@ -798,7 +827,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
             <Dialog.Description>{confirmation?.description}</Dialog.Description>
             {error && (
               <p className="notice error" role="alert">
-                {error}
+                {message(error)}
               </p>
             )}
             <div className="form-actions">
@@ -807,10 +836,10 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                 disabled={pending}
                 onClick={() => confirmation && void run(confirmation.action)}
               >
-                Confirm
+                {t('Confirm')}
               </button>
               <Dialog.Close className="button secondary" disabled={pending}>
-                Cancel
+                {t('Cancel')}
               </Dialog.Close>
             </div>
           </Dialog.Content>

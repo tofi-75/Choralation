@@ -72,13 +72,27 @@ The deployed implementation requests native fullscreen for PDF reading and phone
 
 Mass Focus has compact lyric zoom buttons on the side set by the text direction. The title opens the hymn picker, and the close icon shares the title and metadata header. Saved Mass hymn rows open Focus from their full width; holding a row offers Go to hymn. Within a session, each program selection retains its PDF page or lyric text position. Physical-device and screen-reader checks are listed in [Phone testing](phone-testing.md#current-phone-acceptance-checklist).
 
+### Local feature awaiting review
+
+- **English/Arabic Interface Translation — F2 (implemented locally for review, November 29).** The owner requested starting translation. Device/account language choice, draft Arabic UI/server/public/email copy, Western digits/Gregorian dates, bilingual category labels and mirrored horizontal reader navigation are implemented. Current-tab editing/reader state stays in place; other tabs adopt saved preferences on reload/sign-in. See the [translation feature](interface-translation.md) and [review glossary](translation-glossary.md). Local automated checks passed; owner Arabic review, physical-phone acceptance and authorized release remain pending. Search remains deferred.
+
 ### Features for later
 
 - **Missing-hymn action visibility.** Show Hymn not found directly alongside Search all placements. The current workflow waits for a shared-library no-match check.
 - **Desktop sidebar fix.** Review the sidebar’s layout and behavior on desktop. Confirm what needs to change before implementation.
 - **Compact hymn cards on phones.** Reduce the height of Hymn Library cards so more results fit on screen while keeping titles readable, essential metadata easy to scan, and touch targets usable.
 - **Database storage and hymn load time.** Minimize database storage across all record types while targeting a load time under one second for every hymn, at minimum for its PDF. Define how load time will be measured, the test conditions, and storage tradeoffs when this work is discussed.
-- **Hymn search.** Improve matching and result ranking for searches in the hymn’s language and for queries across languages. Define the language pairs, expected matches, and search quality criteria when this work is scheduled.
+- **Hymn Search Improvements (deferred; decisions recorded November 29).** Use all-word matching with exact phrases ranked higher; search metadata/first lines, not full lyrics or PDFs. Include Arabic/Syriac transliteration and Arabizi with church variants, possible matches only at zero direct results, Library/Mass picker/My hymns coverage, season-first picker ordering and duplicate warnings that permit a new version. See the [separate search feature](hymn-search-improvements.md), including edge cases and the outstanding real-hymn example corpus. **Do not develop today.**
+- **Polyphony improvements (added November 29, 2026; scope to be defined).** Discuss the current pain points and desired behavior with the owner, then record the specific changes and acceptance criteria before implementation. Existing support includes a Polyphony checkbox, ordered named voices with add/edit/remove controls, confirmation before clearing voices, and voice-count display in hymn details and Mass readers. This entry tracks further improvements; it does not define a new implementation yet.
+
+### November 29 focused UI review
+
+The [keyboard/dialog and responsive regression review](ui-review-2026-11-29.md)
+passed 30 focused frontend tests, the production build and eight Chromium browser
+cases across desktop and a 360px phone profile, with zero retries. No confirmed
+application regression was found. Physical-device/coordinator acceptance and the
+full contrast, zoom and screen-reader audit remain open; the future UI changes
+above still need their individual scope agreed.
 
 ## M0 completed packages
 
@@ -242,7 +256,7 @@ See [picker review](picker-review.md) for contracts and verification. Saved-prog
 
 The saved-program reading surface has now been brought forward by the owner: focus-mode PDF/lyrics/title reading, swipe/keyboard navigation and screen-awake lifecycle are deployed. This supersedes the earlier "redesign has not started" note; further reader refinements and physical-device acceptance remain pending. See [delivery and ordered UI improvement plan](ui-performance-review.md).
 
-**F2 — Language settings and full Arabic translation (deferred).** Add an English/Arabic preference, persist the signed-in user's choice with a pre-login fallback, translate all UI and validation/accessibility strings, localize date/count formatting, and support RTL throughout. Preserve hymn text as authored and native/Latin-title search. Complete only after mixed-script, keyboard, screen-reader, PDF and real-phone coverage in both languages. No account/settings migration is introduced until this feature is scheduled.
+**F2 — English/Arabic Interface Translation (deferred).** This is the same separately planned feature listed above, detailed in [Interface Translation](interface-translation.md). The owner has settled initial language behavior, formal church wording, digits, optional bilingual classification labels, mirrored horizontal navigation and reload/sign-in preference adoption. Complete UI/server/accessibility translation, original-content preservation and mixed-script/keyboard/screen-reader/PDF/real-phone acceptance are required. No implementation or account/category migration is scheduled today.
 
 ## November 21 implementation — deployed November 28
 

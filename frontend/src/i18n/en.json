@@ -1,0 +1,22 @@
+{
+  "{{count}} hymns_one": "{{count}} hymn",
+  "{{count}} hymns_other": "{{count}} hymns",
+  "{{count}} selections_one": "{{count}} selection",
+  "{{count}} selections_other": "{{count}} selections",
+  "{{count}} members_one": "{{count}} member",
+  "{{count}} members_other": "{{count}} members",
+  "{{count}} pending_one": "{{count}} pending",
+  "{{count}} pending_other": "{{count}} pending",
+  "{{count}} finalized selections_one": "{{count}} finalized selection",
+  "{{count}} finalized selections_other": "{{count}} finalized selections",
+  "Last selected {{count}} days ago_one": "Last selected {{count}} day ago",
+  "Last selected {{count}} days ago_other": "Last selected {{count}} days ago",
+  "{{count}} random hymns added._one": "{{count}} random hymn added.",
+  "{{count}} random hymns added._other": "{{count}} random hymns added.",
+  "{{count}} hymns found._one": "{{count}} hymn found.",
+  "{{count}} hymns found._other": "{{count}} hymns found.",
+  "Existing Mass plans for {{date}}: {{count}}. Create another Mass for this date?_one": "{{count}} Mass plan already exists for {{date}}. Create another Mass for this date?",
+  "Existing Mass plans for {{date}}: {{count}}. Create another Mass for this date?_other": "{{count}} Mass plans already exist for {{date}}. Create another Mass for this date?",
+  "This category has {{count}} links. Use deactivation to preserve those records._one": "This category has {{count}} link. Use deactivation to preserve those records.",
+  "This category has {{count}} links. Use deactivation to preserve those records._other": "This category has {{count}} links. Use deactivation to preserve those records."
+}

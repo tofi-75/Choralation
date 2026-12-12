@@ -2,6 +2,7 @@
 
 from django.conf import settings
 from django.shortcuts import render
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_safe
 
 
@@ -12,9 +13,9 @@ def information(request, page):
         f"public/{page}.html",
         {
             "title": {
-                "about": "About Choralation",
-                "privacy": "Privacy policy",
-                "terms": "Terms of use",
+                "about": _("About Choralation"),
+                "privacy": _("Privacy policy"),
+                "terms": _("Terms of use"),
             }[page],
             "registration_open": settings.ACCOUNT_REGISTRATION_ENABLED,
             "email_verification_enabled": settings.ACCOUNT_EMAIL_VERIFICATION_ENABLED,

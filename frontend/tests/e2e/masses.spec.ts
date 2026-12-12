@@ -2,7 +2,7 @@ import { continueMassCreation, initialChoirId, selectInitialChoir } from './choi
 /** Real M3 workflow: persisted order/notes, failures, conflicts and role boundaries. */
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { nearestSunday } from '../../src/features/masses/calendar';
+import { nearestSunday } from '../../src/features/masses/calendarDate';
 
 const suffix = process.env.E2E_USER_SUFFIX;
 const password = process.env.E2E_PASSWORD;

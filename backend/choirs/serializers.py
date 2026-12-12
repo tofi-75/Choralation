@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from accounts.serializers import StrictSerializer
@@ -118,5 +119,5 @@ class ConfirmSerializer(StrictSerializer):
 
     def validate_confirm(self, value):
         if not value:
-            raise serializers.ValidationError("Confirm this action first.")
+            raise serializers.ValidationError(_("Confirm this action first."))
         return value

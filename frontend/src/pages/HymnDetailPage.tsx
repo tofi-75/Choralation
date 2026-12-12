@@ -1,3 +1,6 @@
+import { useLocale } from '../i18n/useLocale';
+import { t, message, formatDate } from '../i18n/core';
+import { categoryName } from '../i18n/categories';
 /** Saved metadata, actual finalized usage/history, and Admin confirmations. */
 import * as Dialog from '@radix-ui/react-dialog';
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -16,9 +19,8 @@ import { UsageSummary } from '../features/hymns/UsageSummary';
 import { hymnReturnContext } from '../features/masses/hymnReturnRoute';
 import { HymnUsage } from '../features/hymns/HymnUsage';
 
-const compactDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
-
 export function HymnDetailPage() {
+  useLocale();
   const { id } = useParams();
   const { user } = useSession();
   const hymn = useHymn(id);
@@ -53,21 +55,23 @@ export function HymnDetailPage() {
         await refresh();
       } else await refresh();
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : 'Unable to make this change.');
+      setFailure(error instanceof Error ? error.message : t('Unable to make this change.'));
     } finally {
       setPending(false);
     }
   }
-  if (hymn.isPending) return <p role="status">Loading hymn…</p>;
+  if (hymn.isPending) return <p role="status">{t('Loading hymn…')}</p>;
   if (hymn.error || !hymn.data)
     return (
       <section role="alert">
-        <h1>Unable to open hymn</h1>
-        <p>{hymn.error?.message}</p>
+        <h1>{t('Unable to open hymn')}</h1>
+        <p>{message(hymn.error?.message)}</p>
         <button className="button secondary" onClick={() => void hymn.refetch()}>
-          Try again
+          {t('Try again')}
         </button>
-        <Link to={massPath ?? '/hymns'}>{massPath ? '← Back to Mass' : 'Return to library'}</Link>
+        <Link to={massPath ?? '/hymns'}>
+          {massPath ? t('← Back to Mass') : t('Return to library')}
+        </Link>
       </section>
     );
   const saved = hymn.data;
@@ -82,7 +86,11 @@ export function HymnDetailPage() {
     ['Tags', saved.tags],
   ] as const;
   const operation =
-    action === 'delete' ? 'Delete hymn' : saved.is_active ? 'Deactivate hymn' : 'Reactivate hymn';
+    action === 'delete'
+      ? t('Delete hymn')
+      : saved.is_active
+        ? t('Deactivate hymn')
+        : t('Reactivate hymn');
   return (
     <>
       <Link
@@ -94,22 +102,22 @@ export function HymnDetailPage() {
         }
       >
         {massPath
-          ? '← Back to Mass'
+          ? t('← Back to Mass')
           : published
-            ? '← Hymn library'
+            ? t('← Hymn library')
             : saved.created_by === user?.id
-              ? '← My hymns'
-              : '← Choirs'}
+              ? t('← My hymns')
+              : t('← Choirs')}
       </Link>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">Hymn detail</p>
+          <p className="eyebrow">{t('Hymn detail')}</p>
           <h1 className="page-title" dir="auto">
             {saved.title}
           </h1>
           <p className="muted" dir="auto">
-            {saved.language.name} · {saved.is_active ? 'Active' : 'Inactive'}
-            {saved.is_polyphonic && ' · Polyphonic'}
+            {categoryName(saved.language)} · {saved.is_active ? t('Active') : t('Inactive')}
+            {saved.is_polyphonic && t(' · Polyphonic')}
           </p>
           <HymnMusicalSummary hymn={saved} />
         </div>
@@ -118,8 +126,8 @@ export function HymnDetailPage() {
             className="button primary icon-button"
             to={`/hymns/${saved.id}/edit`}
             state={returnContext}
-            aria-label="Edit hymn"
-            title="Edit hymn"
+            aria-label={t('Edit hymn')}
+            title={t('Edit hymn')}
           >
             <PlannerIcon name="edit" />
           </Link>
@@ -129,11 +137,11 @@ export function HymnDetailPage() {
         <FloatingNotice
           dismiss={() => navigate(location.pathname, { replace: true, state: returnContext })}
         >
-          Hymn saved.
+          {t('Hymn saved.')}
         </FloatingNotice>
       )}
       {!saved.is_active && (
-        <p className="notice">This hymn is inactive. Its saved information is retained.</p>
+        <p className="notice">{t('This hymn is inactive. Its saved information is retained.')}</p>
       )}
       <HymnSubmissionPanel key={`submission-${saved.id}-${saved.updated_at}`} hymn={saved} />
       <HymnMaterial key={`material-${saved.id}`} hymn={saved} />
@@ -141,7 +149,7 @@ export function HymnDetailPage() {
         className="detail-section compact-classification"
         aria-labelledby="classification-title"
       >
-        <h2 id="classification-title">Classification</h2>
+        <h2 id="classification-title">{t('Classification')}</h2>
         <dl>
           {classifications
             .filter(
@@ -150,12 +158,12 @@ export function HymnDetailPage() {
             )
             .map(([label, categories]) => (
               <div key={label}>
-                <dt>{label}</dt>
+                <dt>{message(label)}</dt>
                 <dd>
                   {label === 'Seasons' &&
                     saved.is_season_neutral &&
                     !saved.seasons.some((season) => season.slug === 'ordinary-time') && (
-                      <span className="chip">Any season</span>
+                      <span className="chip">{t('Any season')}</span>
                     )}
                   {categories.length > 0 && <CategoryChips categories={categories} />}
                 </dd>
@@ -165,7 +173,7 @@ export function HymnDetailPage() {
       </section>
       {saved.is_polyphonic && (
         <section className="detail-section" aria-labelledby="voices-title">
-          <h2 id="voices-title">Voices</h2>
+          <h2 id="voices-title">{t('Voices')}</h2>
           {saved.voices.length ? (
             <ul className="voice-list">
               {saved.voices.map((voice) => (
@@ -175,12 +183,12 @@ export function HymnDetailPage() {
               ))}
             </ul>
           ) : (
-            <p className="tiny">Voice names have not been added yet.</p>
+            <p className="tiny">{t('Voice names have not been added yet.')}</p>
           )}
         </section>
       )}
       <section className="detail-section" aria-labelledby="metadata-title">
-        <h2 id="metadata-title">Details and references</h2>
+        <h2 id="metadata-title">{t('Details and references')}</h2>
         <div className="hymn-usage-metadata">
           <UsageSummary hymn={saved} dateFirst />
         </div>
@@ -193,7 +201,7 @@ export function HymnDetailPage() {
             )
             .map(([name, label]) => (
               <div key={name} className={name === 'notes' ? 'full-width' : ''}>
-                <dt>{label}</dt>
+                <dt>{message(label)}</dt>
                 <dd dir="auto" className={name === 'notes' ? 'preserve-lines' : ''}>
                   {saved[name] ? (
                     name.endsWith('_url') && /^https?:\/\//.test(saved[name]) ? (
@@ -209,18 +217,18 @@ export function HymnDetailPage() {
                       saved[name]
                     )
                   ) : (
-                    <span className="muted">Not provided</span>
+                    <span className="muted">{t('Not provided')}</span>
                   )}
                 </dd>
               </div>
             ))}
           {saved.estimated_duration_minutes && (
             <div>
-              <dt>Estimated duration</dt>
+              <dt>{t('Estimated duration')}</dt>
               <dd>
                 {saved.estimated_duration_minutes
-                  ? `${saved.estimated_duration_minutes} minutes`
-                  : 'Not provided'}
+                  ? t('{{value0}} minutes', { value0: saved.estimated_duration_minutes })
+                  : t('Not provided')}
               </dd>
             </div>
           )}
@@ -233,10 +241,13 @@ export function HymnDetailPage() {
             const date = new Date(timestamp);
             return (
               <div key={label}>
-                <dt>{label}</dt>
+                <dt>{message(label)}</dt>
                 <dd>
-                  <time dateTime={timestamp} title={date.toLocaleString()}>
-                    {compactDate.format(date)}
+                  <time
+                    dateTime={timestamp}
+                    title={formatDate(date, { dateStyle: 'long', timeStyle: 'short' })}
+                  >
+                    {formatDate(date, { dateStyle: 'medium' })}
                   </time>
                 </dd>
               </div>
@@ -248,13 +259,17 @@ export function HymnDetailPage() {
       {(user?.role === 'Admin' || (!published && user?.id === saved.created_by)) && (
         <section
           className="admin-actions"
-          aria-label={published ? 'Admin actions' : 'Private hymn actions'}
+          aria-label={published ? t('Admin actions') : t('Private hymn actions')}
         >
-          <h2>Manage this hymn</h2>
+          <h2>{t('Manage this hymn')}</h2>
           <p className="muted">
             {published
-              ? 'Deactivate to retain its information. Deletion permanently removes an unreferenced hymn.'
-              : 'Deleting removes your private hymn and its PDF, and withdraws any pending approval request.'}
+              ? t(
+                  'Deactivate to retain its information. Deletion permanently removes an unreferenced hymn.',
+                )
+              : t(
+                  'Deleting removes your private hymn and its PDF, and withdraws any pending approval request.',
+                )}
           </p>
           {user?.role === 'Admin' && (
             <button
@@ -265,7 +280,7 @@ export function HymnDetailPage() {
                 setAction('active');
               }}
             >
-              {saved.is_active ? 'Deactivate hymn' : 'Reactivate hymn'}
+              {saved.is_active ? t('Deactivate hymn') : t('Reactivate hymn')}
             </button>
           )}
           <button
@@ -276,7 +291,7 @@ export function HymnDetailPage() {
               setAction('delete');
             }}
           >
-            Delete hymn
+            {t('Delete hymn')}
           </button>
         </section>
       )}
@@ -311,8 +326,12 @@ export function HymnDetailPage() {
             <Dialog.Title>{operation}?</Dialog.Title>
             <Dialog.Description>
               {action === 'delete'
-                ? 'This permanently removes the hymn. Referenced hymns cannot be deleted; deactivate them instead.'
-                : 'Saved classifications are retained. You can change the active status again later.'}
+                ? t(
+                    'This permanently removes the hymn. Referenced hymns cannot be deleted; deactivate them instead.',
+                  )
+                : t(
+                    'Saved classifications are retained. You can change the active status again later.',
+                  )}
             </Dialog.Description>
             {failure && (
               <p className="notice error" role="alert">
@@ -325,10 +344,10 @@ export function HymnDetailPage() {
                 disabled={pending}
                 onClick={() => void confirm()}
               >
-                {pending ? 'Working…' : operation}
+                {pending ? t('Working…') : operation}
               </button>
               <Dialog.Close ref={cancelButton} className="button secondary" disabled={pending}>
-                Cancel
+                {t('Cancel')}
               </Dialog.Close>
             </div>
           </Dialog.Content>

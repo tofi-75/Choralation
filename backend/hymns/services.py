@@ -14,6 +14,7 @@ from django.db.models.deletion import ProtectedError
 from django.db.models.functions import Lower, Trim
 from django.utils import timezone
 from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import APIException, NotFound, PermissionDenied, ValidationError
 
 from accounts.permissions import Role, can_edit_shared_hymns, role_for, verified_access
@@ -29,18 +30,18 @@ logger = logging.getLogger(__name__)
 class ReferencedRecord(APIException):
     status_code = 409
     default_code = "referenced_record"
-    default_detail = "This record is referenced. Deactivate it to preserve existing links."
+    default_detail = _("This record is referenced. Deactivate it to preserve existing links.")
 
 
 def require_role(actor, minimum: Role) -> None:
     """Reject unauthenticated/insufficient actors, including direct service callers."""
     if not verified_access(actor) or role_for(actor) != minimum:
-        raise PermissionDenied("Your account cannot make this change.")
+        raise PermissionDenied(_("Your account cannot make this change."))
 
 
 def require_hymn_editor(actor):
     if not can_edit_shared_hymns(actor):
-        raise PermissionDenied("Your account cannot make this change.")
+        raise PermissionDenied(_("Your account cannot make this change."))
 
 
 def reference_counts(category) -> dict[str, int]:
@@ -59,13 +60,13 @@ def locked_record(model: type[models.Model], pk: int):
     try:
         return model.objects.select_for_update().get(pk=pk)
     except model.DoesNotExist as error:
-        raise NotFound("This record no longer exists.") from error
+        raise NotFound(_("This record no longer exists.")) from error
 
 
 class SettingsConflict(APIException):
     status_code = 409
     default_code = "settings_conflict"
-    default_detail = "These settings changed. Refresh before saving your changes."
+    default_detail = _("These settings changed. Refresh before saving your changes.")
 
 
 def lock_categories(model):
@@ -108,7 +109,7 @@ def save_category(model: type[models.Model], data: dict, actor, pk: int | None =
                 duplicate = duplicate.exclude(pk=pk)
             if duplicate.exists():
                 raise ValidationError(
-                    {"name": ["A category with this name already exists."]}
+                    {"name": [_("A category with this name already exists.")]}
                 ) from error
             if pk is not None or attempt == 4:
                 raise
@@ -141,7 +142,7 @@ def reorder_categories(model: type[models.Model], ids: list[int], actor, expecte
         raise SettingsConflict()
     if len(ids) != len(set(ids)) or set(ids) != {row.pk for row in rows}:
         raise ValidationError(
-            {"ordered_ids": ["Include every category exactly once, including inactive records."]}
+            {"ordered_ids": [_("Include every category exactly once, including inactive records.")]}
         )
     positions = {pk: position for position, pk in enumerate(ids)}
     for row in rows:
@@ -177,17 +178,17 @@ def save_hymn(data: dict, actor, pk: int | None = None) -> Hymn:
 def _save_hymn(data, actor, pk, stored_files) -> Hymn:
     """Validate the locked aggregate before writing metadata, relations, or files."""
     if not verified_access(actor):
-        raise PermissionDenied("Sign in before adding a hymn.")
+        raise PermissionDenied(_("Sign in before adding a hymn."))
     try:
         hymn = Hymn.all_objects.select_for_update().get(pk=pk) if pk is not None else Hymn()
     except Hymn.DoesNotExist as error:
-        raise NotFound("Hymn not found.") from error
+        raise NotFound(_("Hymn not found.")) from error
     if pk is None:
         hymn.publication_status = "published" if can_edit_shared_hymns(actor) else "private"
     elif hymn.publication_status == "published":
         require_hymn_editor(actor)
     elif hymn.created_by_id != actor.pk and role_for(actor) != Role.ADMIN:
-        raise NotFound("Hymn not found.")
+        raise NotFound(_("Hymn not found."))
     else:
         # Editing withdraws any pending version. It must be explicitly submitted again.
         hymn.publication_status = "private"
@@ -221,7 +222,7 @@ def _save_hymn(data, actor, pk, stored_files) -> Hymn:
     language = locked[CATEGORY_TYPES["languages"]].get(language_id)
     if language is None or (not language.is_active and language_id != hymn.language_id):
         errors["language_id"] = [
-            "Choose an active language; an existing inactive language may be retained."
+            _("Choose an active language; an existing inactive language may be retained.")
         ]
     for name, model in RELATIONS.items():
         field = f"{name[:-1]}_ids"
@@ -232,24 +233,24 @@ def _save_hymn(data, actor, pk, stored_files) -> Hymn:
             or (not locked[model][value].is_active and value not in old[name])
         ]
         if invalid:
-            errors[field] = ["Unknown or newly inactive category selected."]
+            errors[field] = [_("Unknown or newly inactive category selected.")]
     if not incoming["placements"]:
-        errors["placement_ids"] = ["Choose at least one placement."]
+        errors["placement_ids"] = [_("Choose at least one placement.")]
     elif incoming["placements"] != old["placements"] and not any(
         locked[RELATIONS["placements"]].get(value)
         and locked[RELATIONS["placements"]][value].is_active
         for value in incoming["placements"]
     ):
         errors["placement_ids"] = [
-            "A changed placement set requires at least one active placement."
+            _("A changed placement set requires at least one active placement.")
         ]
     if not data.get("is_season_neutral", hymn.is_season_neutral) and not incoming["seasons"]:
-        errors["season_ids"] = ["Choose a season or mark this hymn season-neutral."]
+        errors["season_ids"] = [_("Choose a season or mark this hymn season-neutral.")]
     if not data.get("is_polyphonic", hymn.is_polyphonic) and data.get("voices", hymn.voices):
-        errors["voices"] = ["Enable polyphony or explicitly clear the voice list."]
+        errors["voices"] = [_("Enable polyphony or explicitly clear the voice list.")]
     requested_active = data.get("is_active", hymn.is_active if pk else True)
     if role_for(actor) != Role.ADMIN and requested_active != (hymn.is_active if pk else True):
-        raise PermissionDenied("Only an Admin can change a hymn's active state.")
+        raise PermissionDenied(_("Only an Admin can change a hymn's active state."))
     if errors:
         raise ValidationError(errors)
     for name, value in data.items():
@@ -284,15 +285,15 @@ def _save_hymn(data, actor, pk, stored_files) -> Hymn:
 def delete_hymn(pk: int, actor) -> None:
     """Admin-only deletion; future protected selections prevent historical loss."""
     if not verified_access(actor):
-        raise PermissionDenied("Sign in before continuing.")
+        raise PermissionDenied(_("Sign in before continuing."))
     try:
         hymn = Hymn.all_objects.select_for_update().get(pk=pk)
     except Hymn.DoesNotExist as error:
-        raise NotFound("Hymn not found.") from error
+        raise NotFound(_("Hymn not found.")) from error
     if hymn.publication_status == "published":
         require_role(actor, Role.ADMIN)
     elif hymn.created_by_id != actor.pk and role_for(actor) != Role.ADMIN:
-        raise NotFound("Hymn not found.")
+        raise NotFound(_("Hymn not found."))
     storage, pdf_name = hymn.sheet_music_pdf.storage, hymn.sheet_music_pdf.name
     try:
         hymn.delete()
@@ -305,22 +306,24 @@ def delete_hymn(pk: int, actor) -> None:
 class SubmissionConflict(APIException):
     status_code = 409
     default_code = "submission_conflict"
-    default_detail = "This hymn changed. Refresh and review the latest version before continuing."
+    default_detail = _(
+        "This hymn changed. Refresh and review the latest version before continuing."
+    )
 
 
 @transaction.atomic
 def submit_hymn(actor, pk, choir_id, expected_updated_at):
     choir = require_choir(actor, choir_id, lock=True)
     if not is_admin(actor) and not Membership.objects.filter(choir=choir, user=actor).exists():
-        raise NotFound("Choir not found.")
+        raise NotFound(_("Choir not found."))
     try:
         hymn = Hymn.all_objects.select_for_update().get(pk=pk, created_by=actor)
     except Hymn.DoesNotExist as error:
-        raise NotFound("Hymn not found.") from error
+        raise NotFound(_("Hymn not found.")) from error
     if hymn.updated_at != expected_updated_at:
         raise SubmissionConflict()
     if hymn.publication_status == "published":
-        raise ValidationError({"hymn": ["This hymn is already published."]})
+        raise ValidationError({"hymn": [_("This hymn is already published.")]})
     hymn.publication_status = "pending"
     hymn.submitted_to = choir
     hymn.review_note = ""
@@ -348,12 +351,12 @@ def review_hymn(actor, pk, decision, expected_updated_at, note=""):
         .first()
     )
     if target is None:
-        raise NotFound("Pending submission not found.")
+        raise NotFound(_("Pending submission not found."))
     require_choir(actor, target, planner=True, lock=True)
     try:
         hymn = Hymn.all_objects.select_for_update().get(pk=pk)
     except Hymn.DoesNotExist as error:
-        raise NotFound("Pending submission not found.") from error
+        raise NotFound(_("Pending submission not found.")) from error
     if (
         hymn.publication_status != "pending"
         or hymn.submitted_to_id != target
@@ -361,7 +364,7 @@ def review_hymn(actor, pk, decision, expected_updated_at, note=""):
     ):
         raise SubmissionConflict()
     if decision not in {"approve", "decline"}:
-        raise ValidationError({"decision": ["Choose approve or decline."]})
+        raise ValidationError({"decision": [_("Choose approve or decline.")]})
     if decision == "approve" and (
         not hymn.is_active
         or not hymn.language.is_active
@@ -370,7 +373,9 @@ def review_hymn(actor, pk, decision, expected_updated_at, note=""):
         raise ValidationError(
             {
                 "hymn": [
-                    "An active hymn, active language and active placement are required before publication."
+                    _(
+                        "An active hymn, active language and active placement are required before publication."
+                    )
                 ]
             }
         )

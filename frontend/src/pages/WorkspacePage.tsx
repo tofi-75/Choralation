@@ -1,3 +1,6 @@
+import { useLocale } from '../i18n/useLocale';
+import { t } from '../i18n/core';
+import { categoryName } from '../i18n/categories';
 import { useChoirQuery } from '../features/choirs/useChoirQuery';
 /** The first screen puts the next saved program and recent repertoire within reach. */
 
@@ -8,6 +11,7 @@ import { useChoir } from '../features/choirs/ChoirProvider';
 import { ChoirRequired } from '../features/choirs/ChoirRequired';
 
 export function WorkspacePage() {
+  useLocale();
   const { active } = useChoir();
   const masses = useChoirQuery({
     queryKey: ['masses', 'home'],
@@ -22,35 +26,37 @@ export function WorkspacePage() {
     <>
       <div className="page-heading home-heading">
         <div>
-          <p className="eyebrow">Your team, in harmony</p>
-          <h1 className="page-title">Masses</h1>
+          <p className="eyebrow">{t('Your team, in harmony')}</p>
+          <h1 className="page-title">{t('Masses')}</h1>
         </div>
         <div className="form-actions">
           <Link className="button secondary" to="/masses?status=draft">
-            Drafts
+            {t('Drafts')}
           </Link>
           <Link className="button secondary" to="/masses">
-            All Masses
+            {t('All Masses')}
           </Link>
         </div>
       </div>
-      <section aria-label="Upcoming Masses" className="home-section">
+      <section aria-label={t('Upcoming Masses')} className="home-section">
         {!active ? (
           <ChoirRequired />
         ) : (
           <>
-            <h2>Next Mass</h2>
-            {masses.isPending && <p role="status">Loading upcoming Masses…</p>}
+            <h2>{t('Next Mass')}</h2>
+            {masses.isPending && <p role="status">{t('Loading upcoming Masses…')}</p>}
             {masses.error && (
               <p role="alert">
-                Unable to load upcoming Masses.{' '}
+                {t('Unable to load upcoming Masses.')}{' '}
                 <button className="text-button" onClick={() => void masses.refetch()}>
-                  Try again
+                  {t('Try again')}
                 </button>
               </p>
             )}
             {masses.data && !masses.data.count && (
-              <p className="notice">No upcoming saved Masses. Prepare a draft to get started.</p>
+              <p className="notice">
+                {t('No upcoming saved Masses. Prepare a draft to get started.')}
+              </p>
             )}
             <div className="mass-list upcoming-masses">
               {masses.data?.results.slice(0, 4).map((mass, index) => (
@@ -59,12 +65,12 @@ export function WorkspacePage() {
                   className={`mass-card ${index === 0 ? 'next-mass' : ''}`}
                   to={`/masses/${mass.id}`}
                 >
-                  {index === 1 && <span className="eyebrow">Coming up</span>}
+                  {index === 1 && <span className="eyebrow">{t('Coming up')}</span>}
                   <time dateTime={mass.date}>{mass.date}</time>
                   <h3 dir="auto">{mass.title}</h3>
                   <p className="tiny">
-                    {mass.liturgical_season?.name ?? 'No season selected'} · {mass.selection_count}{' '}
-                    hymns
+                    {categoryName(mass.liturgical_season) || t('No season selected')} ·{' '}
+                    {t('{{count}} hymns', { count: mass.selection_count })}
                   </p>
                 </Link>
               ))}
@@ -74,40 +80,42 @@ export function WorkspacePage() {
       </section>
       <section className="home-section" aria-labelledby="new-hymns-heading">
         <div className="section-heading">
-          <h2 id="new-hymns-heading">New hymns</h2>
+          <h2 id="new-hymns-heading">{t('New hymns')}</h2>
           <div className="form-actions">
             <Link className="button secondary" to="/hymns">
-              All hymns
+              {t('All hymns')}
             </Link>
             <Link className="button primary" to="/hymns/new">
-              Add hymn
+              {t('Add hymn')}
             </Link>
           </div>
         </div>
-        {hymns.isPending && <p role="status">Loading new hymns…</p>}
+        {hymns.isPending && <p role="status">{t('Loading new hymns…')}</p>}
         {hymns.error && (
           <p role="alert">
-            Unable to load new hymns.{' '}
+            {t('Unable to load new hymns.')}{' '}
             <button className="text-button" onClick={() => void hymns.refetch()}>
-              Try again
+              {t('Try again')}
             </button>
           </p>
         )}
-        {hymns.data?.count === 0 && <p className="muted">Newly added hymns will appear here.</p>}
+        {hymns.data?.count === 0 && (
+          <p className="muted">{t('Newly added hymns will appear here.')}</p>
+        )}
         <ul className="recent-hymns">
           {hymns.data?.results.slice(0, 4).map((hymn) => (
             <li key={hymn.id}>
               <Link to={`/hymns/${hymn.id}`} dir="auto">
                 {hymn.title}
               </Link>
-              <span className="tiny muted">{hymn.language.name}</span>
+              <span className="tiny muted">{categoryName(hymn.language)}</span>
             </li>
           ))}
         </ul>
       </section>
       <section className="home-section practice-placeholder" aria-labelledby="practice-heading">
-        <h2 id="practice-heading">Practice</h2>
-        <span className="coming-soon">Coming soon</span>
+        <h2 id="practice-heading">{t('Practice')}</h2>
+        <span className="coming-soon">{t('Coming soon')}</span>
       </section>
     </>
   );

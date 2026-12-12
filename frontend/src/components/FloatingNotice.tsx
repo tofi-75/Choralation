@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/useLocale';
+import { t } from '../i18n/core';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
@@ -15,6 +17,7 @@ export function FloatingNotice({
   actions?: ReactNode;
   returnFocus?: HTMLElement | null;
 }) {
+  useLocale();
   const previousFocus = useRef<HTMLElement | null>(null);
   return (
     <Dialog.Root
@@ -37,10 +40,10 @@ export function FloatingNotice({
             if (target?.isConnected) target.focus();
           }}
         >
-          <Dialog.Title>{error ? 'Something went wrong' : 'Notification'}</Dialog.Title>
+          <Dialog.Title>{error ? t('Something went wrong') : t('Notification')}</Dialog.Title>
           <Dialog.Close
             className="button secondary reader-icon-button notice-close"
-            aria-label="Close notification"
+            aria-label={t('Close notification')}
           >
             <svg
               aria-hidden="true"

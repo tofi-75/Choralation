@@ -1,3 +1,4 @@
+import { t } from '../i18n/core';
 import { useEffect } from 'react';
 import type { Confirm } from './ConfirmationProvider';
 
@@ -7,7 +8,7 @@ export async function confirmWorkspaceExit(confirm: Confirm) {
   const detail: { message?: string } = {};
   const event = new CustomEvent(eventName, { detail, cancelable: true });
   if (!window.dispatchEvent(event)) return false;
-  return detail.message ? confirm(detail.message, 'Discard changes') : true;
+  return detail.message ? confirm(detail.message, t('Discard changes')) : true;
 }
 
 export function useWorkspaceExitWarning(dirty: boolean, message: string) {

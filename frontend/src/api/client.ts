@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import { isEditingPaused, setEditingPaused } from './maintenance';
+import { getLocale, t } from '../i18n/core';
 
 const errorSchema = z.object({
   detail: z.string(),
@@ -47,14 +48,14 @@ export async function request<T>(
   options: RequestInit = {},
 ): Promise<T> {
   if (!resource.startsWith('/') || resource.startsWith('//')) {
-    throw new ApiError('Invalid API resource.', 'client_error', 0);
+    throw new ApiError(t('Invalid API resource.'), 'client_error', 0);
   }
   const method = options.method?.toUpperCase() ?? 'GET';
   const choir = new Headers(options.headers).get('X-Choir-ID');
   const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes(method);
   if (unsafe && isEditingPaused() && !resource.startsWith('/auth/')) {
     throw new ApiError(
-      'Editing is temporarily paused. Your changes are kept; retry when editing resumes.',
+      t('Editing is temporarily paused. Your changes are kept; retry when editing resumes.'),
       'maintenance_read_only',
       503,
     );
@@ -62,6 +63,7 @@ export async function request<T>(
   if (unsafe && !csrfToken) await bootstrapCsrf();
   const headers = new Headers(options.headers);
   headers.set('Accept', 'application/json');
+  headers.set('Accept-Language', getLocale());
   // Browser supplies the multipart boundary for private PDF uploads.
   if (options.body && !(options.body instanceof FormData))
     headers.set('Content-Type', 'application/json');
@@ -75,7 +77,7 @@ export async function request<T>(
     });
   } catch {
     throw new ApiError(
-      'Unable to connect. Check your connection and try again.',
+      t('Unable to connect. Check your connection and try again.'),
       'network_error',
       0,
     );
@@ -85,7 +87,7 @@ export async function request<T>(
     body = response.status === 204 ? undefined : await response.json();
   } catch {
     throw new ApiError(
-      'The server returned an unreadable response. Try again.',
+      t('The server returned an unreadable response. Try again.'),
       'invalid_response',
       response.status,
     );
@@ -113,12 +115,16 @@ export async function request<T>(
       if (parsed.data.code === 'csrf_failed') clearCsrfToken();
       throw new ApiError(parsed.data.detail, parsed.data.code, response.status, parsed.data.errors);
     }
-    throw new ApiError('The request failed. Please try again.', 'request_failed', response.status);
+    throw new ApiError(
+      t('The request failed. Please try again.'),
+      'request_failed',
+      response.status,
+    );
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     throw new ApiError(
-      'The server response could not be verified. Try again.',
+      t('The server response could not be verified. Try again.'),
       'invalid_response',
       response.status,
     );

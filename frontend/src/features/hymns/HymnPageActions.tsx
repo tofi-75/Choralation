@@ -1,6 +1,9 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t } from '../../i18n/core';
 import { Link, NavLink, useNavigate } from 'react-router';
 
 export function HymnPageActions({ confirmLeave }: { confirmLeave?: () => Promise<boolean> }) {
+  useLocale();
   const navigate = useNavigate();
   return (
     <div className="hymn-page-actions">
@@ -13,10 +16,10 @@ export function HymnPageActions({ confirmLeave }: { confirmLeave?: () => Promise
           if (await confirmLeave()) navigate('/hymns/mine');
         }}
       >
-        My hymns
+        {t('My hymns')}
       </Link>
       <NavLink className="button primary" to="/hymns/new" end>
-        Add hymn
+        {t('Add hymn')}
       </NavLink>
     </div>
   );

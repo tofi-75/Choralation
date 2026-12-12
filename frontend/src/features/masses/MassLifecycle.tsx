@@ -1,3 +1,5 @@
+import { useLocale } from '../../i18n/useLocale';
+import { t, message } from '../../i18n/core';
 /** Revision-bound saved-program actions. Touch finalization and finalized edits/deletes
  * require confirmation; desktop finalization describes its effect on hover/focus.
  */
@@ -18,6 +20,7 @@ type Action = 'finalize' | 'edit' | 'delete';
 const impact =
   'Finalizing makes this program read-only and adds each hymn selection to usage counts.';
 export function MassLifecycle({ mass, unavailable }: { mass: Mass; unavailable: boolean }) {
+  useLocale();
   const { user } = useSession();
   const { choirs, active } = useChoir();
   const client = useQueryClient();
@@ -66,10 +69,10 @@ export function MassLifecycle({ mass, unavailable }: { mass: Mass; unavailable: 
       setStale(conflict);
       setError(
         conflict
-          ? 'This Mass changed. Check the refreshed program before trying again.'
+          ? t('This Mass changed. Check the refreshed program before trying again.')
           : failure instanceof Error
             ? failure.message
-            : 'Unable to update this Mass. Try again.',
+            : t('Unable to update this Mass. Try again.'),
       );
       if (conflict) setReview(null);
       await refreshMassUsage(client);
@@ -97,18 +100,18 @@ export function MassLifecycle({ mass, unavailable }: { mass: Mass; unavailable: 
               disabled={disabled}
               onClick={(event) => request('finalize', event.currentTarget)}
             >
-              {pending ? 'Working…' : 'Finalize Mass'}
+              {pending ? t('Working…') : t('Finalize Mass')}
             </button>
             <span id={notice} role="tooltip" className="finalize-tooltip">
-              {impact}
+              {message(impact)}
             </span>
           </div>
         )}
         {finalized ? (
           <button
             className="button secondary icon-button"
-            aria-label="Edit Mass"
-            title="Edit Mass"
+            aria-label={t('Edit Mass')}
+            title={t('Edit Mass')}
             disabled={disabled}
             onClick={(event) => request('edit', event.currentTarget)}
           >
@@ -117,8 +120,8 @@ export function MassLifecycle({ mass, unavailable }: { mass: Mass; unavailable: 
         ) : (
           <Link
             className="button secondary icon-button"
-            aria-label="Edit Mass"
-            title="Edit Mass"
+            aria-label={t('Edit Mass')}
+            title={t('Edit Mass')}
             to={`/masses/${mass.id}/edit`}
           >
             <PlannerIcon name="edit" />
@@ -127,8 +130,8 @@ export function MassLifecycle({ mass, unavailable }: { mass: Mass; unavailable: 
         {finalized && canDelete && (
           <button
             className="button secondary icon-button"
-            aria-label="Delete Mass"
-            title="Delete Mass"
+            aria-label={t('Delete Mass')}
+            title={t('Delete Mass')}
             disabled={disabled}
             onClick={(event) => request('delete', event.currentTarget)}
           >
@@ -138,7 +141,7 @@ export function MassLifecycle({ mass, unavailable }: { mass: Mass; unavailable: 
       </div>
       {!review && error && (
         <FloatingNotice error dismiss={() => setError(null)}>
-          {error}
+          {message(error)}
         </FloatingNotice>
       )}
       {stale && (
@@ -150,7 +153,7 @@ export function MassLifecycle({ mass, unavailable }: { mass: Mass; unavailable: 
             setError(null);
           }}
         >
-          I've reviewed the refreshed program
+          {t("I've reviewed the refreshed program")}
         </button>
       )}
       <Dialog.Root
@@ -183,21 +186,25 @@ export function MassLifecycle({ mass, unavailable }: { mass: Mass; unavailable: 
           >
             <Dialog.Title>
               {review?.action === 'delete'
-                ? 'Delete this Mass?'
+                ? t('Delete this Mass?')
                 : review?.action === 'edit'
-                  ? 'Edit this finalized Mass?'
-                  : 'Finalize this Mass?'}
+                  ? t('Edit this finalized Mass?')
+                  : t('Finalize this Mass?')}
             </Dialog.Title>
             <Dialog.Description>
               {review?.action === 'delete'
-                ? 'Are you sure? This permanently deletes the Mass and its selections, and removes them from usage counts. Hymns remain in the library.'
+                ? t(
+                    'Are you sure? This permanently deletes the Mass and its selections, and removes them from usage counts. Hymns remain in the library.',
+                  )
                 : review?.action === 'edit'
-                  ? 'Are you sure? Editing returns this Mass to a draft and removes its selections from usage counts until you finalize it again.'
-                  : impact}
+                  ? t(
+                      'Are you sure? Editing returns this Mass to a draft and removes its selections from usage counts until you finalize it again.',
+                    )
+                  : message(impact)}
             </Dialog.Description>
             {error && (
               <p className="notice error" role="alert">
-                {error}
+                {message(error)}
               </p>
             )}
             <div className="form-actions">
@@ -210,7 +217,7 @@ export function MassLifecycle({ mass, unavailable }: { mass: Mass; unavailable: 
                   setError(null);
                 }}
               >
-                Cancel
+                {t('Cancel')}
               </button>
               <button
                 className="button primary"
@@ -220,12 +227,12 @@ export function MassLifecycle({ mass, unavailable }: { mass: Mass; unavailable: 
                 }}
               >
                 {pending
-                  ? 'Working…'
+                  ? t('Working…')
                   : review?.action === 'delete'
-                    ? 'Confirm deletion'
+                    ? t('Confirm deletion')
                     : review?.action === 'edit'
-                      ? 'Confirm edit'
-                      : 'Confirm finalization'}
+                      ? t('Confirm edit')
+                      : t('Confirm finalization')}
               </button>
             </div>
           </Dialog.Content>

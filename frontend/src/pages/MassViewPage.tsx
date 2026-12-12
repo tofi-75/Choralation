@@ -1,3 +1,6 @@
+import { useLocale } from '../i18n/useLocale';
+import { t, formatDate } from '../i18n/core';
+import { categoryName } from '../i18n/categories';
 import { useChoirQuery } from '../features/choirs/useChoirQuery';
 /** Finalized programs open as compact read-only views. */
 
@@ -16,6 +19,7 @@ import { useSession } from '../features/auth/SessionProvider';
 import { FloatingNotice } from '../components/FloatingNotice';
 
 export function MassViewPage() {
+  useLocale();
   const focus = useRef<MassFocusHandle>(null);
   const restoredEntry = useRef<string | null>(null);
   const location = useLocation();
@@ -57,28 +61,28 @@ export function MassViewPage() {
   // The editor and view share a cache. Wait for a fresh saved read when entering
   // the view, rather than briefly displaying a cached pre-save program.
   if (query.isPending || sections.isPending || (query.isFetching && !query.isFetchedAfterMount))
-    return <p role="status">Loading saved Mass plan…</p>;
+    return <p role="status">{t('Loading saved Mass plan…')}</p>;
   if (!query.data || !sections.data)
     return (
       <section role="alert">
-        <h1>Unable to load saved Mass plan</h1>
+        <h1>{t('Unable to load saved Mass plan')}</h1>
         <p>{query.error?.message ?? sections.error?.message}</p>
         <button className="button secondary" onClick={retry}>
-          Try again
+          {t('Try again')}
         </button>
-        <Link to="/masses">Return to Mass plans</Link>
+        <Link to="/masses">{t('Return to Mass plans')}</Link>
       </section>
     );
   const mass = query.data;
   if (choir.active?.id !== mass.choir_id)
     return (
       <section className="form-section">
-        <p>This Mass belongs to another choir you can access.</p>
+        <p>{t('This Mass belongs to another choir you can access.')}</p>
         <button
           className="button primary"
           onClick={() => void choir.select(mass.choir_id, `/masses/${id}`)}
         >
-          Open this choir
+          {t('Open this choir')}
         </button>
       </section>
     );
@@ -103,9 +107,10 @@ export function MassViewPage() {
     .filter((row) => row.is_active || selected.has(row.id))
     .sort((left, right) => left.display_order - right.display_order || left.id - right.id);
   const focusResumeKey = `${user?.id}:${mass.id}:${location.key}`;
-  const date = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(
-    new Date(`${mass.date}T12:00:00Z`),
-  );
+  const date = formatDate(new Date(`${mass.date}T12:00:00Z`), {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  });
   return (
     <article className="mass-view">
       {hymnSavedOutsideProgram && (
@@ -114,24 +119,25 @@ export function MassViewPage() {
             navigate(location.pathname, { replace: true, state: null });
           }}
         >
-          The hymn was saved to the library. {hymnSavedOutsideProgram}
+          {t('The hymn was saved to the library.')}
+          {hymnSavedOutsideProgram}
         </FloatingNotice>
       )}
       <Link className="text-button" to="/masses">
-        ← Mass plans
+        {t('← Mass plans')}
       </Link>
       <div className="page-heading saved-mass-heading">
         <div>
           <p className="eyebrow">
-            {mass.status === 'draft' ? 'Saved draft' : 'Finalized Mass program'}
+            {mass.status === 'draft' ? t('Saved draft') : t('Finalized Mass program')}
           </p>
           <h1 className="page-title" dir="auto">
             {mass.title}
           </h1>
           <p className="tiny muted">
             <time dateTime={mass.date}>{date}</time> ·{' '}
-            {mass.liturgical_season?.name ?? 'No season selected'} · {mass.program.length}{' '}
-            {mass.program.length === 1 ? 'hymn' : 'hymns'}
+            {categoryName(mass.liturgical_season) || t('No season selected')} ·{' '}
+            {t('{{count}} hymns', { count: mass.program.length })}
           </p>
         </div>
         <div className="saved-mass-actions">
@@ -150,9 +156,9 @@ export function MassViewPage() {
       </div>
       {(query.error || sections.error) && (
         <p className="notice error" role="alert">
-          Unable to refresh this saved plan.{' '}
+          {t('Unable to refresh this saved plan.')}{' '}
           <button className="text-button" onClick={retry}>
-            Try again
+            {t('Try again')}
           </button>
         </p>
       )}
@@ -161,12 +167,16 @@ export function MassViewPage() {
           {mass.notes}
         </p>
       )}
-      <div className="saved-program" aria-label="Saved hymn program" role="region">
+      <div className="saved-program" aria-label={t('Saved hymn program')} role="region">
         {placements.map((placement) => (
-          <section className="saved-placement" aria-label={placement.name} key={placement.id}>
+          <section
+            className="saved-placement"
+            aria-label={categoryName(placement)}
+            key={placement.id}
+          >
             <h2 dir="auto">
-              {placement.name}
-              {!placement.is_active && ' (inactive)'}
+              {categoryName(placement)}
+              {!placement.is_active && t(' (inactive)')}
             </h2>
             {selected.has(placement.id) ? (
               <ol>
@@ -183,15 +193,18 @@ export function MassViewPage() {
                   ))}
               </ol>
             ) : (
-              <p className="tiny muted">Hymn not selected</p>
+              <p className="tiny muted">{t('Hymn not selected')}</p>
             )}
           </section>
         ))}
-        {placements.length === 0 && <p>No Mass sections available.</p>}
+        {placements.length === 0 && <p>{t('No Mass sections available.')}</p>}
       </div>
       {mass.warnings.length > 0 && (
         <details className="notice saved-program-notes">
-          <summary>Program notes ({mass.warnings.length})</summary>
+          <summary>
+            {t('Program notes (')}
+            {mass.warnings.length})
+          </summary>
           <ul>
             {mass.warnings.map((warning, index) => {
               const row = mass.program.find(
@@ -201,14 +214,18 @@ export function MassViewPage() {
               );
               return (
                 <li key={index}>
-                  <strong dir="auto">{row?.hymn.title ?? 'Selected hymn'}</strong>
+                  <strong dir="auto">{row?.hymn.title ?? t('Selected hymn')}</strong>
                   {warning.code === 'duplicate_hymn'
-                    ? ' appears more than once.'
+                    ? t(' appears more than once.')
                     : warning.code === 'season_mismatch'
-                      ? ` is not classified for ${mass.liturgical_season?.name ?? 'this season'}.`
+                      ? t(' is not classified for {{value0}}.', {
+                          value0: categoryName(mass.liturgical_season) || t('this season'),
+                        })
                       : warning.code === 'placement_mismatch'
-                        ? ` is not classified for ${row?.placement.name ?? 'its placement'}.`
-                        : ' is retained with an inactive hymn or placement.'}
+                        ? t(' is not classified for {{value0}}.', {
+                            value0: categoryName(row?.placement) || t('its placement'),
+                          })
+                        : t(' is retained with an inactive hymn or placement.')}
                 </li>
               );
             })}

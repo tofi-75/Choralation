@@ -27,7 +27,7 @@ def test_public_pages_are_real_anonymous_html(page):
     html = response.content.decode()
     assert "Toufic Lattouf" in html and "Lebanon" in html
     assert "tofi.lattouf@gmail.com" in html
-    assert '<html lang="en">' in html and "<h1>" in html
+    assert '<html lang="en" dir="ltr">' in html and "<h1>" in html
     assert "<script" not in html and 'id="root"' not in html
     assert all(f'href="/{path}"' in html for path in ("about", "privacy", "terms"))
     assert "default-src 'none'" in response["Content-Security-Policy"]

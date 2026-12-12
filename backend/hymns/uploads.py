@@ -8,6 +8,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
 
 MAX_PDF_BYTES = 10 * 1024 * 1024
 
@@ -24,9 +25,9 @@ def validate_pdf(upload) -> None:
     permissions are enforced separately by the hymn mutation/read services.
     """
     if Path(upload.name).suffix.lower() != ".pdf":
-        raise ValidationError("Choose a PDF file (.pdf).")
+        raise ValidationError(_("Choose a PDF file (.pdf)."))
     if not 0 < upload.size <= MAX_PDF_BYTES:
-        raise ValidationError("Choose a nonempty PDF of at most 10 MB.")
+        raise ValidationError(_("Choose a nonempty PDF of at most 10 MB."))
     position = upload.tell()
     try:
         upload.seek(0)
@@ -39,4 +40,4 @@ def validate_pdf(upload) -> None:
         not (header.startswith(b"%PDF-1.") or header.startswith(b"%PDF-2.0"))
         or b"%%EOF" not in tail
     ):
-        raise ValidationError("This file does not have valid PDF framing.")
+        raise ValidationError(_("This file does not have valid PDF framing."))

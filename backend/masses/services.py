@@ -9,6 +9,7 @@ from collections import defaultdict
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import APIException, ValidationError
 
 from choirs.access import require_choir
@@ -20,13 +21,15 @@ from masses.models import Mass, MassHymnSelection
 class RevisionRequired(APIException):
     status_code = 428
     default_code = "revision_required"
-    default_detail = "Supply the saved Mass revision before making changes."
+    default_detail = _("Supply the saved Mass revision before making changes.")
 
 
 class RevisionConflict(APIException):
     status_code = 412
     default_code = "revision_conflict"
-    default_detail = "Another planner changed this Mass. Review the saved version before retrying."
+    default_detail = _(
+        "Another planner changed this Mass. Review the saved version before retrying."
+    )
 
     def __init__(self, revision: int):
         self.current_revision = revision
@@ -36,7 +39,7 @@ class RevisionConflict(APIException):
 class MassFinalized(APIException):
     status_code = 409
     default_code = "mass_finalized"
-    default_detail = "This Mass is finalized and cannot be edited."
+    default_detail = _("This Mass is finalized and cannot be edited.")
 
 
 def checked_mass(
@@ -48,7 +51,7 @@ def checked_mass(
     if expected is None:
         raise RevisionRequired()
     if not re.fullmatch(r"[1-9][0-9]*", expected) or len(expected) > 19:
-        raise ValidationError({"revision": ["Supply a positive integer revision header."]})
+        raise ValidationError({"revision": [_("Supply a positive integer revision header.")]})
     if int(expected) != mass.revision:
         raise RevisionConflict(mass.revision)
     if draft_only and mass.status != "draft":
@@ -82,11 +85,11 @@ def save_mass(data: dict, actor, pk: int | None = None, expected: str | None = N
         season = LiturgicalSeason.objects.select_for_update().filter(pk=season_id).first()
         if season is None or (not season.is_active and season_id != mass.liturgical_season_id):
             raise ValidationError(
-                {"liturgical_season_id": ["Choose an active season or retain the saved season."]}
+                {"liturgical_season_id": [_("Choose an active season or retain the saved season.")]}
             )
     values = dict(data)
     if pk is not None and "choir_id" in values:
-        raise ValidationError({"choir": ["A Mass cannot be transferred between choirs."]})
+        raise ValidationError({"choir": [_("A Mass cannot be transferred between choirs.")]})
     if pk is None or "title" in values:
         values["title"] = (
             values.get("title")
@@ -130,7 +133,7 @@ def save_program(pk: int, rows: list[dict], actor, expected: str | None) -> Mass
         row_errors = {}
         previous = old.get(row.get("id"))
         if "id" in row and (previous is None or row["id"] in seen):
-            row_errors["id"] = ["Use each selection ID from this Mass at most once."]
+            row_errors["id"] = [_("Use each selection ID from this Mass at most once.")]
         seen.add(row.get("id"))
         retained = (
             previous
@@ -141,7 +144,9 @@ def save_program(pk: int, rows: list[dict], actor, expected: str | None) -> Mass
             record = records.get(row[field])
             if record is None or (not record.is_active and not retained):
                 row_errors[field] = [
-                    "Unknown or newly inactive selection. Retain inactive rows by their saved identity."
+                    _(
+                        "Unknown or newly inactive selection. Retain inactive rows by their saved identity."
+                    )
                 ]
         positions[row["placement_id"]].append(row["position"])
         if row_errors:
@@ -152,7 +157,7 @@ def save_program(pk: int, rows: list[dict], actor, expected: str | None) -> Mass
         raise ValidationError(
             {
                 "selections": [
-                    "Positions must be distinct and contiguous from zero within each placement."
+                    _("Positions must be distinct and contiguous from zero within each placement.")
                 ]
             }
         )

@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 
 from accounts.models import AccountProfile, ManagerRequest
@@ -14,7 +15,7 @@ from accounts.services import profile_for
 class ManagerRequestConflict(APIException):
     status_code = 409
     default_code = "manager_request_conflict"
-    default_detail = "This Choirmaster request has already been reviewed."
+    default_detail = _("This Choirmaster request has already been reviewed.")
 
 
 def _lock_applicant(applicant):
@@ -43,11 +44,11 @@ def _grant(profile):
 def submit_manager_request(actor):
     applicant, profile = _lock_applicant(actor)
     if not verified_access(applicant):
-        raise PermissionDenied("This account is not eligible to request Choirmaster access.")
+        raise PermissionDenied(_("This account is not eligible to request Choirmaster access."))
     if role_for(applicant) == Role.ADMIN or profile.can_create_choirs:
-        raise ManagerRequestConflict("You already have Choirmaster access.")
+        raise ManagerRequestConflict(_("You already have Choirmaster access."))
     if applicant.manager_requests.filter(status=ManagerRequest.Status.PENDING).exists():
-        raise ManagerRequestConflict("You already have a pending Choirmaster request.")
+        raise ManagerRequestConflict(_("You already have a pending Choirmaster request."))
     return applicant.manager_requests.create()
 
 
@@ -62,7 +63,7 @@ def decide_manager_request(actor, request_id, status):
         raise ManagerRequestConflict()
     if status == ManagerRequest.Status.APPROVED:
         if not applicant.is_active:
-            raise ValidationError("This account is inactive.")
+            raise ValidationError(_("This account is inactive."))
         _grant(profile)
     _record_decision(item, actor, status)
 
@@ -71,7 +72,7 @@ def decide_manager_request(actor, request_id, status):
 def set_choir_creation_permission(actor, username, allowed):
     applicant = get_user_model().objects.filter(username=username).first()
     if applicant is None:
-        raise ValidationError({"username": ["Account not found."]})
+        raise ValidationError({"username": [_("Account not found.")]})
     applicant, profile = _lock_applicant(applicant)
     if allowed:
         _grant(profile)

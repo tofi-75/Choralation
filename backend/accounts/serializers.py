@@ -1,5 +1,6 @@
 """Strict auth request shapes and public user identity; credentials never serialize."""
 
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from accounts.models import ManagerRequest
@@ -14,7 +15,7 @@ class StrictSerializer(serializers.Serializer):
             unknown = set(data) - set(self.fields)
             if unknown:
                 raise serializers.ValidationError(
-                    {name: ["Unknown field."] for name in sorted(unknown)}
+                    {name: [_("Unknown field.")] for name in sorted(unknown)}
                 )
         return super().to_internal_value(data)
 
@@ -35,10 +36,19 @@ class UserSerializer(serializers.Serializer):
     can_edit_hymns = serializers.BooleanField()
     can_add_hymns = serializers.BooleanField()
     default_choir_id = serializers.IntegerField(allow_null=True)
+    ui_language = serializers.ChoiceField(choices=["auto", "en", "ar"])
 
 
 class ChoirPreferenceSerializer(StrictSerializer):
-    default_choir_id = serializers.IntegerField(allow_null=True, min_value=1, max_value=2**63 - 1)
+    default_choir_id = serializers.IntegerField(
+        allow_null=True, min_value=1, max_value=2**63 - 1, required=False
+    )
+    ui_language = serializers.ChoiceField(choices=["auto", "en", "ar"], required=False)
+
+    def validate(self, attrs):
+        if not attrs:
+            raise serializers.ValidationError(_("Choose a preference to update."))
+        return attrs
 
 
 class RegistrationSerializer(StrictSerializer):
@@ -52,7 +62,7 @@ class RegistrationSerializer(StrictSerializer):
     def validate(self, data):
         if data["password"] != data["password_confirmation"]:
             raise serializers.ValidationError(
-                {"password_confirmation": ["Passwords do not match."]}
+                {"password_confirmation": [_("Passwords do not match.")]}
             )
         return data
 
