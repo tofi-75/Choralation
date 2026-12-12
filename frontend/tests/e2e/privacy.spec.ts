@@ -44,10 +44,15 @@ test('Public information is readable without JavaScript, authentication, or acco
 test('Sign-in and recovery offer real public policy links', async ({ page }) => {
   for (const path of ['/login', '/register', '/forgot-password']) {
     await page.goto(path);
-    await page
-      .getByRole('navigation', { name: 'Information' })
-      .getByRole('link', { name: 'Privacy policy' })
-      .click();
+    const information = page.getByRole('navigation', { name: 'Information' });
+    await expect(information).toBeVisible();
+    if (path === '/login') {
+      await expect(page.locator('#welcome-title')).toHaveText('Make room for meaningful music.');
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      page.viewportSize()!.width,
+    );
+    await information.getByRole('link', { name: 'Privacy policy' }).click();
     await expect(page.getByRole('heading', { name: 'Privacy policy', exact: true })).toBeVisible();
     await expect(page.getByText('Limited Use', { exact: false })).toBeVisible();
   }

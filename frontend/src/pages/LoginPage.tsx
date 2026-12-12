@@ -100,8 +100,7 @@ export function LoginPage() {
         <div className="welcome-copy">
           <p className="eyebrow">{t('For your church music team')}</p>
           <h1 id="welcome-title">
-            {t('Make room for')}
-            <br />
+            {t('Make room for')} <br />
             {t('meaningful music.')}
           </h1>
           <p>{t('A shared home for the hymns you love and the Masses you prepare together.')}</p>
