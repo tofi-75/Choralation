@@ -66,7 +66,7 @@ test('Arabic interface preserves authored material and mirrors Focus and PDF nav
     data: {},
   });
   expect(finalized.status()).toBe(200);
-  await page.goto('/settings?tab=account');
+  await page.goto('/settings?tab=preferences');
   await page.getByRole('combobox', { name: 'Language', exact: true }).selectOption('ar');
   await expect(page.getByText(ar['Language saved.'], { exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -120,10 +120,10 @@ test('Admin category labels translate and clear without changing the original re
     await admin.getByLabel('Password', { exact: true }).fill(process.env.E2E_PASSWORD!);
     await admin.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(admin.getByRole('heading', { name: 'Masses', exact: true })).toBeVisible();
-    await admin.goto('/settings?tab=account');
+    await admin.goto('/settings?tab=preferences');
     await admin.getByRole('combobox', { name: 'Language', exact: true }).selectOption('ar');
     await expect(admin.getByText(ar['Language saved.'], { exact: true })).toBeVisible();
-    await admin.goto('/settings');
+    await admin.goto('/settings?tab=classifications');
     await admin.getByRole('button', { name: ar['Add category'], exact: true }).click();
     const original = `Locale label ${info.project.name}`;
     const translated = `تصنيف ${info.project.name}`;
@@ -137,9 +137,11 @@ test('Admin category labels translate and clear without changing the original re
       .fill(translated);
     await dialog.getByRole('button', { name: ar['Save category'], exact: true }).click();
     await admin.getByRole('button', { name: ar['Close notification'], exact: true }).click();
-    const row = admin.locator('.settings-row').filter({ hasText: original });
+    const row = admin.locator('.settings-row').filter({
+      has: admin.getByRole('button', { name: new RegExp(original) }),
+    });
     await expect(row.locator('strong')).toHaveText(translated);
-    await row.locator('.settings-row-actions button').nth(2).click();
+    await row.getByRole('button', { name: new RegExp('^' + ar.Edit) }).click();
     await dialog.getByRole('textbox', { name: ar['Arabic display name'], exact: true }).clear();
     await dialog.getByRole('button', { name: ar['Save category'], exact: true }).click();
     await admin.getByRole('button', { name: ar['Close notification'], exact: true }).click();
@@ -165,9 +167,9 @@ test('Saved language waits for reload in another tab and preference failures off
   page,
   context,
 }) => {
-  await page.goto('/settings?tab=account');
+  await page.goto('/settings?tab=preferences');
   const other = await context.newPage();
-  await other.goto('/settings?tab=account');
+  await other.goto('/settings?tab=preferences');
   await expect(other.getByRole('combobox', { name: 'Language', exact: true })).toHaveValue('en');
   await page.route('**/api/v1/auth/me/', (route) =>
     route.request().method() === 'PATCH'

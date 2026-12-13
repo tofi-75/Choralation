@@ -283,7 +283,7 @@ test('Section picker and saved view: preference, scrolling, failed save and edit
   await page.getByRole('button', { name: 'Save Mass', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/masses/${mass.id}$`));
   await page.getByRole('link', { name: '← Mass plans', exact: true }).click();
-  await page.getByLabel('Search Mass plans').fill('Sunday Mass');
+  await page.getByLabel('Search Mass plans').fill('Mass');
   await page.locator(`.mass-card a[href="/masses/${mass.id}"]`).click();
   await expect(page.getByRole('button', { name: 'Edit Mass', exact: true })).toBeVisible();
   await expect(page.getByRole('textbox')).toHaveCount(0);
@@ -390,7 +390,7 @@ test('Planner: multiple rows, reorder, retry, conflict review, and navigation gu
   await page.goto('/masses');
   await page.getByRole('link', { name: 'New Mass', exact: true }).click();
   await page.getByLabel('Date', { exact: true }).fill('2026-10-07');
-  await page.getByText('Title and notes (optional)', { exact: true }).click();
+  await page.getByText('Notes (optional)', { exact: true }).click();
   await page.getByLabel('Title', { exact: true }).fill(programTitle);
   await page
     .getByRole('combobox', { name: 'Liturgical season', exact: true })
@@ -414,7 +414,7 @@ test('Planner: multiple rows, reorder, retry, conflict review, and navigation gu
   await page.reload();
   await editSelection(page, second);
   await expect(page.getByRole('region', { name: 'Confirmed Mass details' })).toContainText(
-    '2026-10-07 · Resurrection',
+    'October 7, 2026 · Resurrection',
   );
   const communion = page.getByRole('region', { name: 'Communion', exact: true });
   await expect(communion.getByRole('listitem').first()).toContainText(second);
@@ -610,7 +610,7 @@ test('Planner: optional details, create retry, saved filters, and picker sorting
   await page.getByRole('link', { name: 'New Mass', exact: true }).click();
   await expect(page.getByLabel('Title', { exact: true })).toBeHidden();
   await page.getByLabel('Date', { exact: true }).fill('2026-10-08');
-  await page.getByText('Title and notes (optional)', { exact: true }).click();
+  await page.getByText('Notes (optional)', { exact: true }).click();
   await page.getByLabel('Title', { exact: true }).fill(title);
   await page.getByLabel('Notes', { exact: true }).fill('Keep these Mass notes');
   await page.route(
@@ -633,7 +633,10 @@ test('Planner: optional details, create retry, saved filters, and picker sorting
   await expect(page).toHaveURL(/\/masses\/\d+\/edit$/);
   await saved(page);
   await page.getByRole('button', { name: '← Back to Mass details' }).click();
-  await page.getByText('Title and Mass notes', { exact: true }).click();
+  await page
+    .locator('summary')
+    .filter({ hasText: /^Mass notes$/ })
+    .click();
   await expect(page.getByRole('textbox', { name: 'Mass notes', exact: true })).toHaveValue(
     'Keep these Mass notes',
   );
@@ -731,15 +734,15 @@ test('Planner: generated titles and background reference refresh preserve pendin
   await choose(page, hymnTitle);
   await saved(page);
   await page.getByRole('button', { name: '← Back to Mass details' }).click();
-  await page.getByText('Title and Mass notes', { exact: true }).click();
+  await page
+    .locator('summary')
+    .filter({ hasText: /^Mass notes$/ })
+    .click();
   await page.getByRole('textbox', { name: 'Title', exact: true }).fill('');
   await saved(page);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Sunday Mass — October 08, 2026',
-  );
-  await expect(page.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue(
-    'Sunday Mass — October 08, 2026',
-  );
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mass');
+  await expect(page.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('');
+  await expect(page.getByRole('combobox', { name: 'Title mode' })).toHaveValue('auto');
 
   const adminContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
   let release!: () => void;

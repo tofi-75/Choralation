@@ -1,3 +1,5 @@
+import { MassTitleField } from '../features/masses/MassTitleField';
+import { formatDay } from '../i18n/dates';
 import { useLocale } from '../i18n/useLocale';
 import { t } from '../i18n/core';
 /** Step one creates a draft only after its details and duplicate-date check.
@@ -29,6 +31,8 @@ export function NewMassPage() {
   const [newDate, setNewDate] = useState(() => active?.default_mass_date ?? nearestSunday());
   const [newSeason, setNewSeason] = useState<number | null>(null);
   const [calendarPending, setCalendarPending] = useState(false);
+  const [newTitle, setNewTitle] = useState<string | null>(null);
+  const [titleMode, setTitleMode] = useState<'auto' | 'custom'>('auto');
   const changeDate = useCallback((day: string, season: number | null) => {
     setNewDate(day);
     setNewSeason(season);
@@ -63,7 +67,7 @@ export function NewMassPage() {
                     'Existing Mass plans for {{date}}: {{count}}. Create another Mass for this date?',
                     {
                       count: existing.count,
-                      date: newDate,
+                      date: formatDay(newDate),
                     },
                   ),
                   t('Create another Mass'),
@@ -73,7 +77,8 @@ export function NewMassPage() {
               const saved = await createMass(
                 {
                   date: String(data.get('date')),
-                  title: String(data.get('title')).trim() || null,
+                  title: newTitle?.trim() || null,
+                  title_mode: titleMode,
                   notes: String(data.get('notes')).trim() || null,
                   liturgical_season_id: data.get('season') ? Number(data.get('season')) : null,
                 },
@@ -99,18 +104,18 @@ export function NewMassPage() {
               onChange={changeDate}
               onPending={setCalendarPending}
             />
+            <MassTitleField
+              date={newDate}
+              title={newTitle}
+              mode={titleMode}
+              onChange={(title, mode) => {
+                setNewTitle(title);
+                setTitleMode(mode);
+              }}
+            />
             <details className="optional-details planner-details">
-              <summary>{t('Title and notes (optional)')}</summary>
+              <summary>{t('Notes (optional)')}</summary>
               <div className="form-grid mass-notes-grid">
-                <label className="field">
-                  {t('Title')}
-                  <input
-                    name="title"
-                    maxLength={255}
-                    placeholder={t('Leave blank for a date-based title')}
-                    dir="auto"
-                  />
-                </label>
                 <label className="field">
                   {t('Notes')}
                   <textarea name="notes" dir="auto" />

@@ -3703,6 +3703,151 @@ body,
 }
 
 /* Interface direction never changes authored lyrics or PDF canvas orientation. */
+.settings-home {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-block: 1.75rem;
+  align-items: start;
+}
+.settings-home-personal {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 42rem;
+}
+.settings-group {
+  min-width: 0;
+  border: 1px solid #e6dfd4;
+  border-radius: 12px;
+  background: #fffdf9;
+  overflow: hidden;
+}
+.settings-group h2 {
+  font-size: 0.8rem;
+  color: #746761;
+  padding: 1rem 1.2rem 0.5rem;
+  margin: 0;
+}
+.settings-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.2rem;
+  min-height: 76px;
+  border-top: 1px solid #eee8df;
+}
+.settings-entry:hover {
+  background: #f6f0e7;
+}
+.settings-entry > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.settings-entry strong,
+.settings-entry small {
+  display: block;
+}
+.settings-entry small {
+  color: #746761;
+  margin-block-start: 0.2rem;
+  font-size: 0.8rem;
+}
+.settings-personal {
+  max-width: 44rem;
+}
+.settings-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-block-end: 1rem;
+}
+.directional-chevron {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+:root[dir='rtl'] .directional-chevron {
+  transform: scaleX(-1);
+}
+.category-type {
+  max-width: 24rem;
+  margin-block: 1.5rem;
+}
+.settings-row-actions {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+.settings-row-text > p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.category-more {
+  position: relative;
+}
+.category-more > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.category-more > summary::-webkit-details-marker {
+  display: none;
+}
+.category-more-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 0.25rem);
+  display: grid;
+  min-width: 11rem;
+  padding: 0.4rem;
+  gap: 0.25rem;
+  z-index: 10;
+  background: #fffdf9;
+  border: 1px solid #d9d1c6;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px #28232120;
+}
+.category-more-panel .button {
+  justify-content: flex-start;
+  text-align: start;
+}
+.account-identity {
+  display: grid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  gap: 0.25rem;
+  padding-block: 0.75rem 1.25rem;
+}
+.password-section > summary {
+  min-height: 44px;
+  cursor: pointer;
+  color: #6b2334;
+  font-weight: 650;
+  padding-block: 0.6rem;
+}
+.operations-details {
+  margin-block: 1rem;
+}
+.operations-details > summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 0.6rem;
+}
+@media (max-width: 800px) {
+  .settings-home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .settings-row {
+    flex-direction: row;
+  }
+  .settings-row-actions {
+    width: auto;
+  }
+  .settings-row-text {
+    flex: 1;
+  }
+}
 :root[dir='rtl'] .pdf-previous {
   left: auto;
   right: max(0.3rem, env(safe-area-inset-right));
@@ -3746,4 +3891,12 @@ select:not([multiple]):not([size]):dir(rtl) {
     background-image: none;
     padding-inline-end: 0.8rem;
   }
+}
+.liturgical-title-preview {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.category-tools {
+  margin-block: 0.75rem 1rem;
 }

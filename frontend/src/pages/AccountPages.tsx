@@ -96,6 +96,7 @@ export function AccountPages({
   const location = useLocation();
   const navigate = useNavigate();
   const heading = useRef<HTMLHeadingElement>(null);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   useEffect(() => {
     if (mode !== 'register' || !location.state?.focusAuthHeading) return;
     heading.current?.focus();
@@ -176,6 +177,7 @@ export function AccountPages({
     account: t('Account settings'),
   }[mode];
   const Container = mode === 'account' ? 'div' : 'main';
+  const PasswordSection = mode === 'account' ? 'details' : 'div';
   const emailPage = mode === 'verify' || mode === 'forgot' || mode === 'reset';
   const emailDisabled =
     mode === 'verify'
@@ -251,7 +253,7 @@ export function AccountPages({
           </Link>
         )}
         {mode === 'account' ? (
-          <h2>{message(title)}</h2>
+          <h2>{t('Security')}</h2>
         ) : (
           <>
             <p className="eyebrow">{t('Choralation')}</p>
@@ -259,6 +261,13 @@ export function AccountPages({
               {message(title)}
             </h1>
           </>
+        )}
+        {mode === 'account' && (
+          <div className="account-identity">
+            <strong dir="auto">{session.user?.username}</strong>
+            <span dir="ltr">{session.user?.email}</span>
+            <small>{message(session.user?.role)}</small>
+          </div>
         )}
         {mode === 'account' && session.user?.role !== 'Admin' && <ManagerAccessPanel />}
         {error && !errorNoticeClosed && (
@@ -451,42 +460,69 @@ export function AccountPages({
           </form>
         )}
         {(mode === 'reset' || mode === 'account') && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              void run(async () => {
-                const password = String(f.get('password'));
-                if (password !== f.get('confirmation'))
-                  throw new Error(t('Passwords do not match.'));
-                if (mode === 'reset') await resetPassword(token, password);
-                else await changePassword(String(f.get('current_password')), password);
-                session.clearSession();
-                navigate('/login', { replace: true, state: { passwordUpdated: true } });
-              });
+          <PasswordSection
+            className="password-section"
+            onToggle={(event) => {
+              if (mode === 'account')
+                setPasswordOpen((event.currentTarget as HTMLDetailsElement).open);
             }}
           >
-            {mode === 'account' && (
-              <>
-                <p>{session.user?.email}</p>
-                <PasswordField name="current_password" label="Current password" />
-              </>
+            {mode === 'account' && <summary>{t('Change password')}</summary>}
+            {(mode !== 'account' || passwordOpen) && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const f = new FormData(e.currentTarget);
+                  void run(async () => {
+                    const password = String(f.get('password'));
+                    if (password !== f.get('confirmation'))
+                      throw new Error(t('Passwords do not match.'));
+                    if (mode === 'reset') await resetPassword(token, password);
+                    else await changePassword(String(f.get('current_password')), password);
+                    session.clearSession();
+                    navigate('/login', { replace: true, state: { passwordUpdated: true } });
+                  });
+                }}
+              >
+                {mode === 'account' && (
+                  <>
+                    <PasswordField name="current_password" label="Current password" />
+                  </>
+                )}
+                {mode === 'reset' && !token ? (
+                  <p className="notice">
+                    {t('Open the link from your email.')}
+                    <Link to="/forgot-password">{t('Request a new link')}</Link>
+                  </p>
+                ) : (
+                  <>
+                    <PasswordField name="password" label="New password" />
+                    <PasswordField name="confirmation" label="Confirm new password" confirmation />
+                    <button className="button primary" disabled={pending}>
+                      {t('Update password')}
+                    </button>
+                    {mode === 'account' && (
+                      <button
+                        type="button"
+                        className="button secondary"
+                        disabled={pending}
+                        onClick={(event) => {
+                          event.currentTarget.form?.reset();
+                          const section = event.currentTarget.closest('details');
+                          if (section) {
+                            section.open = false;
+                            section.querySelector('summary')?.focus();
+                          }
+                        }}
+                      >
+                        {t('Cancel')}
+                      </button>
+                    )}
+                  </>
+                )}
+              </form>
             )}
-            {mode === 'reset' && !token ? (
-              <p className="notice">
-                {t('Open the link from your email.')}
-                <Link to="/forgot-password">{t('Request a new link')}</Link>
-              </p>
-            ) : (
-              <>
-                <PasswordField name="password" label="New password" />
-                <PasswordField name="confirmation" label="Confirm new password" confirmation />
-                <button className="button primary" disabled={pending}>
-                  {t('Update password')}
-                </button>
-              </>
-            )}
-          </form>
+          </PasswordSection>
         )}
       </section>
       {mode !== 'account' && <PublicLinks />}

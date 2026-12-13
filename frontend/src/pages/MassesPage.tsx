@@ -1,3 +1,5 @@
+import { massTitle } from '../i18n/masses';
+import { formatDay } from '../i18n/dates';
 import { useLocale } from '../i18n/useLocale';
 import { t, message } from '../i18n/core';
 import { categoryName } from '../i18n/categories';
@@ -226,11 +228,12 @@ export function MassesPage() {
                   {masses.map((mass) => (
                     <article className="mass-card" key={mass.id}>
                       <span className="eyebrow">
-                        {mass.date} · {message(mass.status)}
+                        <time dateTime={mass.date}>{formatDay(mass.date)}</time> ·{' '}
+                        {message(mass.status)}
                       </span>
                       <h3>
                         <Link to={`/masses/${mass.id}`} dir="auto">
-                          {mass.title}
+                          {massTitle(mass)}
                         </Link>
                       </h3>
                       <p>

@@ -1,3 +1,4 @@
+import { choirReferenceName } from '../i18n/choirs';
 import { useLocale } from '../i18n/useLocale';
 import { t } from '../i18n/core';
 import { categoryName } from '../i18n/categories';
@@ -57,7 +58,7 @@ export function MyHymnsPage() {
                       ? t('Private')
                       : t('Published')}
                 {hymn.submission?.choir_name
-                  ? t(' · {{value0}}', { value0: hymn.submission.choir_name })
+                  ? t(' · {{value0}}', { value0: choirReferenceName(hymn.submission) })
                   : ''}
               </small>
             </span>

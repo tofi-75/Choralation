@@ -17,6 +17,7 @@ export type DraftRow = {
 };
 export type Draft = { metadata: MassMetadata; rows: DraftRow[] };
 export type SaveState = {
+  titleDisplay: Pick<Mass, 'date' | 'title' | 'title_mode' | 'title_ar'>;
   draft: Draft;
   status: 'Saved' | 'Unsaved' | 'Saving' | 'Unable to save';
   error: Error | null;
@@ -29,6 +30,7 @@ export function draftFromMass(mass: Mass): Draft {
     metadata: {
       date: mass.date,
       title: mass.title,
+      title_mode: mass.title_mode,
       notes: mass.notes,
       liturgical_season_id: mass.liturgical_season?.id ?? null,
     },
@@ -82,7 +84,13 @@ export class DraftSaver {
     private transport: Transport = { metadata: saveMass, program: saveProgram },
   ) {
     const draft = draftFromMass(mass);
-    this.state = { draft, status: 'Saved', error: null, revision: mass.revision };
+    this.state = {
+      draft,
+      status: 'Saved',
+      error: null,
+      revision: mass.revision,
+      titleDisplay: mass,
+    };
     this.savedMetadata = metadataPayload(draft);
     this.savedRows = programPayload(draft.rows);
     for (const row of mass.program) this.placements.set(row.placement.id, row.placement);
@@ -209,11 +217,13 @@ export class DraftSaver {
           this.refreshReferences(saved.program);
           this.publish({
             revision: saved.revision,
+            titleDisplay: saved,
             draft: {
               ...this.state.draft,
               metadata: {
                 date: acknowledged('date'),
                 title: acknowledged('title'),
+                title_mode: acknowledged('title_mode'),
                 notes: acknowledged('notes'),
                 liturgical_season_id: acknowledged('liturgical_season_id'),
               },

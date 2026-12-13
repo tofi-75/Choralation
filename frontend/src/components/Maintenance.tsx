@@ -1,5 +1,5 @@
 import { useLocale } from '../i18n/useLocale';
-import { t, message } from '../i18n/core';
+import { t, message, formatDate } from '../i18n/core';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -111,14 +111,14 @@ export function OperationsPanel() {
                     })}
               </p>
               {(['last_backup', 'last_release', 'last_restore'] as const).map((key) => (
-                <div key={key}>
-                  <h3>
+                <details className="operations-details" key={key}>
+                  <summary>
                     {key === 'last_backup'
                       ? t('Backup')
                       : key === 'last_release'
                         ? t('Release')
                         : t('Restore test')}
-                  </h3>
+                  </summary>
                   {Object.keys(admin[key]).length ? (
                     <dl>
                       {Object.entries(admin[key]).map(([label, value]) => (
@@ -130,7 +130,14 @@ export function OperationsPanel() {
                                 ? value
                                   ? t('Yes')
                                   : t('No')
-                                : message(String(value))}
+                                : typeof value === 'string' &&
+                                    /^\d{4}-\d{2}-\d{2}T/.test(value) &&
+                                    !Number.isNaN(Date.parse(value))
+                                  ? formatDate(new Date(value), {
+                                      dateStyle: 'medium',
+                                      timeStyle: 'short',
+                                    })
+                                  : message(String(value))}
                             </bdi>
                           </dd>
                         </div>
@@ -139,7 +146,7 @@ export function OperationsPanel() {
                   ) : (
                     <p>{t('No result recorded.')}</p>
                   )}
-                </div>
+                </details>
               ))}
             </>
           )}

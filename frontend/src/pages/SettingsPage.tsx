@@ -1,4 +1,5 @@
 import { useLocale } from '../i18n/useLocale';
+import { choirName } from '../i18n/choirs';
 import { t, message } from '../i18n/core';
 import { categoryName, categoryMatches } from '../i18n/categories';
 import { useRef, useState } from 'react';
@@ -10,7 +11,6 @@ import { useChoir } from '../features/choirs/ChoirProvider';
 import { AccountPages } from './AccountPages';
 import { LanguageSelector } from '../components/LanguageSelector';
 import { useConfirmation } from '../components/ConfirmationProvider';
-import { confirmWorkspaceExit } from '../components/workspaceExit';
 import { FloatingNotice } from '../components/FloatingNotice';
 import * as Dialog from '@radix-ui/react-dialog';
 import { categoryKinds } from '../api/library';
@@ -35,61 +35,103 @@ export function SettingsPage() {
   const [params] = useSearchParams();
   const admin = user?.role === 'Admin';
   const managerQueue = useManagerQueue(1, admin);
-  const pendingManagers = managerQueue.data?.count;
-  const requested = params.get('tab');
-  const tab =
-    requested === 'account' ||
-    requested === 'choir' ||
-    (admin && ['manager-requests', 'operations'].includes(requested ?? ''))
-      ? requested
-      : admin
-        ? 'classifications'
-        : 'choir';
-  const tabs = [
-    { key: 'choir', label: 'Choir', url: '/settings?tab=choir' },
-    { key: 'account', label: 'Account', url: '/settings?tab=account' },
-    ...(admin
-      ? [
-          {
-            key: 'manager-requests',
-            label: t('Choirmaster requests{{value0}}', {
-              value0: pendingManagers ? ` (${pendingManagers})` : '',
-            }),
-            url: '/settings?tab=manager-requests',
-          },
-          { key: 'classifications', label: 'Classifications', url: '/settings' },
-          { key: 'operations', label: t('Backups & deployments'), url: '/settings?tab=operations' },
-        ]
-      : []),
+  const requested = params.get('tab') === 'choir' ? 'preferences' : params.get('tab');
+  const personal = [
+    {
+      key: 'account',
+      label: 'Account & security',
+      description: 'Manage your account and password.',
+    },
+    {
+      key: 'preferences',
+      label: 'Preferences',
+      description: 'Language and the choir you open by default.',
+    },
   ];
+  const administration = [
+    {
+      key: 'classifications',
+      label: 'Hymn categories',
+      description: 'Organize the shared hymn library.',
+    },
+    {
+      key: 'manager-requests',
+      label: 'Choirmaster requests',
+      description: 'Review requests to create choirs.',
+    },
+    {
+      key: 'operations',
+      label: 'Backups & deployments',
+      description: 'Backup freshness and deployment status.',
+    },
+  ];
+  const entries = [...personal, ...(admin ? administration : [])];
+  const selected = entries.find((entry) => entry.key === requested);
+  const tab = selected?.key;
+  function group(label: string, rows: typeof personal) {
+    return (
+      <section className="settings-group" aria-label={message(label)}>
+        <h2>{message(label)}</h2>
+        <nav aria-label={message(label)}>
+          {rows.map((entry) => (
+            <Link
+              className="settings-entry"
+              key={entry.key}
+              aria-label={message(entry.label)}
+              to={'/settings?tab=' + entry.key}
+            >
+              <span>
+                <strong>{message(entry.label)}</strong>
+                <small>{message(entry.description)}</small>
+              </span>
+              {entry.key === 'manager-requests' && Boolean(managerQueue.data?.count) && (
+                <span className="choir-badge">{managerQueue.data?.count}</span>
+              )}
+              <span className="directional-chevron" aria-hidden="true">
+                ›
+              </span>
+            </Link>
+          ))}
+        </nav>
+      </section>
+    );
+  }
   return (
-    <div className="settings-page">
-      <h1 className="page-title">{t('Settings')}</h1>
-      <nav className="settings-tabs" aria-label={t('Settings tabs')}>
-        {tabs.map(({ key, label, url }) => (
-          <Link
-            key={key}
-            className={tab === key ? 'button primary' : 'button secondary'}
-            to={url}
-            aria-current={tab === key ? 'page' : undefined}
-          >
-            {message(label)}
-          </Link>
-        ))}
-      </nav>
-      {tab === 'operations' ? (
+    <div
+      className={`settings-page ${tab === 'account' || tab === 'preferences' ? 'settings-personal' : ''}`}
+    >
+      {selected && (
+        <Link className="settings-back text-button" to="/settings">
+          <span className="directional-chevron" aria-hidden="true">
+            ‹
+          </span>{' '}
+          {t('Back to Settings')}
+        </Link>
+      )}
+      <h1 className="page-title">{selected ? message(selected.label) : t('Settings')}</h1>
+      <p className="muted">
+        {selected ? message(selected.description) : t('Choose what you want to manage.')}
+      </p>
+      {!selected ? (
+        <div className={`settings-home ${admin ? '' : 'settings-home-personal'}`}>
+          {group('Personal', personal)}
+          {admin && group('Administration', administration)}
+        </div>
+      ) : tab === 'operations' ? (
         <OperationsPanel />
-      ) : tab === 'account' ? (
+      ) : tab === 'preferences' ? (
         <>
-          <LanguageSelector />
+          <section className="form-section">
+            <LanguageSelector />
+          </section>
           <MaintenanceEditor>
-            <AccountPages mode="account" showLanguageSelector={false} />
+            <ChoirPreference />
           </MaintenanceEditor>
         </>
       ) : (
         <MaintenanceEditor>
-          {tab === 'choir' ? (
-            <ChoirPreference />
+          {tab === 'account' ? (
+            <AccountPages mode="account" showLanguageSelector={false} />
           ) : tab === 'manager-requests' ? (
             <ManagerRequests />
           ) : (
@@ -107,11 +149,10 @@ function ChoirPreference() {
   const { choirs } = useChoir();
   const client = useQueryClient();
   const current = user?.default_choir_id ?? null;
-  const [choice, setChoice] = useState<number | null>(
-    () => choirs.find((choir) => choir.id === current)?.id ?? null,
-  );
+  const [choice, setChoice] = useState<number | null>(current);
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<{ message: string; error?: boolean } | null>(null);
+  useUnsavedSettings(choice !== current && !pending);
   return (
     <form
       className="form-section form-grid"
@@ -146,7 +187,7 @@ function ChoirPreference() {
           <option value="">{t('No preference')}</option>
           {choirs.map((choir) => (
             <option key={choir.id} value={choir.id}>
-              {choir.name}
+              {choirName(choir)}
             </option>
           ))}
         </select>
@@ -170,33 +211,37 @@ function ChoirPreference() {
 
 function Classifications() {
   useLocale();
-  const confirm = useConfirmation();
-  const [kind, setKind] = useState<CategoryKind>('genres');
+  const [params, setParams] = useSearchParams();
+  const kind = categoryKinds.find(([key]) => key === params.get('kind'))?.[0] ?? 'genres';
   return (
     <>
-      <p>
+      <p className="tiny">
         {t(
           'Classifications are shared by every choir. Changes preserve existing hymn and Mass links.',
         )}
       </p>
-      <nav className="settings-tabs" aria-label={t('Classification settings')}>
-        {categoryKinds.map(([key, label]) => (
-          <button
-            key={key}
-            className={`button ${kind === key ? 'primary' : 'secondary'}`}
-            aria-pressed={kind === key}
-            onClick={async () => {
-              if (kind !== key && (await confirmWorkspaceExit(confirm))) setKind(key);
-            }}
-          >
-            {key === 'mass-placements' ? t('Mass sections') : message(label)}
-          </button>
-        ))}
-      </nav>
+      <label className="field category-type">
+        {t('Category type')}
+        <select
+          value={kind}
+          onChange={(event) => {
+            const next = new URLSearchParams(params);
+            next.set('kind', event.target.value);
+            setParams(next);
+          }}
+        >
+          {categoryKinds.map(([key, label]) => (
+            <option key={key} value={key}>
+              {key === 'mass-placements' ? t('Mass sections') : message(label)}
+            </option>
+          ))}
+        </select>
+      </label>
       <CategoryManager key={kind} kind={kind} />
     </>
   );
 }
+
 function CategoryManager({ kind }: { kind: CategoryKind }) {
   useLocale();
   const confirm = useConfirmation();
@@ -216,6 +261,8 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
   const [description, setDescription] = useState('');
   const [action, setAction] = useState<{ row: Category; type: 'toggle' | 'delete' } | null>(null);
   const [order, setOrder] = useState<{ rows: Category[]; ids: number[] } | null>(null);
+  const [reordering, setReordering] = useState(false);
+  const [details, setDetails] = useState<Category | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -246,6 +293,7 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
       setEdit(undefined);
       setAction(null);
       setOrder(null);
+      setReordering(false);
       setNotice(t('Settings saved.'));
     } catch (e) {
       setError(settingsError(e));
@@ -297,42 +345,56 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
         </h2>
         <button
           className="button primary"
-          disabled={pending || Boolean(order)}
+          disabled={pending || reordering}
           id="add-category"
           onClick={() => open(null)}
         >
           {t('Add category')}
         </button>
       </div>
-      <button
-        className="button secondary"
-        disabled={pending}
-        onClick={async () => {
-          if (
-            !dirty ||
-            (await confirm(
-              t('Reloading discards unsaved settings changes. Continue?'),
-              t('Reload settings'),
-            ))
-          ) {
-            setEdit(undefined);
-            setAction(null);
-            setOrder(null);
-            setError('');
-            void query.refetch();
-          }
-        }}
-      >
-        {t('Refresh categories')}
-      </button>
+      <div className="form-actions category-tools">
+        <button
+          className="button secondary"
+          disabled={pending || filtered || reordering || !rows.length}
+          onClick={() => setReordering(true)}
+        >
+          {t('Reorder')}
+        </button>
+        <button
+          className="button secondary"
+          disabled={pending}
+          onClick={async () => {
+            if (
+              !dirty ||
+              (await confirm(
+                t('Reloading discards unsaved settings changes. Continue?'),
+                t('Reload settings'),
+              ))
+            ) {
+              setEdit(undefined);
+              setAction(null);
+              setOrder(null);
+              setError('');
+              void query.refetch();
+            }
+          }}
+        >
+          {t('Refresh categories')}
+        </button>
+      </div>
       <div className="settings-filters">
         <label className="field">
           {t('Search categories')}
-          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input
+            type="search"
+            disabled={reordering}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </label>
         <label className="field">
           {t('Status')}
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+          <select disabled={reordering} value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="all">{t('All')}</option>
             <option value="active">{t('Active')}</option>
             <option value="inactive">{t('Inactive')}</option>
@@ -364,82 +426,157 @@ function CategoryManager({ kind }: { kind: CategoryKind }) {
           <li key={row.id} className="settings-row">
             <div className="settings-row-text">
               <strong dir="auto">{categoryName(row)}</strong>
-              <small dir="auto">
-                {row.name} · #{row.id}
-              </small>
               <span className="tiny">{row.is_active ? t('Active') : t('Inactive')}</span>
               {row.description && <p dir="auto">{row.description}</p>}
             </div>
             <div className="settings-row-actions">
-              <button
-                className="button secondary"
-                aria-label={t('Move {{value0}} up', { value0: row.name })}
-                disabled={pending || filtered || rows[0]?.id === row.id}
-                onClick={() => move(row.id, -1)}
-              >
-                ↑
-              </button>
-              <button
-                className="button secondary"
-                aria-label={t('Move {{value0}} down', { value0: row.name })}
-                disabled={pending || filtered || rows.at(-1)?.id === row.id}
-                onClick={() => move(row.id, 1)}
-              >
-                ↓
-              </button>
-              <button
-                className="button secondary"
-                disabled={pending || Boolean(order)}
-                aria-label={t('Edit {{value0}}', { value0: row.name })}
-                onClick={() => open(row)}
-              >
-                {t('Edit')}
-                <span className="sr-only"> {categoryName(row)}</span>
-              </button>
-              <button
-                className="button secondary"
-                disabled={pending || Boolean(order)}
-                onClick={() => {
-                  setError('');
-                  focusTarget.current = document.activeElement as HTMLElement;
-                  setAction({ row, type: 'toggle' });
-                }}
-              >
-                {row.is_active ? t('Deactivate') : t('Activate')}
-                <span className="sr-only"> {categoryName(row)}</span>
-              </button>
-              <button
-                className="button secondary danger"
-                aria-label={t('Delete {{value0}}', { value0: row.name })}
-                disabled={pending || Boolean(order)}
-                onClick={() => {
-                  setError('');
-                  focusTarget.current = document.activeElement as HTMLElement;
-                  setAction({ row, type: 'delete' });
-                }}
-              >
-                {t('Delete')}
-                <span className="sr-only"> {categoryName(row)}</span>
-              </button>
+              {reordering ? (
+                <>
+                  <button
+                    className="button secondary"
+                    aria-label={t('Move {{value0}} up', { value0: row.name })}
+                    disabled={pending || filtered || rows[0]?.id === row.id}
+                    onClick={() => move(row.id, -1)}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    className="button secondary"
+                    aria-label={t('Move {{value0}} down', { value0: row.name })}
+                    disabled={pending || filtered || rows.at(-1)?.id === row.id}
+                    onClick={() => move(row.id, 1)}
+                  >
+                    ↓
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    className="button secondary"
+                    disabled={pending}
+                    aria-label={t('Edit {{value0}}', { value0: row.name })}
+                    onClick={() => open(row)}
+                  >
+                    {t('Edit')}
+                    <span className="sr-only"> {categoryName(row)}</span>
+                  </button>
+                  <details
+                    className="category-more"
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget))
+                        event.currentTarget.open = false;
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') {
+                        event.currentTarget.open = false;
+                        event.currentTarget.querySelector('summary')?.focus();
+                        event.stopPropagation();
+                      }
+                    }}
+                  >
+                    <summary className="button secondary">
+                      {t('More')}
+                      <span className="sr-only"> {categoryName(row)}</span>
+                    </summary>
+                    <div className="category-more-panel">
+                      <button
+                        type="button"
+                        className="button secondary"
+                        onClick={(event) => {
+                          event.currentTarget.closest('details')?.removeAttribute('open');
+                          focusTarget.current =
+                            event.currentTarget.closest('details')?.querySelector('summary') ??
+                            null;
+                          setDetails(row);
+                        }}
+                      >
+                        {t('Details')}
+                      </button>
+                      <button
+                        className="button secondary"
+                        disabled={pending || Boolean(order)}
+                        onClick={(event) => {
+                          setError('');
+                          const menu = event.currentTarget.closest('details');
+                          focusTarget.current =
+                            menu?.querySelector('summary') ?? event.currentTarget;
+                          if (menu) menu.open = false;
+                          setAction({ row, type: 'toggle' });
+                        }}
+                      >
+                        {row.is_active ? t('Deactivate') : t('Activate')}
+                        <span className="sr-only"> {categoryName(row)}</span>
+                      </button>
+                      <button
+                        className="button secondary danger"
+                        aria-label={t('Delete {{value0}}', { value0: row.name })}
+                        disabled={pending || Boolean(order)}
+                        onClick={(event) => {
+                          setError('');
+                          const menu = event.currentTarget.closest('details');
+                          focusTarget.current =
+                            menu?.querySelector('summary') ?? event.currentTarget;
+                          if (menu) menu.open = false;
+                          setAction({ row, type: 'delete' });
+                        }}
+                      >
+                        {t('Delete')}
+                        <span className="sr-only"> {categoryName(row)}</span>
+                      </button>
+                    </div>
+                  </details>
+                </>
+              )}
             </div>
           </li>
         ))}
       </ol>
       {!query.isPending && !visible.length && <p>{t('No categories match these filters.')}</p>}
-      {order && (
+      {reordering && (
         <div className="form-actions">
           <button
             className="button primary"
-            disabled={pending}
-            onClick={() => void run(() => reorderCategories(kind, order.rows, order.ids))}
+            disabled={pending || !order}
+            onClick={() => order && void run(() => reorderCategories(kind, order.rows, order.ids))}
           >
             {t('Save order')}
           </button>
-          <button className="button secondary" disabled={pending} onClick={() => setOrder(null)}>
+          <button
+            className="button secondary"
+            disabled={pending}
+            onClick={() => {
+              setOrder(null);
+              setReordering(false);
+            }}
+          >
             {t('Discard order changes')}
           </button>
         </div>
       )}
+      <Dialog.Root
+        open={Boolean(details)}
+        onOpenChange={(open) => {
+          if (!open) setDetails(null);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="dialog-overlay" />
+          <Dialog.Content
+            className="dialog-content settings-dialog"
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              focusTarget.current?.focus();
+            }}
+          >
+            <Dialog.Title>{t('Details')}</Dialog.Title>
+            <Dialog.Description dir="auto">
+              {details?.name} · #{details?.id}
+            </Dialog.Description>
+            {details?.description && <p dir="auto">{details.description}</p>}
+            <Dialog.Close className="button secondary">{t('Cancel')}</Dialog.Close>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
       <Dialog.Root
         open={edit !== undefined}
         onOpenChange={(open) => {

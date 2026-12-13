@@ -54,7 +54,9 @@ def mass_list(params: QueryDict, choir_id=None) -> QuerySet[Mass]:
         rows = rows.filter(liturgical_season_id=pk)
     text = params.get("q", "").strip()
     if text:
-        rows = rows.filter(Q(title__icontains=text) | Q(notes__icontains=text))
+        rows = rows.filter(
+            Q(title__icontains=text) | Q(title_ar__icontains=text) | Q(notes__icontains=text)
+        )
     # Evaluate one team-local day for the whole request. Archive is a date-based
     # list grouping, never a persisted lifecycle state or a write to old drafts.
     today = timezone.localdate(timezone=choir_zone(choir_id))

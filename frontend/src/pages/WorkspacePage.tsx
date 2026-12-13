@@ -1,3 +1,5 @@
+import { massTitle } from '../i18n/masses';
+import { formatDay } from '../i18n/dates';
 import { useLocale } from '../i18n/useLocale';
 import { t } from '../i18n/core';
 import { categoryName } from '../i18n/categories';
@@ -66,8 +68,8 @@ export function WorkspacePage() {
                   to={`/masses/${mass.id}`}
                 >
                   {index === 1 && <span className="eyebrow">{t('Coming up')}</span>}
-                  <time dateTime={mass.date}>{mass.date}</time>
-                  <h3 dir="auto">{mass.title}</h3>
+                  <time dateTime={mass.date}>{formatDay(mass.date)}</time>
+                  <h3 dir="auto">{massTitle(mass)}</h3>
                   <p className="tiny">
                     {categoryName(mass.liturgical_season) || t('No season selected')} ·{' '}
                     {t('{{count}} hymns', { count: mass.selection_count })}

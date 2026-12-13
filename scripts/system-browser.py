@@ -33,6 +33,7 @@ SIMPLE_SPECS = (
     "accounts-choirs.spec.ts",
     "manager-requests.spec.ts",
     "interface-translation.spec.ts",
+    "settings-localization.spec.ts",
 )
 
 

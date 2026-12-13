@@ -1,0 +1,924 @@
+{
+  "version": 1,
+  "coverage_start": "2025-11-02",
+  "coverage_end": "2027-11-06",
+  "observances": [
+    {
+      "date": "2025-11-02",
+      "key": "consecration",
+      "en": "Sunday of the Consecration of the Church",
+      "ar": "أحد تقديس البيعة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=3"
+    },
+    {
+      "date": "2025-11-09",
+      "key": "renewal",
+      "en": "Sunday of the Renewal of the Church",
+      "ar": "أحد تجديد البيعة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=3"
+    },
+    {
+      "date": "2025-11-16",
+      "key": "zechariah",
+      "en": "Sunday of the Announcement to Zechariah",
+      "ar": "أحد بشارة زكريا",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=3"
+    },
+    {
+      "date": "2025-11-23",
+      "key": "annunciation-mary",
+      "en": "Sunday of the Annunciation to Mary",
+      "ar": "أحد بشارة مريم العذراء",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=3"
+    },
+    {
+      "date": "2025-11-30",
+      "key": "visitation",
+      "en": "Sunday of the Visitation",
+      "ar": "أحد زيارة مريم العذراء",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=4"
+    },
+    {
+      "date": "2025-12-07",
+      "key": "birth-john",
+      "en": "Sunday of the Birth of John the Baptist",
+      "ar": "أحد مولد يوحنا المعمدان",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=4"
+    },
+    {
+      "date": "2025-12-14",
+      "key": "joseph",
+      "en": "Sunday of the Revelation to Joseph",
+      "ar": "أحد البيان ليوسف",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=4"
+    },
+    {
+      "date": "2025-12-21",
+      "key": "genealogy",
+      "en": "Genealogy Sunday",
+      "ar": "أحد النسبة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=4"
+    },
+    {
+      "date": "2025-12-25",
+      "key": "nativity",
+      "en": "Nativity of the Lord",
+      "ar": "عيد الميلاد المجيد",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2025-12-28",
+      "key": "incarnate-word",
+      "en": "Sunday of the Incarnate Word",
+      "ar": "أحد الكلمة المتجسّد",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=5"
+    },
+    {
+      "date": "2026-01-01",
+      "key": "circumcision",
+      "en": "Circumcision of the Lord",
+      "ar": "عيد ختانة الربّ يسوع",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2026-01-04",
+      "key": "finding-temple",
+      "en": "Sunday of the Finding of the Lord in the Temple",
+      "ar": "أحد وجود الربّ في الهيكل",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=5"
+    },
+    {
+      "date": "2026-01-06",
+      "key": "epiphany",
+      "en": "Epiphany of the Lord",
+      "ar": "عيد الدنح",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2026-01-11",
+      "key": "epiphany-1",
+      "en": "First Sunday after Epiphany",
+      "ar": "الأحد الأوّل بعد الدنح",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=5"
+    },
+    {
+      "date": "2026-01-18",
+      "key": "epiphany-2",
+      "en": "Second Sunday after Epiphany",
+      "ar": "الأحد الثاني بعد الدنح",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=5"
+    },
+    {
+      "date": "2026-01-25",
+      "key": "priests",
+      "en": "Sunday of the Deceased Priests",
+      "ar": "أحد الكهنة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=6"
+    },
+    {
+      "date": "2026-02-01",
+      "key": "righteous",
+      "en": "Sunday of the Righteous and Just",
+      "ar": "أحد الأبرار والصدّيقين",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=6"
+    },
+    {
+      "date": "2026-02-02",
+      "key": "presentation",
+      "en": "Presentation of the Lord in the Temple",
+      "ar": "عيد دخول الربّ إلى الهيكل",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2026-02-08",
+      "key": "departed",
+      "en": "Sunday of the Faithful Departed",
+      "ar": "أحد الموتى المؤمنين",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=6"
+    },
+    {
+      "date": "2026-02-09",
+      "key": "saint-maron",
+      "en": "Saint Maron",
+      "ar": "عيد مار مارون",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2026-02-15",
+      "key": "cana",
+      "en": "Cana Sunday",
+      "ar": "أحد آية قانا الجليل",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=6"
+    },
+    {
+      "date": "2026-02-22",
+      "key": "leper",
+      "en": "Sunday of the Healing of the Leper",
+      "ar": "أحد شفاء الأبرص",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=7"
+    },
+    {
+      "date": "2026-03-01",
+      "key": "hemorrhaging-woman",
+      "en": "Sunday of the Healing of the Hemorrhaging Woman",
+      "ar": "أحد شفاء المنزوفة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=7"
+    },
+    {
+      "date": "2026-03-08",
+      "key": "prodigal-son",
+      "en": "Sunday of the Prodigal Son",
+      "ar": "أحد مثل الابن الشاطر",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=7"
+    },
+    {
+      "date": "2026-03-15",
+      "key": "paralytic",
+      "en": "Sunday of the Healing of the Paralytic",
+      "ar": "أحد شفاء المخلّع",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=7"
+    },
+    {
+      "date": "2026-03-19",
+      "key": "saint-joseph",
+      "en": "Saint Joseph",
+      "ar": "عيد مار يوسف البتول",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2026-03-22",
+      "key": "blind-man",
+      "en": "Sunday of the Healing of the Blind Man",
+      "ar": "أحد شفاء الأعمى",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=8"
+    },
+    {
+      "date": "2026-03-25",
+      "key": "annunciation-feast",
+      "en": "Annunciation to the Virgin Mary",
+      "ar": "عيد بشارة مريم العذراء",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2026-03-29",
+      "key": "palm",
+      "en": "Hosanna Sunday",
+      "ar": "أحد الشعانين",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=8"
+    },
+    {
+      "date": "2026-04-02",
+      "key": "holy-thursday",
+      "en": "Thursday of the Mysteries",
+      "ar": "خميس الأسرار",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2026-04-03",
+      "key": "good-friday",
+      "en": "Great Friday of the Crucifixion",
+      "ar": "الجمعة العظيمة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2026-04-04",
+      "key": "holy-saturday",
+      "en": "Saturday of the Light",
+      "ar": "سبت النور",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2026-04-05",
+      "key": "easter",
+      "en": "Resurrection Sunday",
+      "ar": "أحد القيامة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=8"
+    },
+    {
+      "date": "2026-04-12",
+      "key": "new-sunday",
+      "en": "New Sunday",
+      "ar": "الأحد الجديد",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=8"
+    },
+    {
+      "date": "2026-04-19",
+      "key": "resurrection-3",
+      "en": "Third Sunday of the Resurrection",
+      "ar": "الأحد الثالث من زمن القيامة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=9"
+    },
+    {
+      "date": "2026-04-26",
+      "key": "resurrection-4",
+      "en": "Fourth Sunday of the Resurrection",
+      "ar": "الأحد الرابع من زمن القيامة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=9"
+    },
+    {
+      "date": "2026-05-03",
+      "key": "resurrection-5",
+      "en": "Fifth Sunday of the Resurrection",
+      "ar": "الأحد الخامس من زمن القيامة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=9"
+    },
+    {
+      "date": "2026-05-10",
+      "key": "resurrection-6",
+      "en": "Sixth Sunday of the Resurrection",
+      "ar": "الأحد السادس من زمن القيامة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=9"
+    },
+    {
+      "date": "2026-05-14",
+      "key": "ascension",
+      "en": "Ascension of the Lord",
+      "ar": "عيد صعود الربّ إلى السماء",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2026-05-17",
+      "key": "resurrection-7",
+      "en": "Seventh Sunday of the Resurrection",
+      "ar": "الأحد السابع من زمن القيامة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=10"
+    },
+    {
+      "date": "2026-05-24",
+      "key": "pentecost-1",
+      "en": "Pentecost Sunday",
+      "ar": "أحد العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=10"
+    },
+    {
+      "date": "2026-05-31",
+      "key": "pentecost-2",
+      "en": "Trinity Sunday",
+      "ar": "أحد الثالوث الأقدس",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=10"
+    },
+    {
+      "date": "2026-06-07",
+      "key": "pentecost-3",
+      "en": "Third Sunday of Pentecost",
+      "ar": "الأحد الثالث من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=10"
+    },
+    {
+      "date": "2026-06-14",
+      "key": "pentecost-4",
+      "en": "Fourth Sunday of Pentecost",
+      "ar": "الأحد الرابع من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=11"
+    },
+    {
+      "date": "2026-06-21",
+      "key": "pentecost-5",
+      "en": "Fifth Sunday of Pentecost",
+      "ar": "الأحد الخامس من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=11"
+    },
+    {
+      "date": "2026-06-28",
+      "key": "pentecost-6",
+      "en": "Sixth Sunday of Pentecost",
+      "ar": "الأحد السادس من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=11"
+    },
+    {
+      "date": "2026-07-05",
+      "key": "pentecost-7",
+      "en": "Seventh Sunday of Pentecost",
+      "ar": "الأحد السابع من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=11"
+    },
+    {
+      "date": "2026-07-12",
+      "key": "pentecost-8",
+      "en": "Eighth Sunday of Pentecost",
+      "ar": "الأحد الثامن من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=12"
+    },
+    {
+      "date": "2026-07-19",
+      "key": "pentecost-9",
+      "en": "Ninth Sunday of Pentecost",
+      "ar": "الأحد التاسع من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=12"
+    },
+    {
+      "date": "2026-07-26",
+      "key": "pentecost-10",
+      "en": "Tenth Sunday of Pentecost",
+      "ar": "الأحد العاشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=12"
+    },
+    {
+      "date": "2026-08-02",
+      "key": "pentecost-11",
+      "en": "Eleventh Sunday of Pentecost",
+      "ar": "الأحد الحادي عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=12"
+    },
+    {
+      "date": "2026-08-06",
+      "key": "transfiguration",
+      "en": "Transfiguration of the Lord",
+      "ar": "عيد تجلّي الربّ",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2026-08-09",
+      "key": "pentecost-12",
+      "en": "Twelfth Sunday of Pentecost",
+      "ar": "الأحد الثاني عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=13"
+    },
+    {
+      "date": "2026-08-15",
+      "key": "assumption",
+      "en": "Assumption of the Virgin Mary",
+      "ar": "عيد انتقال العذراء",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2026-08-16",
+      "key": "pentecost-13",
+      "en": "Thirteenth Sunday of Pentecost",
+      "ar": "الأحد الثالث عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=13"
+    },
+    {
+      "date": "2026-08-23",
+      "key": "pentecost-14",
+      "en": "Fourteenth Sunday of Pentecost",
+      "ar": "الأحد الرابع عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=13"
+    },
+    {
+      "date": "2026-08-30",
+      "key": "pentecost-15",
+      "en": "Fifteenth Sunday of Pentecost",
+      "ar": "الأحد الخامس عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=13"
+    },
+    {
+      "date": "2026-09-06",
+      "key": "pentecost-16",
+      "en": "Sixteenth Sunday of Pentecost",
+      "ar": "الأحد السادس عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=14"
+    },
+    {
+      "date": "2026-09-13",
+      "key": "pentecost-17",
+      "en": "Seventeenth Sunday of Pentecost",
+      "ar": "الأحد السابع عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=14"
+    },
+    {
+      "date": "2026-09-14",
+      "key": "holy-cross",
+      "en": "Exaltation of the Holy Cross",
+      "ar": "عيد ارتفاع الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf"
+    },
+    {
+      "date": "2026-09-20",
+      "key": "cross-1",
+      "en": "First Sunday after Holy Cross",
+      "ar": "الأحد الأوّل بعد عيد الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=14"
+    },
+    {
+      "date": "2026-09-27",
+      "key": "cross-2",
+      "en": "Second Sunday after Holy Cross",
+      "ar": "الأحد الثاني بعد عيد الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=14"
+    },
+    {
+      "date": "2026-10-04",
+      "key": "cross-3",
+      "en": "Third Sunday after Holy Cross",
+      "ar": "الأحد الثالث بعد عيد الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=15"
+    },
+    {
+      "date": "2026-10-11",
+      "key": "cross-4",
+      "en": "Fourth Sunday after Holy Cross",
+      "ar": "الأحد الرابع بعد عيد الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=15"
+    },
+    {
+      "date": "2026-10-18",
+      "key": "cross-5",
+      "en": "Fifth Sunday after Holy Cross",
+      "ar": "الأحد الخامس بعد عيد الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=15"
+    },
+    {
+      "date": "2026-10-25",
+      "key": "cross-6",
+      "en": "Sixth Sunday after Holy Cross",
+      "ar": "الأحد السادس بعد عيد الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/01/Calendrier-Liturgique-2025-2026-Version-2.pdf#page=15"
+    },
+    {
+      "date": "2026-11-01",
+      "key": "consecration",
+      "en": "Sunday of the Consecration of the Church",
+      "ar": "أحد تقديس البيعة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=3"
+    },
+    {
+      "date": "2026-11-08",
+      "key": "renewal",
+      "en": "Sunday of the Renewal of the Church",
+      "ar": "أحد تجديد البيعة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=3"
+    },
+    {
+      "date": "2026-11-15",
+      "key": "zechariah",
+      "en": "Sunday of the Announcement to Zechariah",
+      "ar": "أحد بشارة زكريا",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=3"
+    },
+    {
+      "date": "2026-11-22",
+      "key": "annunciation-mary",
+      "en": "Sunday of the Annunciation to Mary",
+      "ar": "أحد بشارة مريم العذراء",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=3"
+    },
+    {
+      "date": "2026-11-29",
+      "key": "visitation",
+      "en": "Sunday of the Visitation",
+      "ar": "أحد زيارة مريم العذراء",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=4"
+    },
+    {
+      "date": "2026-12-06",
+      "key": "birth-john",
+      "en": "Sunday of the Birth of John the Baptist",
+      "ar": "أحد مولد يوحنا المعمدان",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=4"
+    },
+    {
+      "date": "2026-12-13",
+      "key": "joseph",
+      "en": "Sunday of the Revelation to Joseph",
+      "ar": "أحد البيان ليوسف",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=4"
+    },
+    {
+      "date": "2026-12-20",
+      "key": "genealogy",
+      "en": "Genealogy Sunday",
+      "ar": "أحد النسبة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=4"
+    },
+    {
+      "date": "2026-12-25",
+      "key": "nativity",
+      "en": "Nativity of the Lord",
+      "ar": "عيد الميلاد المجيد",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf"
+    },
+    {
+      "date": "2026-12-27",
+      "key": "incarnate-word",
+      "en": "Sunday of the Incarnate Word",
+      "ar": "أحد الكلمة المتجسّد",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=5"
+    },
+    {
+      "date": "2027-01-01",
+      "key": "circumcision",
+      "en": "Circumcision of the Lord",
+      "ar": "عيد ختانة الربّ يسوع",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf"
+    },
+    {
+      "date": "2027-01-03",
+      "key": "finding-temple",
+      "en": "Sunday of the Finding of the Lord in the Temple",
+      "ar": "أحد وجود الربّ في الهيكل",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=5"
+    },
+    {
+      "date": "2027-01-06",
+      "key": "epiphany",
+      "en": "Epiphany of the Lord",
+      "ar": "عيد الدنح",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf"
+    },
+    {
+      "date": "2027-01-10",
+      "key": "epiphany-1",
+      "en": "First Sunday after Epiphany",
+      "ar": "الأحد الأوّل بعد الدنح",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=5"
+    },
+    {
+      "date": "2027-01-17",
+      "key": "priests",
+      "en": "Sunday of the Deceased Priests",
+      "ar": "أحد الكهنة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=5"
+    },
+    {
+      "date": "2027-01-24",
+      "key": "righteous",
+      "en": "Sunday of the Righteous and Just",
+      "ar": "أحد الأبرار والصدّيقين",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=6"
+    },
+    {
+      "date": "2027-01-31",
+      "key": "departed",
+      "en": "Sunday of the Faithful Departed",
+      "ar": "أحد الموتى المؤمنين",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=6"
+    },
+    {
+      "date": "2027-02-02",
+      "key": "presentation",
+      "en": "Presentation of the Lord in the Temple",
+      "ar": "عيد دخول الربّ إلى الهيكل",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf"
+    },
+    {
+      "date": "2027-02-07",
+      "key": "cana",
+      "en": "Cana Sunday",
+      "ar": "أحد آية قانا الجليل",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=6"
+    },
+    {
+      "date": "2027-02-09",
+      "key": "saint-maron",
+      "en": "Saint Maron",
+      "ar": "عيد مار مارون",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf"
+    },
+    {
+      "date": "2027-02-14",
+      "key": "leper",
+      "en": "Sunday of the Healing of the Leper",
+      "ar": "أحد شفاء الأبرص",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=6"
+    },
+    {
+      "date": "2027-02-21",
+      "key": "hemorrhaging-woman",
+      "en": "Sunday of the Healing of the Hemorrhaging Woman",
+      "ar": "أحد شفاء المنزوفة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=7"
+    },
+    {
+      "date": "2027-02-28",
+      "key": "prodigal-son",
+      "en": "Sunday of the Prodigal Son",
+      "ar": "أحد مثل الابن الشاطر",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=7"
+    },
+    {
+      "date": "2027-03-07",
+      "key": "paralytic",
+      "en": "Sunday of the Healing of the Paralytic",
+      "ar": "أحد شفاء المخلّع",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=7"
+    },
+    {
+      "date": "2027-03-14",
+      "key": "blind-man",
+      "en": "Sunday of the Healing of the Blind Man",
+      "ar": "أحد شفاء الأعمى",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=7"
+    },
+    {
+      "date": "2027-03-19",
+      "key": "saint-joseph",
+      "en": "Saint Joseph",
+      "ar": "عيد مار يوسف البتول",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf"
+    },
+    {
+      "date": "2027-03-21",
+      "key": "palm",
+      "en": "Hosanna Sunday",
+      "ar": "أحد الشعانين",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=8"
+    },
+    {
+      "date": "2027-03-25",
+      "key": "holy-thursday",
+      "en": "Thursday of the Mysteries",
+      "ar": "خميس الأسرار",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf"
+    },
+    {
+      "date": "2027-03-26",
+      "key": "good-friday",
+      "en": "Great Friday of the Crucifixion",
+      "ar": "الجمعة العظيمة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf"
+    },
+    {
+      "date": "2027-03-27",
+      "key": "holy-saturday",
+      "en": "Saturday of the Light",
+      "ar": "سبت النور",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf"
+    },
+    {
+      "date": "2027-03-28",
+      "key": "easter",
+      "en": "Resurrection Sunday",
+      "ar": "أحد القيامة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=8"
+    },
+    {
+      "date": "2027-04-04",
+      "key": "new-sunday",
+      "en": "New Sunday",
+      "ar": "الأحد الجديد",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=8"
+    },
+    {
+      "date": "2027-04-11",
+      "key": "resurrection-3",
+      "en": "Third Sunday of the Resurrection",
+      "ar": "الأحد الثالث من زمن القيامة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=8"
+    },
+    {
+      "date": "2027-04-18",
+      "key": "resurrection-4",
+      "en": "Fourth Sunday of the Resurrection",
+      "ar": "الأحد الرابع من زمن القيامة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=9"
+    },
+    {
+      "date": "2027-04-25",
+      "key": "resurrection-5",
+      "en": "Fifth Sunday of the Resurrection",
+      "ar": "الأحد الخامس من زمن القيامة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=9"
+    },
+    {
+      "date": "2027-05-02",
+      "key": "resurrection-6",
+      "en": "Sixth Sunday of the Resurrection",
+      "ar": "الأحد السادس من زمن القيامة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=9"
+    },
+    {
+      "date": "2027-05-06",
+      "key": "ascension",
+      "en": "Ascension of the Lord",
+      "ar": "عيد صعود الربّ إلى السماء",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf"
+    },
+    {
+      "date": "2027-05-09",
+      "key": "resurrection-7",
+      "en": "Seventh Sunday of the Resurrection",
+      "ar": "الأحد السابع من زمن القيامة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=9"
+    },
+    {
+      "date": "2027-05-16",
+      "key": "pentecost-1",
+      "en": "Pentecost Sunday",
+      "ar": "أحد العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=10"
+    },
+    {
+      "date": "2027-05-23",
+      "key": "pentecost-2",
+      "en": "Trinity Sunday",
+      "ar": "أحد الثالوث الأقدس",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=10"
+    },
+    {
+      "date": "2027-05-30",
+      "key": "pentecost-3",
+      "en": "Third Sunday of Pentecost",
+      "ar": "الأحد الثالث من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=10"
+    },
+    {
+      "date": "2027-06-06",
+      "key": "pentecost-4",
+      "en": "Fourth Sunday of Pentecost",
+      "ar": "الأحد الرابع من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=10"
+    },
+    {
+      "date": "2027-06-13",
+      "key": "pentecost-5",
+      "en": "Fifth Sunday of Pentecost",
+      "ar": "الأحد الخامس من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=11"
+    },
+    {
+      "date": "2027-06-20",
+      "key": "pentecost-6",
+      "en": "Sixth Sunday of Pentecost",
+      "ar": "الأحد السادس من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=11"
+    },
+    {
+      "date": "2027-06-27",
+      "key": "pentecost-7",
+      "en": "Seventh Sunday of Pentecost",
+      "ar": "الأحد السابع من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=11"
+    },
+    {
+      "date": "2027-07-04",
+      "key": "pentecost-8",
+      "en": "Eighth Sunday of Pentecost",
+      "ar": "الأحد الثامن من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=11"
+    },
+    {
+      "date": "2027-07-11",
+      "key": "pentecost-9",
+      "en": "Ninth Sunday of Pentecost",
+      "ar": "الأحد التاسع من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=12"
+    },
+    {
+      "date": "2027-07-18",
+      "key": "pentecost-10",
+      "en": "Tenth Sunday of Pentecost",
+      "ar": "الأحد العاشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=12"
+    },
+    {
+      "date": "2027-07-25",
+      "key": "pentecost-11",
+      "en": "Eleventh Sunday of Pentecost",
+      "ar": "الأحد الحادي عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=12"
+    },
+    {
+      "date": "2027-08-01",
+      "key": "pentecost-12",
+      "en": "Twelfth Sunday of Pentecost",
+      "ar": "الأحد الثاني عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=12"
+    },
+    {
+      "date": "2027-08-06",
+      "key": "transfiguration",
+      "en": "Transfiguration of the Lord",
+      "ar": "عيد تجلّي الربّ",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf"
+    },
+    {
+      "date": "2027-08-08",
+      "key": "pentecost-13",
+      "en": "Thirteenth Sunday of Pentecost",
+      "ar": "الأحد الثالث عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=13"
+    },
+    {
+      "date": "2027-08-15",
+      "key": "pentecost-14-assumption",
+      "en": "Assumption of the Virgin Mary — Fourteenth Sunday of Pentecost",
+      "ar": "عيد انتقال العذراء — الأحد الرابع عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=13"
+    },
+    {
+      "date": "2027-08-22",
+      "key": "pentecost-15",
+      "en": "Fifteenth Sunday of Pentecost",
+      "ar": "الأحد الخامس عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=13"
+    },
+    {
+      "date": "2027-08-29",
+      "key": "pentecost-16",
+      "en": "Sixteenth Sunday of Pentecost",
+      "ar": "الأحد السادس عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=13"
+    },
+    {
+      "date": "2027-09-05",
+      "key": "pentecost-17",
+      "en": "Seventeenth Sunday of Pentecost",
+      "ar": "الأحد السابع عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=14"
+    },
+    {
+      "date": "2027-09-12",
+      "key": "pentecost-18",
+      "en": "Eighteenth Sunday of Pentecost",
+      "ar": "الأحد الثامن عشر من زمن العنصرة",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=14"
+    },
+    {
+      "date": "2027-09-14",
+      "key": "holy-cross",
+      "en": "Exaltation of the Holy Cross",
+      "ar": "عيد ارتفاع الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf"
+    },
+    {
+      "date": "2027-09-19",
+      "key": "cross-1",
+      "en": "First Sunday after Holy Cross",
+      "ar": "الأحد الأوّل بعد عيد الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=14"
+    },
+    {
+      "date": "2027-09-26",
+      "key": "cross-2",
+      "en": "Second Sunday after Holy Cross",
+      "ar": "الأحد الثاني بعد عيد الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=14"
+    },
+    {
+      "date": "2027-10-03",
+      "key": "cross-3",
+      "en": "Third Sunday after Holy Cross",
+      "ar": "الأحد الثالث بعد عيد الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=15"
+    },
+    {
+      "date": "2027-10-10",
+      "key": "cross-4",
+      "en": "Fourth Sunday after Holy Cross",
+      "ar": "الأحد الرابع بعد عيد الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=15"
+    },
+    {
+      "date": "2027-10-17",
+      "key": "cross-5",
+      "en": "Fifth Sunday after Holy Cross",
+      "ar": "الأحد الخامس بعد عيد الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=15"
+    },
+    {
+      "date": "2027-10-24",
+      "key": "cross-6",
+      "en": "Sixth Sunday after Holy Cross",
+      "ar": "الأحد السادس بعد عيد الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=15"
+    },
+    {
+      "date": "2027-10-31",
+      "key": "cross-7",
+      "en": "Seventh Sunday after Holy Cross",
+      "ar": "الأحد السابع بعد عيد الصليب",
+      "source_url": "https://maronitearchdiocesebeirut.org/wp-content/uploads/2026/10/Calendrier-Liturgique-Version-2026-2027.pdf#page=16"
+    }
+  ]
+}

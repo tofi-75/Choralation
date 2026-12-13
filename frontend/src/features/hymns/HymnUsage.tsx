@@ -1,3 +1,6 @@
+import { choirName } from '../../i18n/choirs';
+import { massTitle } from '../../i18n/masses';
+import { formatDay } from '../../i18n/dates';
 import { useLocale } from '../../i18n/useLocale';
 import { t, message } from '../../i18n/core';
 import { categoryName } from '../../i18n/categories';
@@ -31,7 +34,7 @@ export function HymnUsage({ id }: { id: number }) {
   return (
     <section className="detail-section" aria-label={t('Hymn usage history')}>
       <h2>
-        {t('Usage in')} {active.name}
+        {t('Usage in')} <bdi>{choirName(active)}</bdi>
       </h2>
       <p className="tiny muted">
         {t(
@@ -60,10 +63,10 @@ export function HymnUsage({ id }: { id: number }) {
             {history.data.results.map((row) => (
               <li key={row.selection_id}>
                 <Link to={`/masses/${row.mass.id}`} dir="auto">
-                  {row.mass.title}
+                  {massTitle(row.mass)}
                 </Link>
                 <p className="tiny muted">
-                  {row.mass.date} · {categoryName(row.placement)}
+                  {formatDay(row.mass.date)} · {categoryName(row.placement)}
                   {!row.placement.is_active && t(' (inactive)')} {t('· Hymn')} {row.position + 1}
                 </p>
                 {row.notes && (

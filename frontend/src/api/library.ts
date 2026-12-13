@@ -50,6 +50,7 @@ export const hymnSchema = z.object({
     .object({
       choir_id: z.number().nullable(),
       choir_name: z.string().nullable(),
+      choir_name_ar: z.string().nullable().optional(),
       submitted_by: z.string().nullable(),
       note: z.string(),
       can_review: z.boolean(),

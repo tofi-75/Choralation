@@ -77,7 +77,7 @@ test('Admin reviews Choirmaster requests and an approved user can plan their own
     const otherChoirId = await initialChoirId(admin);
     await admin.goto('/settings');
     const tab = admin.getByRole('link', { name: /^Choirmaster requests/ });
-    await expect(tab).toHaveText('Choirmaster requests (1)');
+    await expect(tab.locator('.choir-badge')).toHaveText('1');
     await tab.click();
 
     async function review(action: 'Decline' | 'Approve') {
@@ -108,7 +108,7 @@ test('Admin reviews Choirmaster requests and an approved user can plan their own
     expect((await page.request.get(`/api/v1/choirs/${otherChoirId}/`)).status()).toBe(404);
     const choirName = `Choirmaster choir ${info.project.name}`;
     await page.getByRole('link', { name: 'Create choir', exact: true }).click();
-    await page.getByRole('textbox', { name: /Choir name/ }).fill(choirName);
+    await page.getByRole('textbox', { name: /Latin name/ }).fill(choirName);
     await page.getByRole('button', { name: 'Create choir', exact: true }).click();
     await page.getByRole('button', { name: 'Close notification', exact: true }).click();
     await expect(page.getByRole('heading', { name: choirName, exact: true })).toBeVisible();

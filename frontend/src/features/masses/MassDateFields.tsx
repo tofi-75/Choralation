@@ -1,10 +1,12 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { formatDay } from '../../i18n/dates';
 import { useLocale } from '../../i18n/useLocale';
 import { t } from '../../i18n/core';
 import { categoryName } from '../../i18n/categories';
 /** Apply date and suggested season together; stale requests cannot replace a newer choice.
  * Existing plans are untouched on mount. New drafts request their initial Sunday.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import type { Category } from '../../api/library';
 import { fetchCalendar } from './calendar';
@@ -26,8 +28,10 @@ export function MassDateFields({
   onChange: (date: string, season: number | null) => void;
   onPending: (pending: boolean) => void;
 }) {
-  useLocale();
+  const locale = useLocale();
   const { active } = useChoir();
+  const client = useQueryClient();
+  const dateDescription = useId();
   const [pendingDate, setPendingDate] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const sequence = useRef(0);
@@ -39,7 +43,11 @@ export function MassDateFields({
       onPending(true);
       setNotice('');
       try {
-        const result = await fetchCalendar(day, active?.id);
+        const result = await client.fetchQuery({
+          queryKey: ['calendar-suggestion', active?.id, day, locale],
+          queryFn: ({ signal }) => fetchCalendar(day, active?.id, signal),
+          staleTime: 60_000,
+        });
         if (token !== sequence.current) return;
         onChange(day, result.season_id);
         setNotice(
@@ -64,7 +72,7 @@ export function MassDateFields({
         }
       }
     },
-    [onChange, onPending, active?.id],
+    [onChange, onPending, active?.id, client, locale],
   );
   useEffect(() => {
     if (initialSuggestion && !initialRequested.current) {
@@ -88,6 +96,8 @@ export function MassDateFields({
             type="date"
             className="mass-date-control"
             name="date"
+            aria-label={t('Date')}
+            aria-describedby={dateDescription}
             required
             value={pendingDate ?? date}
             onChange={(event) => {
@@ -105,6 +115,11 @@ export function MassDateFields({
             <PlannerIcon name="calendar" />
           </span>
         </span>
+        {(pendingDate ?? date) && (
+          <span className="tiny" id={dateDescription}>
+            {formatDay(pendingDate ?? date)}
+          </span>
+        )}
       </label>
       <label className="field">
         {t('Liturgical season')}

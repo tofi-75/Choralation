@@ -155,6 +155,7 @@ class HymnReviewSerializer(StrictSerializer):
 class SubmissionInfoSerializer(serializers.Serializer):
     choir_id = serializers.IntegerField(allow_null=True)
     choir_name = serializers.CharField(allow_null=True)
+    choir_name_ar = serializers.CharField(allow_null=True)
     submitted_by = serializers.CharField(allow_null=True)
     note = serializers.CharField()
     can_review = serializers.BooleanField()
@@ -170,6 +171,7 @@ class HymnReadSerializer(serializers.ModelSerializer):
         return {
             "choir_id": instance.submitted_to_id,
             "choir_name": instance.submitted_to.name if instance.submitted_to_id else None,
+            "choir_name_ar": instance.submitted_to.name_ar if instance.submitted_to_id else None,
             "submitted_by": instance.created_by.username if instance.created_by_id else None,
             "note": instance.review_note,
             "can_review": instance.publication_status == "pending"

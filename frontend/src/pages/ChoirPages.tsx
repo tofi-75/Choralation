@@ -1,4 +1,5 @@
 import { useLocale } from '../i18n/useLocale';
+import { choirName, choirReferenceName } from '../i18n/choirs';
 import { t, message } from '../i18n/core';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -31,9 +32,27 @@ function ChoirFields({ choir }: { choir?: Choir }) {
   return (
     <>
       <label className="field">
-        {t('Choir name')}
+        {t('Latin name')}
         <span className="required-marker">*</span>
-        <input name="name" required maxLength={150} defaultValue={choir?.name} />
+        <input
+          name="name"
+          dir="ltr"
+          aria-label={t('Latin name')}
+          required
+          maxLength={150}
+          defaultValue={choir?.name}
+        />
+      </label>
+      <label className="field">
+        {t('Arabic name (optional)')}
+        <input
+          name="name_ar"
+          dir="rtl"
+          aria-label={t('Arabic name (optional)')}
+          maxLength={150}
+          defaultValue={choir?.name_ar}
+        />
+        <span className="tiny">{t('Leave blank to show the Latin name in Arabic.')}</span>
       </label>
       <label className="field">
         {t('Description')}
@@ -57,7 +76,8 @@ function ChoirFields({ choir }: { choir?: Choir }) {
 function choirValues(form: HTMLFormElement): ChoirInput {
   const f = new FormData(form);
   return {
-    name: String(f.get('name')),
+    name: String(f.get('name')).trim(),
+    name_ar: String(f.get('name_ar') ?? '').trim(),
     description: String(f.get('description')),
     is_public: f.has('is_public'),
     show_member_count: f.has('show_member_count'),
@@ -166,7 +186,11 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
             <span className="choir-badge">{t('Active choir')}</span>
           )}
           <h2 dir="auto">
-            {canJoin ? choir.name : <Link to={`/choirs/${choir.id}`}>{choir.name}</Link>}
+            {canJoin ? (
+              choirName(choir)
+            ) : (
+              <Link to={`/choirs/${choir.id}`}>{choirName(choir)}</Link>
+            )}
           </h2>
           <p className="muted preserve-lines" dir="auto">
             {choir.description}
@@ -269,7 +293,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                 list: t('Choirs'),
                 join: t('Join a choir'),
                 new: t('Create a choir'),
-                detail: saved?.name ?? t('Choir'),
+                detail: saved ? choirName(saved) : t('Choir'),
               }[mode]
             }
           </h1>
@@ -396,7 +420,8 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                   .map((a) => (
                     <li className="member-row" key={a.id}>
                       <span>
-                        {a.choir_name} <small className="muted">· {message(a.status)}</small>
+                        {choirReferenceName(a)}{' '}
+                        <small className="muted">· {message(a.status)}</small>
                       </span>
                       {a.status === 'pending' && (
                         <button
@@ -420,7 +445,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                       ?.filter((a) => a.status !== 'pending')
                       .map((a) => (
                         <li className="member-row" key={a.id}>
-                          <span>{a.choir_name}</span>
+                          <span>{choirReferenceName(a)}</span>
                           <span className="choir-badge">{message(a.status)}</span>
                         </li>
                       ))}
@@ -479,7 +504,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                   setSearch(e.target.value);
                   setDirectoryPage(1);
                 }}
-                placeholder={t('Choir name')}
+                placeholder={t('Latin name')}
               />
             </label>
             {directory.isPending && <p role="status">{t('Loading public choirs…')}</p>}
@@ -633,7 +658,7 @@ export function ChoirPages({ mode }: { mode: 'list' | 'join' | 'new' | 'detail' 
                   <section className="form-section">
                     <h2>{t('Choir settings')}</h2>
                     <form
-                      key={`${saved.id}-${saved.name}-${saved.is_public}-${saved.show_member_count}`}
+                      key={`${saved.id}-${saved.name}-${saved.name_ar}-${saved.is_public}-${saved.show_member_count}`}
                       className="choir-editor"
                       onSubmit={(e) => {
                         e.preventDefault();

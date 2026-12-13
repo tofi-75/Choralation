@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 /** Day defaults and asynchronous calendar lookups must preserve deliberate newer choices. */
 import { StrictMode, useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
@@ -49,15 +50,25 @@ it('suggests the initial new-draft season under StrictMode but preserves saved p
   const fetcher = vi.fn(async () => Response.json(suggestion()));
   vi.stubGlobal('fetch', fetcher);
   const mounted = render(
-    <StrictMode>
-      <Fields initial />
-    </StrictMode>,
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <StrictMode>
+        <Fields initial />
+      </StrictMode>
+    </QueryClientProvider>,
   );
   await screen.findByText('Maronite · Holy Cross');
   expect(screen.getByLabelText('Liturgical season')).toHaveValue('7');
   mounted.unmount();
   fetcher.mockClear();
-  render(<Fields />);
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <Fields />
+    </QueryClientProvider>,
+  );
   expect(fetcher).not.toHaveBeenCalled();
 });
 it('ignores an older response after a manual season choice and shows a usable failure state', async () => {
@@ -71,7 +82,13 @@ it('ignores an older response after a manual season choice and shows a usable fa
         }),
     ),
   );
-  render(<Fields />);
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <Fields />
+    </QueryClientProvider>,
+  );
   const user = userEvent.setup();
   fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-10-18' } });
   await user.selectOptions(screen.getByLabelText('Liturgical season'), '8');

@@ -1,3 +1,4 @@
+import { massTitle } from '../i18n/masses';
 import { useLocale } from '../i18n/useLocale';
 import { t, formatDate } from '../i18n/core';
 import { categoryName } from '../i18n/categories';
@@ -132,7 +133,7 @@ export function MassViewPage() {
             {mass.status === 'draft' ? t('Saved draft') : t('Finalized Mass program')}
           </p>
           <h1 className="page-title" dir="auto">
-            {mass.title}
+            {massTitle(mass)}
           </h1>
           <p className="tiny muted">
             <time dateTime={mass.date}>{date}</time> ·{' '}

@@ -43,7 +43,10 @@ test('Mass lists: chronological saved programs, separate archive and drafts, fil
   await page.goto(`/masses?q=${encodeURIComponent(prefix)}`);
   await expect(page.locator('.mass-card')).toHaveCount(25);
   await expect(page.getByRole('region', { name: 'Archived', exact: true })).toHaveCount(0);
-  const dates = await page.locator('.mass-card .eyebrow').allTextContents();
+  const dates = await page
+    .locator('.mass-card .eyebrow time')
+    .evaluateAll((times) => times.map((time) => time.getAttribute('datetime')!));
+  expect(dates).toHaveLength(25);
   expect(dates).toEqual([...dates].sort());
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   const fromInput = page.getByLabel('From date');

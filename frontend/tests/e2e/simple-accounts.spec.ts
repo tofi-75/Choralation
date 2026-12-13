@@ -106,10 +106,28 @@ test('simple accounts register, email-login and change password without account 
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Masses', exact: true })).toBeVisible();
   await page.goto('/account');
+  await page.locator('.password-section > summary').click();
   await page.getByLabel('Current password', { exact: true }).fill(password);
   await page.getByLabel('New password', { exact: true }).fill(password + 'New');
   await page.getByLabel('Confirm new password', { exact: true }).fill(password + 'New');
-  await page.getByRole('button', { name: 'Update password' }).click();
+  let releasePassword!: () => void;
+  const passwordGate = new Promise<void>((resolve) => {
+    releasePassword = resolve;
+  });
+  await page.route('**/api/v1/auth/password/', async (route) => {
+    await passwordGate;
+    await route.continue();
+  });
+  const passwordRequest = page.waitForRequest(
+    (request) => request.url().endsWith('/api/v1/auth/password/') && request.method() === 'POST',
+  );
+  try {
+    await page.getByRole('button', { name: 'Update password' }).click();
+    await passwordRequest;
+    await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeDisabled();
+  } finally {
+    releasePassword();
+  }
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole('status')).toContainText('Password updated');
   expect(existsSync(folder) ? readdirSync(folder).length : 0).toBe(before);

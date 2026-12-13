@@ -14,6 +14,7 @@ from hymns.localization import category_label
 from hymns.models import LiturgicalSeason
 from hymns.selectors import validate_query
 from masses.calendar import FEED_URL, MARONITE_SEASONS, feed_title, local_season, title_season
+from masses.liturgical_titles import resolve_title
 
 
 class CalendarQuery(serializers.Serializer):
@@ -32,6 +33,10 @@ class CalendarSuggestion(serializers.Serializer):
     season_name = serializers.CharField()
     season_id = serializers.IntegerField(allow_null=True)
     day_title = serializers.CharField(allow_null=True)
+    observance_key = serializers.CharField()
+    title_en = serializers.CharField()
+    title_ar = serializers.CharField()
+    title_source_url = serializers.CharField()
     source = serializers.ChoiceField(choices=["evangelizo", "local", "override", "manual"])
     source_url = serializers.CharField(allow_blank=True)
 
@@ -58,11 +63,14 @@ class MaroniteCalendarView(APIView):
             if choir_id
             else None
         )
+        resolved = resolve_title(day, config.calendar if config else "maronite")
+        title_fields = {"title_en": resolved.pop("title"), **resolved}
         if override or (config and config.calendar == "manual"):
             season = override.season if override else None
             return Response(
                 {
                     "date": day,
+                    **title_fields,
                     "calendar": config.calendar if config else "maronite",
                     "season_slug": season.slug if season else "",
                     "season_name": category_label(season) if season else _("Manual selection"),
@@ -79,6 +87,7 @@ class MaroniteCalendarView(APIView):
         return Response(
             {
                 "date": day,
+                **title_fields,
                 "calendar": "maronite",
                 "season_slug": slug,
                 "season_name": category_label(season) if season else _(MARONITE_SEASONS[slug]),

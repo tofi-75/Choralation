@@ -58,7 +58,7 @@ test('Browser review: duplicate date, compact inline picker, HTTP random selecti
     .boundingBox())!;
   expect(dateBox.height).toBe(44);
   expect(seasonBox.height).toBe(dateBox.height);
-  await page.getByText('Title and notes (optional)', { exact: true }).click();
+  await page.getByText('Notes (optional)', { exact: true }).click();
   const titleBox = (await page.getByLabel('Title', { exact: true }).boundingBox())!;
   const notesBox = (await page.getByLabel('Notes', { exact: true }).boundingBox())!;
   expect(notesBox.y).toBeGreaterThanOrEqual(titleBox.y + titleBox.height);
@@ -74,7 +74,7 @@ test('Browser review: duplicate date, compact inline picker, HTTP random selecti
   await expect(page).toHaveURL(/\/masses\/\d+\/edit$/);
   const id = Number(page.url().split('/').at(-2));
   await expect(page.getByRole('region', { name: 'Confirmed Mass details' })).toContainText(
-    '2026-10-11 · Holy Cross',
+    'October 11, 2026 · Holy Cross',
   );
   await expect(page.getByLabel('Date', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Random hymns', exact: true }).click();

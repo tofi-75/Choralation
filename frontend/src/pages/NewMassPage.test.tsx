@@ -38,14 +38,14 @@ async function mount() {
     </QueryClientProvider>,
   );
   await waitFor(() => expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled());
-  fireEvent.click(screen.getByText('Title and notes (optional)'));
+  fireEvent.click(screen.getByText('Notes (optional)'));
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Choir Mass' } });
 }
 it('cancels a same-date creation and keeps inputs, then creates once after confirmation', async () => {
   await mount();
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
   const confirmation = await screen.findByRole('dialog', { name: 'Confirm action' });
-  expect(confirmation).toHaveTextContent('2 Mass plans already exist for 2026-10-11');
+  expect(confirmation).toHaveTextContent('2 Mass plans already exist for October 11, 2026');
   fireEvent.click(within(confirmation).getByRole('button', { name: 'Cancel' }));
   expect(fetchMasses).toHaveBeenCalledWith('from=2026-10-11&to=2026-10-11', 1);
   expect(createMass).not.toHaveBeenCalled();
@@ -59,6 +59,7 @@ it('cancels a same-date creation and keeps inputs, then creates once after confi
     {
       date: '2026-10-11',
       title: 'Choir Mass',
+      title_mode: 'custom',
       notes: null,
       liturgical_season_id: 1,
     },

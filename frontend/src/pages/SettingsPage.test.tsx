@@ -55,7 +55,7 @@ const calendar = {
   time_zones: ['Asia/Beirut', 'Pacific/Honolulu'],
   overrides: [],
 };
-function mount(path = '/settings') {
+function mount(path = '/settings?tab=classifications') {
   const router = createMemoryRouter(
     [
       { path: '/settings', element: <SettingsPage /> },
@@ -100,6 +100,7 @@ it('preserves edited text on a stale save and blocks deleting linked categories'
   expect(screen.getByRole('textbox', { name: /^Name/ })).toHaveValue('New traditional');
   await user.click(screen.getByRole('button', { name: 'Cancel' }));
   await user.click(await screen.findByRole('button', { name: 'Discard changes' }));
+  await user.click(screen.getByText('Traditional', { selector: 'summary .sr-only' }));
   await user.click(screen.getByRole('button', { name: 'Delete Traditional' }));
   expect(await screen.findByText(/This category has 2 links/)).toBeVisible();
   expect(screen.getByRole('button', { name: 'Confirm delete' })).toBeDisabled();
@@ -110,8 +111,9 @@ it('requires the complete unfiltered order and submits its original version snap
   mount();
   await screen.findByText('Traditional', { selector: 'strong' });
   await user.type(screen.getByRole('searchbox'), 'Traditional');
-  expect(screen.getByRole('button', { name: 'Move Traditional down' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Reorder' })).toBeDisabled();
   await user.clear(screen.getByRole('searchbox'));
+  await user.click(screen.getByRole('button', { name: 'Reorder' }));
   await user.click(screen.getByRole('button', { name: 'Move Traditional down' }));
   await user.click(screen.getByRole('button', { name: 'Save order' }));
   await waitFor(() =>
@@ -120,10 +122,10 @@ it('requires the complete unfiltered order and submits its original version snap
 });
 it('shows personal settings and hides shared classifications from ordinary users', async () => {
   mocks.role = 'Viewer';
-  mount();
-  expect(await screen.findByRole('combobox', { name: 'Default choir' })).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Account' })).toBeVisible();
-  expect(screen.queryByRole('link', { name: 'Classifications' })).toBeNull();
+  mount('/settings');
+  expect(await screen.findByRole('link', { name: /Preferences/ })).toBeVisible();
+  expect(screen.getByRole('link', { name: /Account & security/ })).toBeVisible();
+  expect(screen.queryByRole('link', { name: /Hymn categories/ })).toBeNull();
   expect(mocks.list).not.toHaveBeenCalled();
 });
 it('saves choir calendar versions and protects deliberate unsaved defaults', async () => {

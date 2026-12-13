@@ -1,4 +1,5 @@
 import { useLocale } from '../i18n/useLocale';
+import { choirName } from '../i18n/choirs';
 import { message, t } from '../i18n/core';
 /** Responsive protected shell exposes only implemented routes; mobile menu traps focus. */
 import * as Dialog from '@radix-ui/react-dialog';
@@ -115,7 +116,9 @@ export function AppShell() {
             aria-controls="desktop-navigation"
             onClick={() => setCollapsed(!collapsed)}
           >
-            <span aria-hidden="true">{collapsed ? '›' : '♪'}</span>
+            <span className={collapsed ? 'directional-chevron' : undefined} aria-hidden="true">
+              {collapsed ? '›' : '♪'}
+            </span>
           </button>
           <Link className="wordmark sidebar-brand-name" to="/dashboard">
             {t('Choralation')}
@@ -174,7 +177,7 @@ export function AppShell() {
               <option value="">{t('Choose a choir')}</option>
               {choir.choirs.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
+                  {choirName(c)}
                 </option>
               ))}
             </select>

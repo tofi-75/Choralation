@@ -12,6 +12,15 @@ class Mass(models.Model):
     choir = models.ForeignKey("choirs.Choir", on_delete=models.PROTECT, related_name="masses")
     date = models.DateField(db_index=True)
     title = models.CharField(max_length=255)
+    title_mode = models.CharField(
+        max_length=6,
+        choices=[("auto", "Automatic"), ("custom", "Custom")],
+        default="custom",
+        db_default="custom",
+    )
+    title_ar = models.CharField(max_length=255, blank=True, default="", db_default="")
+    observance_key = models.CharField(max_length=100, blank=True, default="", db_default="")
+    title_source_url = models.URLField(max_length=500, blank=True, default="", db_default="")
     liturgical_season = models.ForeignKey(
         "hymns.LiturgicalSeason",
         null=True,

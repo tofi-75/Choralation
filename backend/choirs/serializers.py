@@ -7,6 +7,7 @@ from choirs.models import Choir
 
 class ChoirWriteSerializer(StrictSerializer):
     name = serializers.CharField(max_length=150)
+    name_ar = serializers.CharField(max_length=150, required=False, allow_blank=True)
     description = serializers.CharField(max_length=2000, required=False, allow_blank=True)
     is_public = serializers.BooleanField(required=False)
     show_member_count = serializers.BooleanField(required=False)
@@ -24,6 +25,7 @@ class ChoirSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "name",
+            "name_ar",
             "description",
             "is_public",
             "show_member_count",
@@ -68,6 +70,7 @@ class ApplicationSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     choir_id = serializers.IntegerField()
     choir_name = serializers.CharField()
+    choir_name_ar = serializers.CharField()
     status = serializers.ChoiceField(choices=["pending", "approved", "declined", "cancelled"])
 
 
@@ -75,6 +78,7 @@ class PendingRequestSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     choir_id = serializers.IntegerField()
     choir_name = serializers.CharField()
+    choir_name_ar = serializers.CharField()
     username = serializers.CharField()
 
 

@@ -126,11 +126,9 @@ test('Settings combines Account and the saved default choir', async ({ page }, i
   const choir = await response.json();
   await page.goto('/account');
   await expect(page).toHaveURL(/\/settings\?tab=account$/);
-  await expect(page.getByRole('heading', { name: 'Account settings' })).toBeVisible();
-  await page
-    .getByRole('navigation', { name: 'Settings tabs' })
-    .getByRole('link', { name: 'Choir', exact: true })
-    .click();
+  await expect(page.getByRole('heading', { name: 'Account & security' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to Settings' }).click();
+  await page.getByRole('link', { name: 'Preferences', exact: true }).click();
   await page.getByRole('combobox', { name: 'Default choir' }).selectOption(String(choir.id));
   await page.getByRole('button', { name: 'Save default choir' }).click();
   const feedback = page.getByRole('dialog', { name: 'Notification' });

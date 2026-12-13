@@ -1,3 +1,6 @@
+import { massTitle } from '../i18n/masses';
+import { MassTitleField } from '../features/masses/MassTitleField';
+import { formatDay } from '../i18n/dates';
 import { useLocale } from '../i18n/useLocale';
 import { t, message } from '../i18n/core';
 import { categoryName } from '../i18n/categories';
@@ -386,7 +389,11 @@ function Planner({
               {message(initial.status)} {t('Mass program')}
             </p>
             <h1 className="page-title" dir="auto">
-              {draft.metadata.title || initial.title}
+              {draft.metadata.title_mode === 'auto'
+                ? state.titleDisplay.date === draft.metadata.date
+                  ? massTitle(state.titleDisplay)
+                  : t('Automatic liturgical title')
+                : draft.metadata.title || initial.title}
             </h1>
             <p className="muted">
               {filled} {t('of')} {activePlacements.length} {t('placements filled ·')}{' '}
@@ -438,7 +445,7 @@ function Planner({
               {t('Saved version · revision')} {server.revision}
             </h2>
             <p dir="auto">
-              {server.title} · {server.date} ·{' '}
+              {massTitle(server)} · {formatDay(server.date)} ·{' '}
               {categoryName(server.liturgical_season) || t('No season selected')}
             </p>
             <p dir="auto">{server.notes}</p>
@@ -487,7 +494,7 @@ function Planner({
         {!detailsStep && (
           <section className="mass-details-summary" aria-label={t('Confirmed Mass details')}>
             <p>
-              {draft.metadata.date} ·{' '}
+              {formatDay(draft.metadata.date)} ·{' '}
               {categoryName(
                 categories['liturgical-seasons'].find(
                   (row) => row.id === draft.metadata.liturgical_season_id,
@@ -522,23 +529,18 @@ function Planner({
                 onChange={changeDate}
                 onPending={setCalendarPending}
               />
+              <MassTitleField
+                savedTitle={state.titleDisplay}
+                date={draft.metadata.date}
+                title={draft.metadata.title}
+                mode={draft.metadata.title_mode ?? 'custom'}
+                onChange={(title, title_mode) =>
+                  update({ ...draft, metadata: { ...draft.metadata, title, title_mode } })
+                }
+              />
               <details className="optional-details planner-details">
-                <summary>{t('Title and Mass notes')}</summary>
+                <summary>{t('Mass notes')}</summary>
                 <div className="form-grid mass-notes-grid">
-                  <label className="field">
-                    {t('Title')}
-                    <input
-                      maxLength={255}
-                      dir="auto"
-                      value={draft.metadata.title ?? ''}
-                      onChange={(event) =>
-                        update({
-                          ...draft,
-                          metadata: { ...draft.metadata, title: event.target.value },
-                        })
-                      }
-                    />
-                  </label>
                   <label className="field">
                     {t('Mass notes')}
                     <textarea

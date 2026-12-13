@@ -13,8 +13,10 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import APIException, ValidationError
 
 from choirs.access import require_choir
+from choirs.calendar_settings import config_for
 from hymns.models import Hymn, LiturgicalSeason, MassPlacement
 from hymns.services import locked_record
+from masses.liturgical_titles import resolve_title
 from masses.models import Mass, MassHymnSelection
 
 
@@ -90,11 +92,31 @@ def save_mass(data: dict, actor, pk: int | None = None, expected: str | None = N
     values = dict(data)
     if pk is not None and "choir_id" in values:
         raise ValidationError({"choir": [_("A Mass cannot be transferred between choirs.")]})
-    if pk is None or "title" in values:
-        values["title"] = (
-            values.get("title")
-            or f"Sunday Mass — {values.get('date', mass.date).strftime('%B %d, %Y')}"
-        )
+    supplied = values.get("title")
+    mode = values.get("title_mode")
+    if mode is None:
+        if pk is None or ("title" in values and not supplied):
+            mode = "auto" if not supplied else "custom"
+        elif "title" in values and supplied != mass.title:
+            mode = "custom"
+        else:
+            mode = mass.title_mode
+    values["title_mode"] = mode
+    if mode == "auto":
+        if pk is None or mass.title_mode != "auto" or values.get("date", mass.date) != mass.date:
+            config = config_for(mass.choir_id)
+            values.update(
+                resolve_title(
+                    values.get("date", mass.date), config.calendar if config else "maronite"
+                )
+            )
+        else:
+            # Autosave clients may echo the canonical title while editing other fields.
+            values.pop("title", None)
+    else:
+        if not (supplied if "title" in values else mass.title):
+            raise ValidationError({"title": [_("Enter a custom title.")]})
+        values.update(title_ar="", observance_key="", title_source_url="")
     changed = any(getattr(mass, field) != value for field, value in values.items())
     for field, value in values.items():
         setattr(mass, field, value)

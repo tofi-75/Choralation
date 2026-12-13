@@ -1,3 +1,5 @@
+import { massTitle } from '../i18n/masses';
+import { formatDay } from '../i18n/dates';
 import { useLocale } from '../i18n/useLocale';
 import { t, message } from '../i18n/core';
 import { categoryName } from '../i18n/categories';
@@ -84,7 +86,7 @@ export function MassHistoryPage() {
             {history.data.results.map((mass) => (
               <article className="mass-card history-card" key={mass.id}>
                 <p className="tiny muted">
-                  {mass.date} · {message(mass.status)}
+                  {formatDay(mass.date)} · {message(mass.status)}
                   {mass.status === 'finalized' &&
                     (mass.date > today
                       ? t(' · Scheduled')
@@ -94,7 +96,7 @@ export function MassHistoryPage() {
                 </p>
                 <h2>
                   <Link to={`/masses/${mass.id}`} dir="auto">
-                    {mass.title}
+                    {massTitle(mass)}
                   </Link>
                 </h2>
                 <p className="tiny">

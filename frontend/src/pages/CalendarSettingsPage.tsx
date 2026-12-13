@@ -1,4 +1,6 @@
+import { formatDay } from '../i18n/dates';
 import { useLocale } from '../i18n/useLocale';
+import { choirName } from '../i18n/choirs';
 import { t, message } from '../i18n/core';
 import { categoryName } from '../i18n/categories';
 import { useRef, useState } from 'react';
@@ -47,7 +49,7 @@ export function CalendarSettingsPage() {
   if (!choir.data || !query.data) return <p role="status">{t('Loading calendar settings…')}</p>;
   return (
     <>
-      <Link to={`/choirs/${id}`}>← {choir.data.name}</Link>
+      <Link to={`/choirs/${id}`}>← {choirName(choir.data)}</Link>
       <h1 className="page-title">{t('Choir calendar')}</h1>
       <p>
         {t(
@@ -188,7 +190,7 @@ function CalendarEditor({
             {data.overrides.map((row) => (
               <li className="settings-row" key={row.date}>
                 <div>
-                  <strong>{row.date}</strong>
+                  <strong>{formatDay(row.date)}</strong>
                   <p dir="auto">
                     {row.season_name}
                     {!row.is_active ? t(' (inactive; choose a season manually)') : ''}
@@ -201,7 +203,7 @@ function CalendarEditor({
                     onClick={async () => {
                       if (
                         await confirm(
-                          t('Remove the override for {{value0}}?', { value0: row.date }),
+                          t('Remove the override for {{value0}}?', { value0: formatDay(row.date) }),
                           t('Remove override'),
                         )
                       )

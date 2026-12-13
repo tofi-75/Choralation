@@ -20,12 +20,10 @@ test('Admin classification lifecycle, reference safety, keyboard order and stale
   test.setTimeout(120000);
   await login(page, 'admin');
   await page.goto('/settings');
-  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Hymn categories', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Hymn categories', exact: true })).toBeVisible();
   for (const label of ['Genres', 'Seasons', 'Mass sections', 'Languages', 'Tags']) {
-    await page
-      .getByRole('navigation', { name: 'Classification settings' })
-      .getByRole('button', { name: label, exact: true })
-      .click();
+    await page.getByRole('combobox', { name: 'Category type' }).selectOption({ label });
     const name = `QA ${label} ${suffix} ${info.project.name}`;
     await page.getByRole('button', { name: 'Add category', exact: true }).click();
     await page.getByRole('textbox', { name: /^Name/ }).fill(name);
@@ -45,6 +43,7 @@ test('Admin classification lifecycle, reference safety, keyboard order and stale
     await expect(
       row.getByRole('button', { name: `Edit ${name} renamed`, exact: true }),
     ).toBeFocused();
+    await page.getByRole('button', { name: 'Reorder', exact: true }).click();
     const move = row.getByRole('button', { name: /^Move .* down$/ });
     if (await move.isEnabled()) {
       await move.focus();
@@ -53,23 +52,25 @@ test('Admin classification lifecycle, reference safety, keyboard order and stale
       await page.getByRole('button', { name: 'Close notification', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Save order', exact: true })).toHaveCount(0);
     }
+    if (await page.getByRole('button', { name: 'Discard order changes' }).isVisible())
+      await page.getByRole('button', { name: 'Discard order changes' }).click();
+    await row.locator('summary').click();
     await row.getByRole('button', { name: /^Deactivate/ }).click();
     await page.getByRole('button', { name: 'Confirm deactivation', exact: true }).click();
     await page.getByRole('button', { name: 'Close notification', exact: true }).click();
     await expect(row.getByText('Inactive', { exact: true })).toBeVisible();
+    await row.locator('summary').click();
     await row.getByRole('button', { name: /^Activate/ }).click();
     await page.getByRole('button', { name: 'Confirm activation', exact: true }).click();
     await page.getByRole('button', { name: 'Close notification', exact: true }).click();
     await expect(row.getByText('Active', { exact: true })).toBeVisible();
+    await row.locator('summary').click();
     await row.getByRole('button', { name: /^Delete / }).click();
     await page.getByRole('button', { name: 'Confirm delete', exact: true }).click();
     await page.getByRole('button', { name: 'Close notification', exact: true }).click();
     await expect(row).toHaveCount(0);
   }
-  await page
-    .getByRole('navigation', { name: 'Classification settings' })
-    .getByRole('button', { name: 'Languages', exact: true })
-    .click();
+  await page.getByRole('combobox', { name: 'Category type' }).selectOption({ label: 'Languages' });
   const english = page
     .locator('.settings-row')
     .filter({ has: page.getByText('English', { exact: true }) });
@@ -89,6 +90,7 @@ test('Admin classification lifecycle, reference safety, keyboard order and stale
       })
     ).status(),
   ).toBe(201);
+  await english.locator('summary').click();
   await english.getByRole('button', { name: 'Delete English', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Confirm delete', exact: true })).toBeDisabled();
   await expect(page.getByText(/This category has .* links/)).toBeVisible();
@@ -148,7 +150,7 @@ test('choir calendar preview, overrides, version conflicts and read-only member 
     .selectOption({ label: 'Resurrection' });
   await page.getByRole('button', { name: 'Save date override', exact: true }).click();
   await page.getByRole('button', { name: 'Close notification', exact: true }).click();
-  await expect(page.locator('.settings-row').filter({ hasText: '2027-03-28' })).toBeVisible();
+  await expect(page.locator('.settings-row').filter({ hasText: 'March 28, 2027' })).toBeVisible();
   await page.getByLabel('Preview date', { exact: true }).fill('2027-03-28');
   await page.getByRole('button', { name: 'Preview suggestion', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Source: override' })).toContainText(

@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Count, F
+from django.db.models import Count, F, Q
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets
@@ -49,6 +49,7 @@ def summary(choir, user, *, outsider=False):
         **(calendar_context(zone) if zone else {}),
         "id": choir.pk,
         "name": choir.name,
+        "name_ar": choir.name_ar,
         "description": choir.description,
         "is_public": choir.is_public,
         "show_member_count": choir.show_member_count,
@@ -80,6 +81,7 @@ def summaries(rows, user, *, outsider=False):
             **(calendar_context(zones.get(c.pk, "Asia/Beirut")) if not outsider else {}),
             "id": c.pk,
             "name": c.name,
+            "name_ar": c.name_ar,
             "description": c.description,
             "is_public": c.is_public,
             "show_member_count": c.show_member_count,
@@ -152,7 +154,8 @@ class ChoirViewSet(viewsets.GenericViewSet):
     def directory(self, request):
         q = request.query_params.get("q", "").strip()[:150]
         rows = (
-            Choir.objects.filter(is_public=True, name__icontains=q)
+            Choir.objects.filter(is_public=True)
+            .filter(Q(name__icontains=q) | Q(name_ar__icontains=q))
             .annotate(total_members=Count("memberships"))
             .order_by("name", "id")
         )
@@ -188,6 +191,7 @@ class ChoirViewSet(viewsets.GenericViewSet):
                         "id": r.pk,
                         "choir_id": r.choir_id,
                         "choir_name": r.choir.name,
+                        "choir_name_ar": r.choir.name_ar,
                         "status": r.status,
                     }
                     for r in JoinRequest.objects.filter(user=request.user)
@@ -215,7 +219,11 @@ class ChoirViewSet(viewsets.GenericViewSet):
                 )
             )
         rows = rows.order_by("created_at", "id").values(
-            "id", "choir_id", choir_name=F("choir__name"), username=F("user__username")
+            "id",
+            "choir_id",
+            choir_name=F("choir__name"),
+            choir_name_ar=F("choir__name_ar"),
+            username=F("user__username"),
         )
         paginator = LibraryPagination()
         page = paginator.paginate_queryset(rows, request, view=self)

@@ -165,7 +165,7 @@ it('uses English fallbacks, Gregorian dates, canonical category fallbacks and mi
   expect(horizontalDirection(1)).toBe(-1);
   expect(horizontalDirection(-1)).toBe(1);
   expect(formatDate(new Date('2026-12-25T12:00:00Z'), { year: 'numeric', timeZone: 'UTC' })).toBe(
-    '2026',
+    '٢٠٢٦',
   );
   const builtin = { ...category, name: 'English', slug: 'english' };
   expect(categoryName(builtin)).toBe(ar.English);

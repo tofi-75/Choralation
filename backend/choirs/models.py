@@ -4,6 +4,7 @@ from django.db import models
 
 class Choir(models.Model):
     name = models.CharField(max_length=150)
+    name_ar = models.CharField(max_length=150, blank=True, default="", db_default="")
     description = models.TextField(blank=True, max_length=2000)
     is_public = models.BooleanField(default=False)
     show_member_count = models.BooleanField(default=True)

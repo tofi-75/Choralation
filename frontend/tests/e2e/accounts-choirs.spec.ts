@@ -63,7 +63,7 @@ test('private approval, scoped counts and code rotation', async ({ page, browser
     await expect(planner.getByRole('heading', { name: 'Masses', exact: true })).toBeVisible();
     await planner.goto('/choirs/new');
     const choirName = `e2e-${suffix}-private-${info.project.name}`;
-    await planner.getByRole('textbox', { name: /Choir name/ }).fill(choirName);
+    await planner.getByRole('textbox', { name: /Latin name/ }).fill(choirName);
     await planner.getByLabel('Show member count to people outside this choir').uncheck();
     await planner.getByRole('button', { name: 'Create choir', exact: true }).click();
     await dismissNotice(planner, 'Choir created.');

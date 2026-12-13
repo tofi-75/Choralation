@@ -1,3 +1,4 @@
+import { choirReferenceName } from '../../i18n/choirs';
 import { useLocale } from '../../i18n/useLocale';
 import { t } from '../../i18n/core';
 import { useQuery } from '@tanstack/react-query';
@@ -41,7 +42,8 @@ export function HymnReviewQueue({ choirId }: { choirId?: number }) {
               <strong dir="auto">{hymn.title}</strong>
               <br />
               <small>
-                {hymn.submission?.submitted_by} · {hymn.submission?.choir_name}
+                <bdi>{hymn.submission?.submitted_by}</bdi> ·{' '}
+                <bdi>{hymn.submission && choirReferenceName(hymn.submission)}</bdi>
               </small>
             </span>
             <Link className="button secondary" to={`/hymns/${hymn.id}`}>

@@ -7,6 +7,7 @@ export const choirSchema = z.object({
   default_mass_date: z.string().optional(),
   today: z.string().optional(),
   name: z.string(),
+  name_ar: z.string().optional(),
   description: z.string(),
   is_public: z.boolean(),
   show_member_count: z.boolean(),
@@ -16,6 +17,7 @@ export const choirSchema = z.object({
 export type Choir = z.infer<typeof choirSchema>;
 export type ChoirInput = {
   name: string;
+  name_ar?: string;
   description: string;
   is_public: boolean;
   show_member_count: boolean;
@@ -38,6 +40,7 @@ export const applicationSchema = z.object({
   id: z.number(),
   choir_id: z.number(),
   choir_name: z.string(),
+  choir_name_ar: z.string().optional(),
   status: z.string(),
 });
 export const fetchChoirs = () => request('/choirs/', z.array(choirSchema));
@@ -77,6 +80,7 @@ export const fetchPendingRequests = (page = 1) =>
           id: z.number(),
           choir_id: z.number(),
           choir_name: z.string(),
+          choir_name_ar: z.string().optional(),
           username: z.string(),
         }),
       ),

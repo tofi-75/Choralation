@@ -1,4 +1,5 @@
 import { useLocale } from '../../i18n/useLocale';
+import { choirName } from '../../i18n/choirs';
 import { t, message } from '../../i18n/core';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -61,7 +62,12 @@ export function HymnSubmissionPanel({ hymn }: { hymn: Hymn }) {
       </p>
       {hymn.submission?.choir_name && (
         <p>
-          {t('Submitted to')} {hymn.submission.choir_name}.
+          {t('Submitted to')}{' '}
+          {choirName({
+            name: hymn.submission.choir_name,
+            name_ar: hymn.submission.choir_name_ar ?? undefined,
+          })}
+          .
         </p>
       )}
       {hymn.submission?.note && (
@@ -84,7 +90,7 @@ export function HymnSubmissionPanel({ hymn }: { hymn: Hymn }) {
                 <option value="">{t('Choose a choir')}</option>
                 {choirs.map((row) => (
                   <option key={row.id} value={row.id}>
-                    {row.name}
+                    {choirName(row)}
                   </option>
                 ))}
               </select>

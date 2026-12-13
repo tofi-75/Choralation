@@ -60,7 +60,7 @@ def row(placement, hymn, position=0, **extra):
 def test_metadata_default_title_manual_season_non_sunday_and_noop(planning):
     api, users, season, _, _, mass = planning
     assert mass["status"] == "draft" and mass["revision"] == 1
-    assert mass["title"] == "Sunday Mass — October 07, 2026"
+    assert mass["title"] == "Mass" and mass["title_mode"] == "auto"
     assert mass["program"] == [] and mass["finalized_at"] is None
     assert mass["liturgical_season"]["id"] == season.pk
     changed = api.patch(
@@ -262,7 +262,7 @@ def test_list_filters_and_unknown_queries(planning):
                 "to": "2026-10-07",
                 "season": season.pk,
                 "status": "draft",
-                "q": "October",
+                "q": "Mass",
             },
         ).data["count"]
         == 1

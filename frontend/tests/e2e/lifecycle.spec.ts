@@ -60,10 +60,7 @@ test('Weekly workflow: create hymn, draft, finalize, usage/history, reopen and r
     .getByLabel('Date', { exact: true })
     .fill(info.project.name === 'desktop' ? '2097-10-11' : '2097-10-12');
   await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeEnabled();
-  await page
-    .locator('#create-mass')
-    .getByText('Title and notes (optional)', { exact: true })
-    .click();
+  await page.locator('#create-mass').getByText('Notes (optional)', { exact: true }).click();
   await page.locator('#create-mass').getByLabel('Title', { exact: true }).fill(plan);
   await continueMassCreation(page);
   await expect(page).toHaveURL(/\/masses\/\d+\/edit$/);
@@ -184,7 +181,10 @@ test('Stale finalization notice and background finalization preserve editor work
   const editor = await context.newPage();
   await editor.goto(`/masses/${mass.id}/edit`);
   await editor.getByRole('button', { name: '← Back to Mass details' }).click();
-  await editor.getByText('Title and Mass notes', { exact: true }).click();
+  await editor
+    .locator('summary')
+    .filter({ hasText: /^Mass notes$/ })
+    .click();
   // Keep an unconfirmed local edit. The remote finalize must not redirect it away.
   await editor.route(`**/masses/${mass.id}/`, async (route) => {
     if (route.request().method() === 'PATCH')

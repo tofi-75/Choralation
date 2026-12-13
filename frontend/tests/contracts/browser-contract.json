@@ -348,6 +348,15 @@
       ],
       "simple": true,
       "skip": null
+    },
+    {
+      "file": "settings-localization.spec.ts",
+      "title": "Settings home, bilingual choir names, Arabic dates and liturgical Mass titles",
+      "successors": [
+        "Settings home, bilingual choir names, Arabic dates and liturgical Mass titles"
+      ],
+      "simple": true,
+      "skip": null
     }
   ]
 }

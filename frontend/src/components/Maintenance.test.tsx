@@ -115,5 +115,7 @@ it('reports overdue backups and unresolved operations in Admin settings', async 
   mount(<OperationsPanel />);
   expect(await screen.findByText(/Backup is overdue/)).toBeVisible();
   expect(screen.getByText('release-reference')).toBeVisible();
+  expect(screen.getByText('previous-good')).not.toBeVisible();
+  fireEvent.click(screen.getByText('Backup', { selector: 'summary' }));
   expect(screen.getByText('previous-good')).toBeVisible();
 });

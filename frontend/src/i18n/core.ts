@@ -125,10 +125,10 @@ export function horizontalDirection(delta: -1 | 1): -1 | 1 {
   return locale === 'ar' ? (delta === 1 ? -1 : 1) : delta;
 }
 export function formatDate(value: Date, options: Intl.DateTimeFormatOptions = {}): string {
-  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-LB-u-ca-gregory-nu-latn' : 'en-US', {
+  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-LB-u-ca-gregory-nu-arab' : 'en-US', {
     ...options,
     calendar: 'gregory',
-    numberingSystem: 'latn',
+    numberingSystem: locale === 'ar' ? 'arab' : 'latn',
   }).format(value);
 }
 publish(anonymousPreference());

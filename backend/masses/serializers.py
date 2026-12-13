@@ -11,6 +11,7 @@ from masses.selectors import program_warnings
 class MassWriteSerializer(StrictSerializer):
     date = serializers.DateField()
     title = OptionalText(max_length=255)
+    title_mode = serializers.ChoiceField(choices=["auto", "custom"], required=False)
     liturgical_season_id = serializers.IntegerField(min_value=1, allow_null=True, required=False)
     notes = OptionalText()
 
@@ -71,6 +72,10 @@ class MassSummarySerializer(serializers.Serializer):
     choir_id = serializers.IntegerField()
     date = serializers.DateField()
     title = serializers.CharField()
+    title_mode = serializers.ChoiceField(choices=["auto", "custom"])
+    title_ar = serializers.CharField()
+    observance_key = serializers.CharField()
+    title_source_url = serializers.CharField()
     liturgical_season = CategoryReadSerializer(allow_null=True)
     notes = serializers.CharField(allow_null=True)
     status = serializers.ChoiceField(choices=["draft", "finalized"])
@@ -135,6 +140,8 @@ class UsageMassSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     date = serializers.DateField()
     title = serializers.CharField()
+    title_mode = serializers.ChoiceField(choices=["auto", "custom"])
+    title_ar = serializers.CharField()
     status = serializers.CharField()
 
 

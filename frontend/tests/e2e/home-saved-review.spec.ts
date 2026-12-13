@@ -117,7 +117,7 @@ test('Home and saved Mass actions: Ordinary Time, compact creation, phone confir
   await page
     .getByRole('combobox', { name: 'Liturgical season', exact: true })
     .selectOption(String(cross.id));
-  await page.getByText('Title and notes (optional)', { exact: true }).click();
+  await page.getByText('Notes (optional)', { exact: true }).click();
   await page.getByLabel('Title', { exact: true }).fill(prefix);
   await continueMassCreation(page);
   await expect(page).toHaveURL(/\/masses\/\d+\/edit$/);

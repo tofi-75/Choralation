@@ -12,13 +12,16 @@ const calendarSchema = z.object({
   season_name: z.string(),
   season_id: z.number().nullable(),
   day_title: z.string().nullable(),
+  title_en: z.string().optional(),
+  title_ar: z.string().optional(),
+  observance_key: z.string().optional(),
+  title_source_url: z.string().optional(),
   source: z.enum(['evangelizo', 'local', 'override', 'manual']),
   source_url: z.string(),
 });
-export function fetchCalendar(day: string, choirId?: number | null) {
-  return request(
-    `/calendar/suggestion/?date=${encodeURIComponent(day)}`,
-    calendarSchema,
-    choirHeaders(choirId),
-  );
+export function fetchCalendar(day: string, choirId?: number | null, signal?: AbortSignal) {
+  return request(`/calendar/suggestion/?date=${encodeURIComponent(day)}`, calendarSchema, {
+    ...choirHeaders(choirId),
+    signal,
+  });
 }

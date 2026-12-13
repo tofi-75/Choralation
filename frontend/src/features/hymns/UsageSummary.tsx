@@ -1,3 +1,5 @@
+import { choirName } from '../../i18n/choirs';
+import { formatDay } from '../../i18n/dates';
 import { useLocale } from '../../i18n/useLocale';
 import { t, formatDate } from '../../i18n/core';
 /** Global finalized selections include scheduled plans; dates use the team day. */
@@ -38,7 +40,7 @@ export function UsageSummary({
     return (
       <small
         className="usage-summary"
-        title={t('Usage in {{value0}}', { value0: active.name })}
+        title={t('Usage in {{value0}}', { value0: choirName(active) })}
         aria-label={`${t('{{count}} finalized selections', { count: hymn.usage_count })}. ${hymn.last_used_date ? usageDateLabel(hymn.last_used_date, active.today) : t('Never used')}`}
       >
         {hymn.last_used_date
@@ -56,15 +58,15 @@ export function UsageSummary({
     </span>
   );
   const date = hymn.last_used_date && (
-    <small className="muted" title={hymn.last_used_date}>
+    <small className="muted" title={formatDay(hymn.last_used_date)}>
       <time dateTime={hymn.last_used_date}>
         {usageDateLabel(hymn.last_used_date, active.today)}
       </time>{' '}
-      · {hymn.last_used_date}
+      · {formatDay(hymn.last_used_date)}
     </small>
   );
   return (
-    <span className="usage-summary" title={t('Usage in {{value0}}', { value0: active.name })}>
+    <span className="usage-summary" title={t('Usage in {{value0}}', { value0: choirName(active) })}>
       {dateFirst ? (
         <>
           {date}

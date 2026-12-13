@@ -25,6 +25,10 @@ const summarySchema = z.object({
   id: z.number(),
   date: z.string(),
   title: z.string(),
+  title_mode: z.enum(['auto', 'custom']).optional(),
+  title_ar: z.string().optional(),
+  observance_key: z.string().optional(),
+  title_source_url: z.string().optional(),
   liturgical_season: categorySchema.nullable(),
   notes: z.string().nullable(),
   status: z.enum(['draft', 'finalized']),
@@ -44,6 +48,7 @@ export type Mass = z.infer<typeof massSchema>;
 export type MassMetadata = {
   date: string;
   title: string | null;
+  title_mode?: 'auto' | 'custom';
   liturgical_season_id: number | null;
   notes: string | null;
 };
@@ -172,6 +177,10 @@ export function fetchHymnUsage(id: number, query: string, choirId?: number | nul
           mass: z.object({
             id: z.number(),
             title: z.string(),
+            title_mode: z.enum(['auto', 'custom']).optional(),
+            title_ar: z.string().optional(),
+            observance_key: z.string().optional(),
+            title_source_url: z.string().optional(),
             date: z.string(),
             status: z.literal('finalized'),
           }),

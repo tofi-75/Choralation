@@ -1,4 +1,5 @@
 import { useLocale } from '../../i18n/useLocale';
+import { choirReferenceName } from '../../i18n/choirs';
 import { t } from '../../i18n/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -45,7 +46,7 @@ export function ChoirJoinRequests({
             <span>
               <strong>{request.username}</strong>
               <br />
-              <Link to={`/choirs/${request.choir_id}`}>{request.choir_name}</Link>
+              <Link to={`/choirs/${request.choir_id}`}>{choirReferenceName(request)}</Link>
             </span>
             <div className="form-actions">
               {(['approved', 'declined'] as const).map((status) => (
@@ -56,7 +57,7 @@ export function ChoirJoinRequests({
                   aria-label={t('{{value0}} {{value1}} for {{value2}}', {
                     value0: status === 'approved' ? 'Approve' : 'Decline',
                     value1: request.username,
-                    value2: request.choir_name,
+                    value2: choirReferenceName(request),
                   })}
                   onClick={() => {
                     void onDecision(request.choir_id, request.id, status).then(() => setPage(1));

@@ -700,3 +700,6 @@ msgstr "لا يملك حسابك صلاحية إجراء هذا التغيير."
 
 msgid "Youth"
 msgstr "الشبيبة"
+
+msgid "Enter a custom title."
+msgstr "أدخل اسمًا مخصّصًا."
